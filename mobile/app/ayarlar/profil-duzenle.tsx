@@ -7,6 +7,7 @@ import { kullaniciAdi, useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { SP, useRenkler } from "@/lib/theme";
 import { hataMesaji } from "@/lib/hata";
+import { _t } from "@/lib/dil";
 
 export default function ProfilDuzenle() {
   const renk = useRenkler();
@@ -19,18 +20,18 @@ export default function ProfilDuzenle() {
     setYukleniyor(true);
     const { error } = await supabase.auth.updateUser({ data: { ad: ad.trim() } });
     setYukleniyor(false);
-    uyari(error ? "Kaydedilemedi" : "Kaydedildi", error ? hataMesaji(error) : "Profil güncellendi.");
+    uyari(error ? _t("Kaydedilemedi") : _t("Kaydedildi"), error ? hataMesaji(error) : _t("Profil güncellendi."));
   }
 
   return (
     <ScrollView style={{ backgroundColor: renk.bg }} contentContainerStyle={s.icerik}>
-      <Alan etiket="Ad" placeholder="Adın" value={ad} onChangeText={setAd} />
+      <Alan etiket={_t("Ad")} placeholder={_t("Adın")} value={ad} onChangeText={setAd} />
       <Alan
-        etiket="E-posta"
+        etiket={_t("E-posta")}
         value={session?.user?.email ?? "—"}
         editable={false}
       />
-      <Buton yazi="Kaydet" onPress={kaydet} yukleniyor={yukleniyor} style={{ marginTop: SP.md }} />
+      <Buton yazi={_t("Kaydet")} onPress={kaydet} yukleniyor={yukleniyor} style={{ marginTop: SP.md }} />
     </ScrollView>
   );
 }

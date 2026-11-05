@@ -13,6 +13,7 @@ import { kullaniciAdi, useAuth } from "@/lib/auth";
 import { useMe, useNotifications } from "@/lib/queries";
 import { supabase } from "@/lib/supabase";
 import { golge, R, SERIF, SP, T, useRenkler } from "@/lib/theme";
+import { _t, _tn, yerelKod } from "@/lib/dil";
 
 type Satir = {
   ikon: keyof typeof Ionicons.glyphMap;
@@ -32,19 +33,20 @@ export default function Profil() {
   const uyariVar = (bildirim.data?.bildirimler ?? []).some((b) => b.tur === "uyari");
 
   const cikis = () =>
-    uyari("Çıkış", "Çıkış yapılsın mı?", [
-      { yazi: "Vazgeç", stil: "vazgec" },
-      { yazi: "Çıkış", stil: "tehlike", onPress: () => supabase.auth.signOut() },
+    uyari(_t("Çıkış"), _t("Çıkış yapılsın mı?"), [
+      { yazi: _t("Vazgeç"), stil: "vazgec" },
+      { yazi: _t("Çıkış"), stil: "tehlike", onPress: () => supabase.auth.signOut() },
     ]);
 
   const satirlar: Satir[] = [
-    { ikon: "person-outline", ad: "Profili Düzenle", git: "/ayarlar/profil-duzenle" },
-    { ikon: "star-outline", ad: "Üyelik", git: "/uyelik" },
-    { ikon: "people-outline", ad: "Hane", git: "/hane" },
-    { ikon: "pricetags-outline", ad: "Kategoriler", git: "/kategori-yonet" },
-    { ikon: "shield-checkmark-outline", ad: "Güvenlik", git: "/ayarlar/guvenlik" },
-    { ikon: "settings-outline", ad: "Ayarlar", git: "/ayarlar" },
-    ...(DEV_NOAUTH ? [] : [{ ikon: "log-out-outline" as const, ad: "Çıkış", tehlike: true, onPress: cikis }]),
+    { ikon: "person-outline", ad: _t("Profili Düzenle"), git: "/ayarlar/profil-duzenle" },
+    { ikon: "star-outline", ad: _t("Üyelik"), git: "/uyelik" },
+    { ikon: "people-outline", ad: _t("Hane"), git: "/hane" },
+    { ikon: "pricetags-outline", ad: _t("Kategoriler"), git: "/kategori-yonet" },
+    { ikon: "shield-checkmark-outline", ad: _t("Güvenlik"), git: "/ayarlar/guvenlik" },
+    { ikon: "language-outline", ad: _t("Dil (Language)"), git: "/ayarlar/dil" },
+    { ikon: "settings-outline", ad: _t("Ayarlar"), git: "/ayarlar" },
+    ...(DEV_NOAUTH ? [] : [{ ikon: "log-out-outline" as const, ad: _t("Çıkış"), tehlike: true, onPress: cikis }]),
   ];
 
   return (
@@ -52,7 +54,7 @@ export default function Profil() {
       <SafeAreaView edges={["top"]} style={s.ust}>
         <View style={s.baslikSatir}>
           <View style={{ width: 26 }} />
-          <Text style={[T.title, { color: renk.text }]}>Profil</Text>
+          <Text style={[T.title, { color: renk.text }]}>{_t("Profil")}</Text>
           <Pressable onPress={() => router.navigate("/bildirimler")} style={[s.zil, { backgroundColor: renk.cardAlt }]}>
             <Ionicons name="notifications-outline" size={19} color={renk.text} />
             {uyariVar && <View style={[s.nokta, { backgroundColor: renk.danger, borderColor: renk.bg }]} />}
@@ -66,14 +68,12 @@ export default function Profil() {
             <Ionicons name="person" size={44} color={renk.aksan} />
           </View>
           <Text style={[s.isim, { color: renk.text }]}>
-            {DEV_NOAUTH ? "Yönetici" : kullaniciAdi(session) || "Kullanıcı"}
+            {DEV_NOAUTH ? _t("Yönetici") : kullaniciAdi(session) || _t("Kullanıcı")}
           </Text>
           {!DEV_NOAUTH && <PlanRozeti ben={me.data} />}
           <Text style={[s.id, { color: renk.textMuted }]}>
             {me.data
-              ? `${me.data.toplam_kayit} kayıt · ${
-                  me.data.gunluk_limit >= 1_000_000 ? "sınırsız kayıt hakkı" : hakMetni(me.data).toLocaleLowerCase("tr")
-                }`
+              ? _tn(me.data.toplam_kayit, "{0} kayıt · {1}", me.data.gunluk_limit >= 1_000_000 ? _t("sınırsız kayıt hakkı") : hakMetni(me.data).toLocaleLowerCase(yerelKod()))
               : "…"}
           </Text>
         </View>
@@ -96,7 +96,7 @@ export default function Profil() {
 
         {/* Hangi build'in yüklü olduğunu test sırasında tek bakışta görmek için */}
         <Text style={[s.surum, { color: renk.textFaint }]}>
-          Sürüm {Constants.expoConfig?.version ?? "?"}
+          {_t("Sürüm")} {Constants.expoConfig?.version ?? "?"}
           {Application.nativeBuildVersion ? ` (${Application.nativeBuildVersion})` : ""}
         </Text>
       </ScrollView>

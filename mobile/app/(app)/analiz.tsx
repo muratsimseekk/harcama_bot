@@ -9,30 +9,19 @@ import { IlerlemeCubugu } from "@/components/IlerlemeCubugu";
 import { IslemSatiri } from "@/components/IslemSatiri";
 import { Metin as Text } from "@/components/Metin";
 import { YuklemeHalkasi } from "@/components/YuklemeHalkasi";
-import { turkceTutar } from "@/lib/format";
+import { ayKisa, gunKisa, tarihEtiket, turkceTutar } from "@/lib/format";
 import { useSummary, useTransactions } from "@/lib/queries";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import type { Granularity, Islem } from "@/lib/types";
+import { _t } from "@/lib/dil";
 
 type Sekme = "day" | "week" | "month" | "year";
-const ETIKET: Record<Sekme, string> = { day: "Günlük", week: "Haftalık", month: "Aylık", year: "Yıllık" };
-const AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
-const AY_UZUN = [
-  "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
-  "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
-];
-
-const GUNLER = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
-
-function tarihUzun(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${d} ${AY_UZUN[m - 1]} ${y}`;
-}
+const ETIKET = (): Record<Sekme, string> => ({ day: _t("Günlük"), week: _t("Haftalık"), month: _t("Aylık"), year: _t("Yıllık") });
 
 /** "2026-09-08" → "Pzt" */
 function gunAdi(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
-  return GUNLER[new Date(y, m - 1, d).getDay()];
+  return gunKisa(new Date(y, m - 1, d).getDay());
 }
 
 function granOf(s: Sekme): Granularity {
@@ -77,7 +66,7 @@ export default function Analiz() {
         gg[m] += gn.gelir;
         ge[m] += gn.gider;
       }
-      return { etiketler: AYLAR, gelir: gg, gider: ge };
+      return { etiketler: Array.from({ length: 12 }, (_, i) => ayKisa(i)), gelir: gg, gider: ge };
     }
     // API yalnız kaydı olan günleri döndürür → dönemin TÜM günlerini üret, boşları 0 yap
     // (yoksa haftalıkta kayıtsız Salı düşüyor, aylıkta tek çubuk kalıyordu).
@@ -117,19 +106,19 @@ export default function Analiz() {
 
   return (
     <EkranBasligi
-      baslik="Analiz"
+      baslik={_t("Analiz")}
       onRefresh={() => Promise.all([ozet.refetch(), txQ.refetch()])}
       ustAlan={
         g ? (
           <View style={{ gap: SP.md }}>
             <View style={s.ggSatir}>
               <View>
-                <Text style={[s.ggEtiket, { color: renk.textMuted }]}>↗ Gelir</Text>
+                <Text style={[s.ggEtiket, { color: renk.textMuted }]}>{_t("↗ Gelir")}</Text>
                 <Text style={[s.ggDeger, { color: renk.success }]}>{turkceTutar(g.toplam_gelir)} ₺</Text>
               </View>
               <View style={[s.ggAyrac, { backgroundColor: renk.hairline }]} />
               <View>
-                <Text style={[s.ggEtiket, { color: renk.textMuted }]}>↘ Harcama</Text>
+                <Text style={[s.ggEtiket, { color: renk.textMuted }]}>{_t("↘ Harcama")}</Text>
                 <Text style={[s.ggDeger, { color: renk.blue }]}>-{turkceTutar(g.toplam_gider)} ₺</Text>
               </View>
             </View>
@@ -140,14 +129,14 @@ export default function Analiz() {
     >
       <Sekmeli
         secenekler={["day", "week", "month", "year"] as const}
-        etiket={(x) => ETIKET[x]}
+        etiket={(x) => ETIKET()[x]}
         secili={sekme}
         onSec={setSekme}
       />
 
       <Kart style={{ backgroundColor: renk.aksanSoft }}>
         <View style={s.grafikBaslik}>
-          <Text style={[T.heading, { color: renk.text }]}>Gelir & Gider</Text>
+          <Text style={[T.heading, { color: renk.text }]}>{_t("Gelir & Gider")}</Text>
           <Pressable
             onPress={() => router.navigate("/ara")}
             style={[s.yesilBtn, { backgroundColor: renk.aksan }]}
@@ -161,7 +150,7 @@ export default function Analiz() {
       {katHedefler.length > 0 ? (
         <Kart onPress={() => router.navigate("/(app)/hedefler")}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: SP.md }}>
-            <Text style={[T.heading, { color: renk.text }]}>Hedeflerim</Text>
+            <Text style={[T.heading, { color: renk.text }]}>{_t("Hedeflerim")}</Text>
             <Ionicons name="chevron-forward" size={18} color={renk.textFaint} />
           </View>
           <View style={{ gap: SP.md }}>
@@ -192,9 +181,9 @@ export default function Analiz() {
         <Kart onPress={() => router.navigate("/(app)/hedefler")}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <View style={{ flex: 1 }}>
-              <Text style={[T.heading, { color: renk.text }]}>Hedeflerim</Text>
+              <Text style={[T.heading, { color: renk.text }]}>{_t("Hedeflerim")}</Text>
               <Text style={{ color: renk.textFaint, fontSize: 13, marginTop: 2 }}>
-                Aylık bütçe ve kategori limitleri koy
+                {_t("Aylık bütçe ve kategori limitleri koy")}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={renk.textFaint} />
@@ -204,13 +193,13 @@ export default function Analiz() {
 
       {islemlerYukleniyor ? (
         <Kart>
-          <YuklemeHalkasi boyut={48} yukseklik={120} yazi="İşlemler yükleniyor" />
+          <YuklemeHalkasi boyut={48} yukseklik={120} yazi={_t("İşlemler yükleniyor")} />
         </Kart>
       ) : (
         <View>
           {bolumler.map(([tarih, list]) => (
             <View key={tarih}>
-              <Text style={[s.gunBaslik, { color: renk.textMuted }]}>{tarihUzun(tarih)}</Text>
+              <Text style={[s.gunBaslik, { color: renk.textMuted }]}>{tarihEtiket(tarih)}</Text>
               {list.map((t) => (
                 <IslemSatiri key={t.id} islem={t} onPress={() => islemAc(t)} />
               ))}
@@ -219,8 +208,8 @@ export default function Analiz() {
           {bolumler.length === 0 && (
             <Text style={{ color: renk.textFaint, textAlign: "center", paddingVertical: SP.xl }}>
               {ozet.isError || txQ.isError
-                ? "İşlemler yüklenemedi. Yenilemek için aşağı çek."
-                : "Bu dönemde işlem yok."}
+                ? _t("İşlemler yüklenemedi. Yenilemek için aşağı çek.")
+                : _t("Bu dönemde işlem yok.")}
             </Text>
           )}
         </View>

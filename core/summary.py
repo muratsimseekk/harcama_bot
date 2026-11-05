@@ -4,7 +4,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 
+from core.dil import t as ceviri
 from core.models import TIP_ETIKETI, Transaction, TxType
+from core.varsayilan_kategoriler import kategori_adi
 
 
 @dataclass
@@ -86,7 +88,7 @@ def ozetle(txs: list[Transaction]) -> Ozet:
     tip_kirilim = [
         TipKirilim(
             tip=tip,  # type: ignore[arg-type]
-            etiket=TIP_ETIKETI.get(tip, tip),
+            etiket=ceviri(TIP_ETIKETI[tip]) if tip in TIP_ETIKETI else tip,
             tutar=round(tut, 2),
             adet=ad,
             oran=_oran(tut, toplam_gider),
@@ -152,13 +154,14 @@ def hedef_ilerleme(txs, budgets) -> list[HedefIlerleme]:
     for b in budgets:
         if b.kapsam == "genel":
             harcanan = toplam_gider
-            etiket = "Toplam"
+            etiket = ceviri("Toplam")
         elif b.kapsam == "kategori":
             harcanan = kat_top.get(b.kapsam_deger or "", 0.0)
-            etiket = b.kapsam_deger or "?"
+            etiket = kategori_adi(b.kapsam_deger or "?")
         else:  # tip
             harcanan = tip_top.get(b.kapsam_deger or "", 0.0)
-            etiket = TIP_ETIKETI.get(b.kapsam_deger or "", b.kapsam_deger or "?")
+            kapsam_tip = b.kapsam_deger or ""
+            etiket = ceviri(TIP_ETIKETI[kapsam_tip]) if kapsam_tip in TIP_ETIKETI else (kapsam_tip or "?")
         harcanan = round(harcanan, 2)
         oran = round(harcanan / b.limit_amount * 100, 1) if b.limit_amount else 0.0
         out.append(HedefIlerleme(

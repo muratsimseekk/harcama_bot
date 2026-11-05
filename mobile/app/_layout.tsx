@@ -16,7 +16,7 @@ import * as Linking from "expo-linking";
 import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -31,6 +31,7 @@ import { mevcutPlan, baslat as rcBaslat } from "@/lib/satinalma";
 import { koduOturumaCevir, supabase } from "@/lib/supabase";
 import { TemaProvider, useEtkinSema } from "@/lib/tema";
 import { useRenkler } from "@/lib/theme";
+import { _t, aktifDil, dilDinle, dilYukle } from "@/lib/dil";
 
 const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
 if (SENTRY_DSN) {
@@ -131,8 +132,8 @@ function Kapi() {
           // PKCE: bağlantı yalnız sıfırlamanın istendiği cihazdaki uygulamada çalışır.
           router.replace("/(auth)/giris");
           uyari(
-            "Bağlantı bu cihazda açılamadı",
-            "Şifre sıfırlama bağlantısını, sıfırlamayı istediğin telefonda aç ya da buradan yeniden iste.",
+            _t("Bağlantı bu cihazda açılamadı"),
+            _t("Şifre sıfırlama bağlantısını, sıfırlamayı istediğin telefonda aç ya da buradan yeniden iste."),
           );
         }
       }
@@ -156,6 +157,12 @@ function Kapi() {
       }
     })();
   }, [session]);
+
+  // Cihaz ülkesine göre seçilen dil de bildirimlere yansısın (kolon yoksa sunucu sessizce geçer).
+  useEffect(() => {
+    if (!DEV_NOAUTH && !session) return;
+    api.dilKaydet().catch(() => {});
+  }, [session?.user?.id]);
 
   // RevenueCat'i kullanıcı kimliğiyle başlat (dev build'de aktif, Expo Go'da no-op).
   // Mağazada aktif Pro var ama sunucu henüz bilmiyorsa (webhook gecikti) senkronla.
@@ -193,24 +200,44 @@ function Kapi() {
       <Stack.Screen name="(app)" />
       {/* Bu ikisi native modal DEĞİL: iOS'ta native modal olarak sunulan bir
           ekranın üstüne uygulama-içi uyarı katmanı çizilemiyordu. */}
-      <Stack.Screen name="confirm" options={{ ...baslik, title: "Onayla" }} />
+      <Stack.Screen name="confirm" options={{ ...baslik, title: _t("Onayla") }} />
       <Stack.Screen name="islem-form" />
       <Stack.Screen name="bildirimler" />
       <Stack.Screen name="tanitim" options={{ animation: "slide_from_bottom" }} />
       {/* Başlıklı normal ekran: "modal" Android'de tam ekran açılıp arama kutusu durum
           çubuğunun altına giriyordu ve geri düğmesi yoktu. */}
-      <Stack.Screen name="ara" options={{ ...baslik, title: "Ara" }} />
-      <Stack.Screen name="kategori-yonet" options={{ ...baslik, title: "Kategoriler" }} />
-      <Stack.Screen name="kategori-detay" options={{ ...baslik, title: "Kategori" }} />
-      <Stack.Screen name="hane/index" options={{ ...baslik, title: "Hane" }} />
-      <Stack.Screen name="yasal" options={{ ...baslik, title: "Yasal" }} />
-      <Stack.Screen name="uyelik" options={{ ...baslik, title: "Üyelik" }} />
-      <Stack.Screen name="ayarlar/index" options={{ ...baslik, title: "Ayarlar" }} />
-      <Stack.Screen name="ayarlar/profil-duzenle" options={{ ...baslik, title: "Profili Düzenle" }} />
-      <Stack.Screen name="ayarlar/guvenlik" options={{ ...baslik, title: "Güvenlik" }} />
-      <Stack.Screen name="ayarlar/gorunum" options={{ ...baslik, title: "Görünüm" }} />
+      <Stack.Screen name="ara" options={{ ...baslik, title: _t("Ara") }} />
+      <Stack.Screen name="kategori-yonet" options={{ ...baslik, title: _t("Kategoriler") }} />
+      <Stack.Screen name="kategori-detay" options={{ ...baslik, title: _t("Kategori") }} />
+      <Stack.Screen name="hane/index" options={{ ...baslik, title: _t("Hane") }} />
+      <Stack.Screen name="yasal" options={{ ...baslik, title: _t("Yasal") }} />
+      <Stack.Screen name="uyelik" options={{ ...baslik, title: _t("Üyelik") }} />
+      <Stack.Screen name="ayarlar/index" options={{ ...baslik, title: _t("Ayarlar") }} />
+      <Stack.Screen name="ayarlar/profil-duzenle" options={{ ...baslik, title: _t("Profili Düzenle") }} />
+      <Stack.Screen name="ayarlar/guvenlik" options={{ ...baslik, title: _t("Güvenlik") }} />
+      <Stack.Screen name="ayarlar/gorunum" options={{ ...baslik, title: _t("Görünüm") }} />
+      <Stack.Screen name="ayarlar/dil" options={{ ...baslik, title: _t("Dil") }} />
     </Stack>
   );
+}
+
+/** Kayıtlı dili bekler; dil değişince altındaki ağacı baştan kurar ki tüm metinler yenilensin. */
+function DilKabi({ children }: { children: React.ReactNode }) {
+  const [hazir, setHazir] = useState(false);
+  const [dil, setDil] = useState(aktifDil);
+  useEffect(() => {
+    const birak = dilDinle((yeni) => {
+      setDil(yeni);
+      queryClient.invalidateQueries(); // sunucudan gelen metinler de yeni dilde gelsin
+    });
+    dilYukle().finally(() => {
+      setDil(aktifDil());
+      setHazir(true);
+    });
+    return birak;
+  }, []);
+  if (!hazir) return null;
+  return <Fragment key={dil}>{children}</Fragment>;
 }
 
 function TemaliDurumCubugu() {
@@ -252,12 +279,14 @@ function RootLayout() {
             <QueryClientProvider client={queryClient}>
               <AuthProvider>
                 <TemaliDurumCubugu />
-                <UyariProvider>
-                  <View style={{ flex: 1 }}>
-                    <Kapi />
-                  </View>
-                  <GuncellemePenceresi />
-                </UyariProvider>
+                <DilKabi>
+                  <UyariProvider>
+                    <View style={{ flex: 1 }}>
+                      <Kapi />
+                    </View>
+                    <GuncellemePenceresi />
+                  </UyariProvider>
+                </DilKabi>
               </AuthProvider>
             </QueryClientProvider>
           </TemaProvider>

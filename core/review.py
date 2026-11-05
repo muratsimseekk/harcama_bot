@@ -7,7 +7,9 @@ from datetime import timedelta
 
 from core.config import settings
 from core.dates import today
+from core.dil import t, tam_tutar_yaz
 from core.models import Candidate
+from core.varsayilan_kategoriler import digermi
 
 _ESIK = {
     "kisisel": settings.REVIEW_TUTAR_KISISEL,
@@ -17,13 +19,8 @@ _ESIK = {
 
 _JENERIK_ACIKLAMALAR = {
     "harcama", "ödeme", "odeme", "gider", "masraf", "şey", "sey", "para", "-", "—", "x",
+    "expense", "payment", "purchase", "spending", "money", "thing", "stuff",
 }
-
-_DIGER_KATEGORILER = {
-    "diğer", "diger", "diğer işletme", "diger isletme",
-    "diğer yatırım", "diger yatirim", "diğer gelir", "diger gelir",
-}
-
 
 def incele(aday: Candidate) -> list[str]:
     """Aday için inceleme sebeplerini döndürür (boşsa direkt kaydedilebilir)."""
@@ -31,26 +28,28 @@ def incele(aday: Candidate) -> list[str]:
 
     esik = _ESIK.get(aday.tip, settings.REVIEW_TUTAR_KISISEL)
     if aday.tutar >= esik:
-        sebepler.append(f"Tutar yüksek ({aday.tutar:,.0f} ₺ ≥ {esik:,.0f} ₺)")
+        sebepler.append(t(
+            "Tutar yüksek ({tutar} ₺ ≥ {esik} ₺)",
+            tutar=tam_tutar_yaz(aday.tutar), esik=tam_tutar_yaz(esik),
+        ))
 
     if not aday.emin:
-        sebepler.append("AI bu kayıttan emin değil")
+        sebepler.append(t("AI bu kayıttan emin değil"))
 
-    _kat = aday.kategori.lower().strip()
-    if not _kat:
-        sebepler.append("Kategori seçilmedi")
-    elif _kat in _DIGER_KATEGORILER:
-        sebepler.append("Kategori belirsiz (\"Diğer\")")
+    if not aday.kategori.strip():
+        sebepler.append(t("Kategori seçilmedi"))
+    elif digermi(aday.kategori):
+        sebepler.append(t('Kategori belirsiz ("Diğer")'))
 
     ac = aday.aciklama.lower().strip()
     if len(ac) < 3 or ac in _JENERIK_ACIKLAMALAR:
-        sebepler.append("Açıklama çok genel")
+        sebepler.append(t("Açıklama çok genel"))
 
     bugun = today()
     if aday.tarih > bugun:
-        sebepler.append("Tarih gelecekte")
+        sebepler.append(t("Tarih gelecekte"))
     elif aday.tarih < bugun - timedelta(days=90):
-        sebepler.append("Tarih 90 günden eski")
+        sebepler.append(t("Tarih 90 günden eski"))
 
     return sebepler
 
@@ -64,7 +63,7 @@ def inceleme_gerek(adaylar: list[Candidate]) -> bool:
     for a in adaylar:
         a.inceleme_sebepleri = incele(a)
         if toplu and not a.inceleme_sebepleri:
-            a.inceleme_sebepleri = ["Toplu giriş — gözden geçir"]
+            a.inceleme_sebepleri = [t("Toplu giriş — gözden geçir")]
         if a.inceleme_sebepleri:
             gerek = True
     return gerek

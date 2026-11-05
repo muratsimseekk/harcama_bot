@@ -27,7 +27,7 @@ from core.models import (
     Household,
     Transaction,
 )
-from core.varsayilan_kategoriler import VARSAYILAN_KATEGORILER
+from core.varsayilan_kategoriler import VARSAYILAN_KATEGORILER, varsayilan_kategoriler
 
 logger = logging.getLogger(__name__)
 
@@ -372,6 +372,7 @@ async def categories_seed(user_id: str, tipler: list[str] | None = None) -> int:
     "kisisel"). None → hepsi.
     """
     izin = set(tipler) if tipler is not None else set(VARSAYILAN_KATEGORILER)
+    varsayilanlar = varsayilan_kategoriler()
 
     def _run() -> int:
         db = _db()
@@ -399,7 +400,7 @@ async def categories_seed(user_id: str, tipler: list[str] | None = None) -> int:
 
         satirlar: list[dict] = []
         eklendi: set[tuple[str, str]] = set()  # (tip, ad.lower()) — bölüm bazlı benzersiz
-        for tip, ogeler in VARSAYILAN_KATEGORILER.items():
+        for tip, ogeler in varsayilanlar.items():
             if tip not in izin:
                 continue
             for i, oge in enumerate(ogeler):
@@ -440,6 +441,7 @@ async def category_seed_tip(user_id: str, tip: str) -> int:
     """
     if tip not in VARSAYILAN_KATEGORILER:
         return 0
+    ogeler = varsayilan_kategoriler()[tip]
 
     def _run() -> int:
         db = _db()
@@ -449,7 +451,7 @@ async def category_seed_tip(user_id: str, tip: str) -> int:
             .eq("user_id", user_id).eq("type", tip).execute().data
         }
         satirlar: list[dict] = []
-        for i, oge in enumerate(VARSAYILAN_KATEGORILER[tip]):
+        for i, oge in enumerate(ogeler):
             if oge["name"].lower() in mevcut:
                 continue
             satirlar.append({
@@ -583,6 +585,34 @@ async def push_token_delete(token: str) -> None:
         _db().table("push_tokens").delete().eq("token", token).execute()
 
     await _call(_run)
+
+
+async def profil_dil_yaz(user_id: str, dil: str) -> bool:
+    """Dil tercihini yazar. `profiles.dil` kolonu henüz yoksa (scripts/schema_dil.sql) sessizce False."""
+    def _run() -> bool:
+        try:
+            _db().table("profiles").update({"dil": dil}).eq("id", user_id).execute()
+            return True
+        except Exception as e:
+            logger.warning("dil tercihi yazılamadı: %s", e)
+            return False
+
+    return await _call(_run)
+
+
+async def profil_dilleri(user_ids: list[str]) -> dict[str, str]:
+    """{kullanıcı: dil}. Kolon yoksa boş döner; bildirimler Türkçe gider."""
+    def _run() -> dict[str, str]:
+        if not user_ids:
+            return {}
+        try:
+            satirlar = _db().table("profiles").select("id,dil").in_("id", user_ids).execute().data
+        except Exception as e:
+            logger.warning("dil tercihleri okunamadı: %s", e)
+            return {}
+        return {r["id"]: r["dil"] for r in satirlar if r.get("dil")}
+
+    return await _call(_run)
 
 
 async def push_tokens_all() -> list[dict]:

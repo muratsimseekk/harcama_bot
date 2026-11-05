@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from core.dil import harf_buyut
 from core.models import Budget, Candidate, Category, Goal, Transaction
 from core.summary import HedefIlerleme, Ozet
 
@@ -22,7 +23,7 @@ def bas_harf_buyuk(metin: str | None) -> str | None:
     # "iPhone", "eBay" gibi marka yazımları bozulmasın
     if not metin or (len(metin) > 1 and metin[1].isupper()):
         return metin
-    ilk = {"i": "İ", "ı": "I"}.get(metin[0], metin[0].upper())
+    ilk = harf_buyut(metin[0])
     return ilk + metin[1:]
 
 

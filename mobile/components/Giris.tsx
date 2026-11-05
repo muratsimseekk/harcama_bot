@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { StyleSheet, View } from "react-native";
 import { YuklemeHalkasi } from "@/components/YuklemeHalkasi";
 import { SP, useRenkler } from "@/lib/theme";
+import { _t } from "@/lib/dil";
 
 /** Uygulama-içi markalı açılış görünümü (font yüklenirken / oturum kontrolünde). */
 export function Giris() {
@@ -13,7 +14,7 @@ export function Giris() {
           <Ionicons name="wallet" size={40} color={renk.aksanUstu} />
         </View>
         <View style={{ marginTop: SP.lg }}>
-          <YuklemeHalkasi boyut={60} yazi="Başlatılıyor" />
+          <YuklemeHalkasi boyut={60} yazi={_t("Başlatılıyor")} />
         </View>
       </View>
     </View>

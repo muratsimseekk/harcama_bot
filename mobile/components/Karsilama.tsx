@@ -13,8 +13,9 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Metin as Text } from "@/components/Metin";
-import { AY_UZUN, tutarKisa } from "@/lib/format";
+import { ayAdi, gunKisa, tutarKisa } from "@/lib/format";
 import { golge, PALET, R, SP, T, useRenkler } from "@/lib/theme";
+import { _t } from "@/lib/dil";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const LOGO = require("../assets/icon.png");
@@ -24,47 +25,47 @@ const LOGO = require("../assets/icon.png");
  * koyu modda kendiliğinden uyum sağlar, her ekranda keskin). Her sahnenin animasyonu
  * o sayfaya gelindiğinde baştan oynar. Vurgu: sesli yapay zeka kaydı (2. sahne).
  */
-const SLAYTLAR: {
+const SLAYTLAR = (): {
   etiket?: string;
   baslik: string;
   metin: string;
   Sahne: (p: { aktif: boolean }) => React.ReactElement;
-}[] = [
+}[] => ([
   {
-    baslik: "Paraİzi'ne hoş geldin",
-    metin: "Harcamalarını saniyeler içinde kaydet, paranın nereye gittiğini net olarak gör.",
+    baslik: _t("Paraİzi'ne hoş geldin"),
+    metin: _t("Harcamalarını saniyeler içinde kaydet, paranın nereye gittiğini net olarak gör."),
     Sahne: SahneKarsilama,
   },
   {
-    etiket: "YAPAY ZEKA İLE SESLİ KAYIT",
-    baslik: "Söyle, yapay zeka kaydetsin",
+    etiket: _t("YAPAY ZEKA İLE SESLİ KAYIT"),
+    baslik: _t("Söyle, yapay zeka kaydetsin"),
     metin:
-      "Mikrofona dokun ve konuş. Tutarı, kategoriyi ve tarihi yapay zeka ayıklar; tek cümlede birden fazla harcama bile olur. Sen sadece onayla.",
+      _t("Mikrofona dokun ve konuş. Tutarı, kategoriyi ve tarihi yapay zeka ayıklar; tek cümlede birden fazla harcama bile olur. Sen sadece onayla."),
     Sahne: SahneSes,
   },
   {
-    baslik: "Limit koy, hedefine ulaş",
+    baslik: _t("Limit koy, hedefine ulaş"),
     metin:
-      "Aylık ve kategori bütçeleri belirle; sınıra yaklaşınca seni uyaralım. Birikim hedefini adım adım takip et.",
+      _t("Aylık ve kategori bütçeleri belirle; sınıra yaklaşınca seni uyaralım. Birikim hedefini adım adım takip et."),
     Sahne: SahneButce,
   },
   {
-    baslik: "Paranın izini sür",
+    baslik: _t("Paranın izini sür"),
     metin:
-      "Grafikler, her akşam günlük ve her pazar haftalık özet. Bankana bağlanmadan, tamamen senin kontrolünde.",
+      _t("Grafikler, her akşam günlük ve her pazar haftalık özet. Bankana bağlanmadan, tamamen senin kontrolünde."),
     Sahne: SahneAnaliz,
   },
-];
+]);
 
 /** `onBitir`: "Atla" ya da son sayfadaki "Hemen Başla". */
-export function Karsilama({ onBitir, bitirYazi = "Hemen Başla" }: { onBitir: () => void; bitirYazi?: string }) {
+export function Karsilama({ onBitir, bitirYazi = _t("Hemen Başla") }: { onBitir: () => void; bitirYazi?: string }) {
   const renk = useRenkler();
   const { width, height } = useWindowDimensions();
   // Kısa ekranlarda sahne küçülsün, yazılar ve düğme ekranda kalsın
   const olcek = Math.min(1, Math.max(0.76, (height - 360) / 460));
   const ref = useRef<ScrollView>(null);
   const [i, setI] = useState(0);
-  const son = i === SLAYTLAR.length - 1;
+  const son = i === SLAYTLAR().length - 1;
 
   const bitir = onBitir;
 
@@ -84,7 +85,7 @@ export function Karsilama({ onBitir, bitirYazi = "Hemen Başla" }: { onBitir: ()
         <View style={s.ustBar}>
           {!son && (
             <Pressable onPress={bitir} hitSlop={12}>
-              <Text style={{ color: renk.textMuted, fontSize: 15, fontWeight: "600" }}>Atla</Text>
+              <Text style={{ color: renk.textMuted, fontSize: 15, fontWeight: "600" }}>{_t("Atla")}</Text>
             </Pressable>
           )}
         </View>
@@ -97,7 +98,7 @@ export function Karsilama({ onBitir, bitirYazi = "Hemen Başla" }: { onBitir: ()
           onMomentumScrollEnd={(e) => setI(Math.round(e.nativeEvent.contentOffset.x / width))}
           style={s.kok}
         >
-          {SLAYTLAR.map(({ etiket, baslik, metin, Sahne }, k) => (
+          {SLAYTLAR().map(({ etiket, baslik, metin, Sahne }, k) => (
             <View key={k} style={[s.slayt, { width }]}>
               <View style={[s.sahne, { transform: [{ scale: olcek }] }]}>
                 <Sahne aktif={k === i} />
@@ -120,7 +121,7 @@ export function Karsilama({ onBitir, bitirYazi = "Hemen Başla" }: { onBitir: ()
 
         <View style={s.alt}>
           <View style={s.noktalar}>
-            {SLAYTLAR.map((_, k) => (
+            {SLAYTLAR().map((_, k) => (
               <View
                 key={k}
                 style={[
@@ -135,7 +136,7 @@ export function Karsilama({ onBitir, bitirYazi = "Hemen Başla" }: { onBitir: ()
             style={({ pressed }) => [s.buton, { backgroundColor: renk.aksan }, golge(2), pressed && { opacity: 0.85 }]}
           >
             <Text style={{ color: renk.aksanUstu, fontSize: 16.5, fontWeight: "800" }}>
-              {son ? bitirYazi : "Devam"}
+              {son ? bitirYazi : _t("Devam")}
             </Text>
             <Ionicons name="arrow-forward" size={19} color={renk.aksanUstu} />
           </Pressable>
@@ -187,18 +188,18 @@ function Kart({ children, style }: { children: React.ReactNode; style?: object }
 // 1) Karşılama — logo + bu ayın özeti
 // ---------------------------------------------------------------------------
 
-const KARSILAMA_SATIR = [
-  { ad: "Market", tutar: 4200, oran: 0.82 },
-  { ad: "Kafe/Restoran", tutar: 2150, oran: 0.46 },
-  { ad: "Ulaşım", tutar: 1600, oran: 0.34 },
-];
+const KARSILAMA_SATIR = () => ([
+  { ad: _t("Market"), tutar: 4200, oran: 0.82 },
+  { ad: _t("Kafe/Restoran"), tutar: 2150, oran: 0.46 },
+  { ad: _t("Ulaşım"), tutar: 1600, oran: 0.34 },
+]);
 
 function SahneKarsilama({ aktif }: { aktif: boolean }) {
   const renk = useRenkler();
   const logo = useGiris(aktif, 0, 600);
   const kart = useGiris(aktif, 250);
   const cubuk = useGiris(aktif, 550, 800, false);
-  const ay = AY_UZUN[new Date().getMonth()];
+  const ay = ayAdi(new Date().getMonth());
 
   return (
     <View style={s.sahneIc}>
@@ -215,12 +216,12 @@ function SahneKarsilama({ aktif }: { aktif: boolean }) {
 
       <Animated.View style={[{ alignSelf: "stretch" }, belir(kart)]}>
         <Kart>
-          <Text style={{ color: renk.textMuted, fontSize: 13, fontWeight: "600" }}>{ay} harcamaların</Text>
+          <Text style={{ color: renk.textMuted, fontSize: 13, fontWeight: "600" }}>{_t("{0} harcamaların", ay)}</Text>
           <Text style={[T.title, { color: renk.text, fontSize: 28, marginTop: 2 }]}>
             {tutarKisa(12450)} ₺
           </Text>
           <View style={{ gap: 10, marginTop: SP.md }}>
-            {KARSILAMA_SATIR.map((r, k) => (
+            {KARSILAMA_SATIR().map((r, k) => (
               <View key={r.ad} style={{ gap: 5 }}>
                 <View style={s.satirUst}>
                   <Text style={{ color: renk.text, fontSize: 13.5, fontWeight: "600" }}>{r.ad}</Text>
@@ -252,11 +253,11 @@ function SahneKarsilama({ aktif }: { aktif: boolean }) {
 // 2) Sesli kayıt — dinleyen mikrofon → yazıya dökülen cümle → ayrılan işlemler
 // ---------------------------------------------------------------------------
 
-const CUMLE = "Markete 250, dün de benzine 600 verdim";
-const SES_ISLEMLER = [
-  { ikon: "cart-outline" as const, ad: "Market", kat: "Market · Bugün", tutar: 250 },
-  { ikon: "car-outline" as const, ad: "Benzin", kat: "Ulaşım · Dün", tutar: 600 },
-];
+const CUMLE = () => (_t("Markete 250, dün de benzine 600 verdim"));
+const SES_ISLEMLER = () => ([
+  { ikon: "cart-outline" as const, ad: _t("Market"), kat: _t("Market · Bugün"), tutar: 250 },
+  { ikon: "car-outline" as const, ad: _t("Benzin"), kat: _t("Ulaşım · Dün"), tutar: 600 },
+]);
 
 function Dalga({ aktif }: { aktif: boolean }) {
   const renk = useRenkler();
@@ -290,7 +291,7 @@ function SahneSes({ aktif }: { aktif: boolean }) {
   const renk = useRenkler();
   const [n, setN] = useState(0);
   const halka = useRef(new Animated.Value(0)).current;
-  const bitti = n >= CUMLE.length;
+  const bitti = n >= CUMLE().length;
   const cip = useGiris(aktif && bitti, 150);
   const is1 = useGiris(aktif && bitti, 450);
   const is2 = useGiris(aktif && bitti, 700);
@@ -301,7 +302,7 @@ function SahneSes({ aktif }: { aktif: boolean }) {
     if (!aktif) return;
     let t: ReturnType<typeof setInterval> | undefined;
     const bas = setTimeout(() => {
-      t = setInterval(() => setN((x) => (x >= CUMLE.length ? x : x + 1)), 42);
+      t = setInterval(() => setN((x) => (x >= CUMLE().length ? x : x + 1)), 42);
     }, 700);
     return () => {
       clearTimeout(bas);
@@ -342,10 +343,10 @@ function SahneSes({ aktif }: { aktif: boolean }) {
         </View>
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={{ color: renk.textMuted, fontSize: 13, fontWeight: "700" }}>
-            {bitti ? "Anladım!" : "Dinliyorum…"}
+            {bitti ? _t("Anladım!") : _t("Dinliyorum…")}
           </Text>
           {bitti ? (
-            <Text style={{ color: renk.text, fontSize: 13, fontWeight: "600" }}>2 harcama bulundu</Text>
+            <Text style={{ color: renk.text, fontSize: 13, fontWeight: "600" }}>{_t("2 harcama bulundu")}</Text>
           ) : (
             <Dalga aktif={aktif} />
           )}
@@ -354,7 +355,7 @@ function SahneSes({ aktif }: { aktif: boolean }) {
 
       <Kart style={[s.balon, { borderColor: renk.aksanSoft }]}>
         <Text style={{ color: renk.text, fontSize: 16, fontWeight: "600", lineHeight: 23 }}>
-          “{CUMLE.slice(0, n)}
+          “{CUMLE().slice(0, n)}
           {!bitti && <Text style={{ color: renk.aksan }}>|</Text>}
           {bitti && "”"}
         </Text>
@@ -362,11 +363,11 @@ function SahneSes({ aktif }: { aktif: boolean }) {
 
       <Animated.View style={[s.aiCip, { backgroundColor: renk.aksanSoft }, belir(cip, 8)]}>
         <Ionicons name="sparkles" size={13} color={renk.aksan} />
-        <Text style={{ color: renk.aksan, fontSize: 12.5, fontWeight: "800" }}>Yapay zeka ayırdı</Text>
+        <Text style={{ color: renk.aksan, fontSize: 12.5, fontWeight: "800" }}>{_t("Yapay zeka ayırdı")}</Text>
       </Animated.View>
 
       <View style={{ alignSelf: "stretch", gap: SP.sm }}>
-        {SES_ISLEMLER.map((t, k) => (
+        {SES_ISLEMLER().map((t, k) => (
           <Animated.View key={t.ad} style={belir(k === 0 ? is1 : is2)}>
             <Kart style={s.islem}>
               <View style={[s.islemIkon, { backgroundColor: renk.aksanSoft }]}>
@@ -406,9 +407,9 @@ function SahneButce({ aktif }: { aktif: boolean }) {
               <View style={[s.islemIkon, { backgroundColor: renk.warnSoft }]}>
                 <Ionicons name="cart-outline" size={17} color={renk.warn} />
               </View>
-              <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }}>Market bütçesi</Text>
+              <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }}>{_t("Market bütçesi")}</Text>
             </View>
-            <Text style={{ color: renk.textFaint, fontSize: 12.5, fontWeight: "600" }}>Aylık</Text>
+            <Text style={{ color: renk.textFaint, fontSize: 12.5, fontWeight: "600" }}>{_t("Aylık")}</Text>
           </View>
           <Text style={{ color: renk.text, fontSize: 14, fontWeight: "600", marginTop: SP.md }}>
             {tutarKisa(8200)} ₺ <Text style={{ color: renk.textFaint }}>/ {tutarKisa(10000)} ₺</Text>
@@ -427,7 +428,7 @@ function SahneButce({ aktif }: { aktif: boolean }) {
           <Animated.View style={[s.uyariCip, { backgroundColor: renk.warnSoft }, belir(uyari, 6)]}>
             <Ionicons name="alert-circle" size={15} color={renk.warn} />
             <Text style={{ color: renk.warn, fontSize: 12.5, fontWeight: "800" }}>
-              Limitin %82'si doldu · {tutarKisa(1800)} ₺ kaldı
+              {_t("Limitin %82'si doldu · {0} ₺ kaldı", tutarKisa(1800))}
             </Text>
           </Animated.View>
         </Kart>
@@ -440,7 +441,7 @@ function SahneButce({ aktif }: { aktif: boolean }) {
               <View style={[s.islemIkon, { backgroundColor: renk.successSoft }]}>
                 <Ionicons name="flag-outline" size={17} color={renk.success} />
               </View>
-              <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }}>Birikim hedefi</Text>
+              <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }}>{_t("Birikim hedefi")}</Text>
             </View>
             <Text style={{ color: renk.success, fontSize: 13, fontWeight: "800" }}>%60</Text>
           </View>
@@ -459,7 +460,7 @@ function SahneButce({ aktif }: { aktif: boolean }) {
             />
           </View>
           <Text style={{ color: renk.textMuted, fontSize: 12.5, marginTop: SP.sm }}>
-            Hedefine {tutarKisa(2000)} ₺ kaldı 🎯
+            {_t("Hedefine {0} ₺ kaldı 🎯", tutarKisa(2000))}
           </Text>
         </Kart>
       </Animated.View>
@@ -471,7 +472,8 @@ function SahneButce({ aktif }: { aktif: boolean }) {
 // 4) Analiz grafiği + akşam özeti bildirimi
 // ---------------------------------------------------------------------------
 
-const GUNLER = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+// Pazartesiden başlar; `gunKisa` Pazar = 0 bekler.
+const GUN_SIRASI = [1, 2, 3, 4, 5, 6, 0];
 const DEGERLER = [0.45, 0.7, 0.35, 0.9, 0.55, 1, 0.6];
 
 function Cubuk({ aktif, k }: { aktif: boolean; k: number }) {
@@ -494,7 +496,7 @@ function Cubuk({ aktif, k }: { aktif: boolean; k: number }) {
         />
       </View>
       <Text style={{ color: vurgu ? renk.aksan : renk.textFaint, fontSize: 11, fontWeight: "700" }}>
-        {GUNLER[k]}
+        {gunKisa(GUN_SIRASI[k])}
       </Text>
     </View>
   );
@@ -520,14 +522,14 @@ function SahneAnaliz({ aktif }: { aktif: boolean }) {
           <Image source={LOGO} style={s.bildirimLogo} />
           <View style={{ flex: 1 }}>
             <View style={s.satirUst}>
-              <Text style={{ color: renk.textFaint, fontSize: 11.5, fontWeight: "700" }}>Paraİzi</Text>
+              <Text style={{ color: renk.textFaint, fontSize: 11.5, fontWeight: "700" }}>{_t("Paraİzi")}</Text>
               <Text style={{ color: renk.textFaint, fontSize: 11.5 }}>21:00</Text>
             </View>
             <Text style={{ color: renk.text, fontSize: 14, fontWeight: "800", marginTop: 2 }}>
-              🌙 Bugünün özeti
+              {_t("🌙 Bugünün özeti")}
             </Text>
             <Text style={{ color: renk.textMuted, fontSize: 13, lineHeight: 18 }}>
-              Bugün 4 harcama, toplam {tutarKisa(1250)} ₺. En çok: Market
+              {_t("Bugün 4 harcama, toplam {0} ₺. En çok: Market", tutarKisa(1250))}
             </Text>
           </View>
         </Kart>
@@ -536,13 +538,13 @@ function SahneAnaliz({ aktif }: { aktif: boolean }) {
       <Animated.View style={[{ alignSelf: "stretch" }, belir(kart)]}>
         <Kart>
           <View style={s.satirUst}>
-            <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }}>Bu hafta</Text>
+            <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }}>{_t("Bu hafta")}</Text>
             <Text style={{ color: renk.success, fontSize: 12.5, fontWeight: "800" }}>
-              Geçen haftadan %12 az 👏
+              {_t("Geçen haftadan %12 az 👏")}
             </Text>
           </View>
           <View style={s.grafik}>
-            {GUNLER.map((_, k) => (
+            {GUN_SIRASI.map((_, k) => (
               <Cubuk key={k} aktif={aktif} k={k} />
             ))}
           </View>

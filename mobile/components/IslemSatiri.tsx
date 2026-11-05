@@ -6,12 +6,12 @@ import { useKategoriRenk } from "@/lib/kategoriRenk";
 import { R, SP, useRenkler } from "@/lib/theme";
 import type { Islem } from "@/lib/types";
 import { IkonDaire } from "@/components/base";
-
-const AY_KISA = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+import { tarihKisa } from "@/lib/format";
+import { kategoriAdi } from "@/lib/kategoriAdi";
 
 function tarihEt(iso: string): string {
   const [, m, d] = iso.split("-").map(Number);
-  return `${d} ${AY_KISA[m - 1]}`;
+  return tarihKisa(m - 1, d);
 }
 
 export function IslemSatiri({ islem, onPress }: { islem: Islem; onPress?: () => void }) {
@@ -35,7 +35,7 @@ export function IslemSatiri({ islem, onPress }: { islem: Islem; onPress?: () => 
       </View>
       <View style={[s.ayrac, { backgroundColor: renk.hairline }]} />
       <Text style={[s.kategori, { color: renk.text }]} numberOfLines={1}>
-        {islem.kategori}
+        {kategoriAdi(islem.kategori)}
       </Text>
       <View style={[s.ayrac, { backgroundColor: renk.hairline }]} />
       <Text style={[s.tutar, { color: gelir ? renk.text : renk.blue }]} numberOfLines={1}>

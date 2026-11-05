@@ -11,6 +11,7 @@ from typing import Literal
 from zoneinfo import ZoneInfo
 
 from core.config import settings
+from core.dil import aktif_dil
 
 Donem = Literal["week", "month", "year"]
 
@@ -22,6 +23,10 @@ AYLAR_TR = {
     9: "Eylül", 10: "Ekim", 11: "Kasım", 12: "Aralık",
 }
 AYLAR_TR_TERS = {ad.lower(): no for no, ad in AYLAR_TR.items()}
+AYLAR_EN = {
+    1: "January", 2: "February", 3: "March", 4: "April", 5: "May", 6: "June",
+    7: "July", 8: "August", 9: "September", 10: "October", 11: "November", 12: "December",
+}
 
 GUNLER_TR = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 
@@ -129,6 +134,8 @@ def son_aylar_araligi(aylar: int, ref: date) -> tuple[date, date]:
 
 
 def donem_etiket(period: Donem, ref: date) -> str:
+    if aktif_dil() == "en":
+        return _donem_etiket_en(period, ref)
     if period == "week":
         b, s = hafta_araligi(ref)
         if b.month == s.month:
@@ -137,3 +144,14 @@ def donem_etiket(period: Donem, ref: date) -> str:
     if period == "year":
         return str(ref.year)
     return f"{AYLAR_TR[ref.month]} {ref.year}"
+
+
+def _donem_etiket_en(period: Donem, ref: date) -> str:
+    if period == "week":
+        b, s = hafta_araligi(ref)
+        if b.month == s.month:
+            return f"{AYLAR_EN[b.month]} {b.day}–{s.day}, {b.year}"
+        return f"{AYLAR_EN[b.month]} {b.day} – {AYLAR_EN[s.month]} {s.day}"
+    if period == "year":
+        return str(ref.year)
+    return f"{AYLAR_EN[ref.month]} {ref.year}"

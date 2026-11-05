@@ -9,10 +9,11 @@ import { tarihEtiket, turkceTutar } from "@/lib/format";
 import { useSummary, useTransactions } from "@/lib/queries";
 import { SP, T, useRenkler } from "@/lib/theme";
 import type { Granularity, Islem, Yon } from "@/lib/types";
+import { _t, _tn } from "@/lib/dil";
 
 const GRAN: Granularity[] = ["week", "month", "year"];
-const ETIKET: Record<Granularity, string> = { week: "Haftalık", month: "Aylık", year: "Yıllık" };
-const DONEM: Record<Granularity, string> = { week: "Bu hafta", month: "Bu ay", year: "Bu yıl" };
+const ETIKET = (): Record<Granularity, string> => ({ week: _t("Haftalık"), month: _t("Aylık"), year: _t("Yıllık") });
+const DONEM = (): Record<Granularity, string> => ({ week: _t("Bu hafta"), month: _t("Bu ay"), year: _t("Bu yıl") });
 
 /** Bir kategorinin (ya da katlanmış "Diğer"in) seçilen dönemdeki kayıtları. */
 export default function KategoriDetay() {
@@ -51,16 +52,16 @@ export default function KategoriDetay() {
       }
     >
       <Stack.Screen options={{ title: String(p.ad) }} />
-      <Sekmeli secenekler={GRAN} etiket={(x) => ETIKET[x]} secili={gran} onSec={setGran} />
+      <Sekmeli secenekler={GRAN} etiket={(x) => ETIKET()[x]} secili={gran} onSec={setGran} />
 
       <Kart>
         <Text style={[s.etiket, { color: renk.textMuted }]}>
-          {DONEM[gran]} · {yon === "gelir" ? "toplam gelir" : "toplam harcama"}
+          {DONEM()[gran]} · {yon === "gelir" ? _t("toplam gelir") : _t("toplam harcama")}
         </Text>
         <Text style={[s.toplam, { color: yon === "gelir" ? renk.success : renk.text }]}>
           {turkceTutar(toplam)} ₺
         </Text>
-        <Text style={[s.adet, { color: renk.textFaint }]}>{kayitlar.length} kayıt</Text>
+        <Text style={[s.adet, { color: renk.textFaint }]}>{_tn(kayitlar.length, "{0} kayıt")}</Text>
       </Kart>
 
       {yukleniyor ? (
@@ -81,7 +82,7 @@ export default function KategoriDetay() {
           ))}
           {bolumler.length === 0 && (
             <Text style={[T.body, { color: renk.textFaint, textAlign: "center", paddingVertical: SP.xl }]}>
-              Bu dönemde kayıt yok.
+              {_t("Bu dönemde kayıt yok.")}
             </Text>
           )}
         </View>

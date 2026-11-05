@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/react-native";
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { _t } from "@/lib/dil";
 
 interface P {
   children: React.ReactNode;
@@ -27,13 +28,12 @@ export class HataSiniri extends React.Component<P, S> {
     if (this.state.hata) {
       return (
         <ScrollView style={s.kap} contentContainerStyle={s.icerik}>
-          <Text style={s.baslik}>Bir şeyler ters gitti</Text>
+          <Text style={s.baslik}>{_t("Bir şeyler ters gitti")}</Text>
           <Text style={s.mesaj}>
-            Beklenmedik bir sorunla karşılaştık ve ekibimize bildirdik. Tekrar denemek için
-            aşağıdaki düğmeye dokun.
+            {_t("Beklenmedik bir sorunla karşılaştık ve ekibimize bildirdik. Tekrar denemek için aşağıdaki düğmeye dokun.")}
           </Text>
           <Pressable style={s.buton} onPress={() => this.setState({ hata: null })}>
-            <Text style={s.butonYazi}>Tekrar dene</Text>
+            <Text style={s.butonYazi}>{_t("Tekrar dene")}</Text>
           </Pressable>
           {__DEV__ && <Text style={s.stack}>{`${this.state.hata.message}
 

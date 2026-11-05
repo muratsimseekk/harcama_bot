@@ -11,6 +11,7 @@ from fastapi import Depends, HTTPException, status
 from api.auth import current_user
 from core import repo
 from core.config import settings
+from core.dil import t
 from core.models import HaneUyelik
 
 CurrentUser = Annotated[str, Depends(current_user)]
@@ -33,7 +34,7 @@ def capture_limiti(user_id: str) -> None:
     if len(dq) >= settings.CAPTURE_LIMIT_ISTEK:
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
-            "Çok fazla istek gönderdin, biraz bekle.",
+            t("Çok fazla istek gönderdin, biraz bekle."),
             headers={"Retry-After": "60"},
         )
     dq.append(simdi)

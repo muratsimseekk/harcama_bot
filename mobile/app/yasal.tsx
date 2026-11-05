@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet } from "react-native";
 import { Metin as Text } from "@/components/Metin";
 import { SP, useRenkler } from "@/lib/theme";
 import { GIZLILIK_METNI, KOSULLAR_METNI, YASAL_URL } from "@/lib/yasal";
+import { _t } from "@/lib/dil";
 
 export default function Yasal() {
   const renk = useRenkler();
@@ -17,7 +18,7 @@ export default function Yasal() {
       <Text style={{ color: renk.text, fontSize: 14, lineHeight: 21 }}>{metin}</Text>
       <Pressable onPress={() => Linking.openURL(url)} style={{ paddingVertical: SP.md }}>
         <Text style={{ color: renk.aksan, fontSize: 13, fontWeight: "700" }}>
-          Güncel sürümü web'de aç →
+          {_t("Güncel sürümü web'de aç →")}
         </Text>
       </Pressable>
     </ScrollView>

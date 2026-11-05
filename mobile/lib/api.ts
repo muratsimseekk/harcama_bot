@@ -18,6 +18,7 @@ import type {
   Ozet,
   Tip,
 } from "./types";
+import { aktifDil } from "./dil";
 
 export interface IslemFiltre {
   from?: string;
@@ -50,7 +51,7 @@ export class ApiError extends Error {
 async function authHeader(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return { "X-Dil": aktifDil(), ...(token ? { Authorization: `Bearer ${token}` } : {}) };
 }
 
 /** fetch'i sarar: ağ hatası (sunucuya hiç ulaşılamadı) → Türkçe ApiError(0). */
@@ -161,6 +162,10 @@ export const api = {
     return jsonReq(`/v1/transactions/${id}`, "DELETE");
   },
 
+  /** Uygulama dilini profile yazar (planlı bildirimler bu dille gider). */
+  dilKaydet(): Promise<{ ok: boolean }> {
+    return jsonReq("/v1/me/dil", "PUT");
+  },
   me(): Promise<Ben> {
     return jsonReq<Ben>("/v1/me", "GET");
   },

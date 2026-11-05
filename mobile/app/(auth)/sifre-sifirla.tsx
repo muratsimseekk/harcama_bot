@@ -9,6 +9,7 @@ import { useUyari } from "@/components/Uyari";
 import { supabase } from "@/lib/supabase";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import { hataMesaji } from "@/lib/hata";
+import { _t } from "@/lib/dil";
 
 export default function SifreSifirla() {
   const renk = useRenkler();
@@ -26,16 +27,16 @@ export default function SifreSifirla() {
     });
     setYukleniyor(false);
     uyari(
-      error ? "Gönderilemedi" : "Gönderildi",
-      error ? hataMesaji(error) : "Şifre sıfırlama bağlantısı e-postana gönderildi.",
-      [{ yazi: "Tamam", onPress: () => !error && router.back() }],
+      error ? _t("Gönderilemedi") : _t("Gönderildi"),
+      error ? hataMesaji(error) : _t("Şifre sıfırlama bağlantısı e-postana gönderildi."),
+      [{ yazi: _t("Tamam"), onPress: () => !error && router.back() }],
     );
   }
 
   return (
     <View style={[s.kok, { backgroundColor: renk.bg }]}>
       <SafeAreaView edges={["top"]} style={s.ust}>
-        <Text style={[T.display, { color: renk.text, textAlign: "center" }]}>Şifre Sıfırla</Text>
+        <Text style={[T.display, { color: renk.text, textAlign: "center" }]}>{_t("Şifre Sıfırla")}</Text>
       </SafeAreaView>
       <KeyboardAvoidingView
         style={[s.mint, { backgroundColor: renk.bg }]}
@@ -43,18 +44,18 @@ export default function SifreSifirla() {
       >
         <View style={s.form}>
           <Text style={[s.aciklama, { color: renk.textMuted }]}>
-            Hesabına bağlı e-postayı gir; sıfırlama bağlantısı gönderelim.
+            {_t("Hesabına bağlı e-postayı gir; sıfırlama bağlantısı gönderelim.")}
           </Text>
           <Alan
-            etiket="E-posta"
-            placeholder="ornek@eposta.com"
+            etiket={_t("E-posta")}
+            placeholder={_t("ornek@eposta.com")}
             keyboardType="email-address"
             autoCapitalize="none"
             value={email}
             onChangeText={setEmail}
           />
           <Buton
-            yazi="Bağlantı Gönder"
+            yazi={_t("Bağlantı Gönder")}
             onPress={gonder}
             yukleniyor={yukleniyor}
             pasif={!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())}

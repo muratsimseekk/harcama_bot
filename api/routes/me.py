@@ -10,6 +10,7 @@ from api.deps import CurrentUser
 from api.schemas import BenModel
 from core import repo
 from core.config import settings
+from core.dil import aktif_dil
 
 router = APIRouter(prefix="/v1", tags=["me"])
 
@@ -38,6 +39,13 @@ async def me(user_id: CurrentUser) -> BenModel:
         toplam_kayit=toplam,
         hane_rol=uyelik.rol if uyelik else None,
     )
+
+
+@router.put("/me/dil")
+async def dil_kaydet(user_id: CurrentUser) -> dict:
+    """İsteğin dilini (X-Dil) profile yazar; planlı bildirimler bu dille gider."""
+    await usage.profil_garanti(user_id)
+    return {"ok": await repo.profil_dil_yaz(user_id, aktif_dil())}
 
 
 @router.delete("/me")

@@ -17,6 +17,7 @@ import { reklamAktif, reklamOnYukle } from "@/lib/reklam";
 import { golge, R, SP, useRenkler } from "@/lib/theme";
 import type { Aday, CaptureYanit } from "@/lib/types";
 import { hataMesaji } from "@/lib/hata";
+import { _t, _tn, yerelKod } from "@/lib/dil";
 
 export default function Confirm() {
   const renk = useRenkler();
@@ -55,7 +56,7 @@ export default function Confirm() {
     const ad = a.kategori_onerisi?.trim();
     if (!ad || oneriBekliyor) return;
     const tip = a.direction === "gelir" ? "gelir" : a.tip;
-    const kucuk = (x: string) => x.toLocaleLowerCase("tr");
+    const kucuk = (x: string) => x.toLocaleLowerCase(yerelKod());
     try {
       const mevcut = kategoriler.data?.find((k) => k.tip === tip && kucuk(k.name) === kucuk(ad));
       if (mevcut && !mevcut.is_active) {
@@ -76,13 +77,13 @@ export default function Confirm() {
                 kategori: kategori.name,
                 kategori_onerisi: "",
                 neden: "", // "uygun kategori yok" gerekçesi artık geçersiz
-                inceleme_sebepleri: x.inceleme_sebepleri.filter((sb) => sb !== "AI bu kayıttan emin değil"),
+                inceleme_sebepleri: x.inceleme_sebepleri.filter((sb) => sb !== _t("AI bu kayıttan emin değil")),
               }
             : x,
         ),
       );
     } catch (e) {
-      uyari("Kategori oluşturulamadı", hataMesaji(e, undefined, { ekran: "confirm" }));
+      uyari(_t("Kategori oluşturulamadı"), hataMesaji(e, undefined, { ekran: "confirm" }));
     }
   }
 
@@ -90,18 +91,18 @@ export default function Confirm() {
     if (adaylar.length === 0) return router.back();
     for (const a of adaylar) {
       if (!(a.tutar > 0)) {
-        uyari("Geçersiz tutar", `"${a.aciklama}" için tutar 0'dan büyük olmalı.`);
+        uyari(_t("Geçersiz tutar"), _t("\"{0}\" için tutar 0'dan büyük olmalı.", a.aciklama));
         return;
       }
       if (!a.kategori?.trim()) {
-        uyari("Kategori gerekli", `"${a.aciklama}" için bir kategori seç veya oluştur.`);
+        uyari(_t("Kategori gerekli"), _t("\"{0}\" için bir kategori seç veya oluştur.", a.aciklama));
         return;
       }
     }
     try {
       await katman.calistir({
-        bekleyen: "Kaydediliyor",
-        basarili: adaylar.length > 1 ? `${adaylar.length} kayıt eklendi` : "Kaydedildi",
+        bekleyen: _t("Kaydediliyor"),
+        basarili: adaylar.length > 1 ? _t("{0} kayıt eklendi", adaylar.length) : _t("Kaydedildi"),
         is: async () => {
           await api.saveTransactions(adaylar);
           await qc.invalidateQueries();
@@ -115,7 +116,7 @@ export default function Confirm() {
         setSheetAcik(true);
         return;
       }
-      uyari("Kaydedilemedi", hataMesaji(e, undefined, { ekran: "confirm" }));
+      uyari(_t("Kaydedilemedi"), hataMesaji(e, undefined, { ekran: "confirm" }));
     }
   }
 
@@ -139,7 +140,7 @@ export default function Confirm() {
           <View style={[s.uyari, { backgroundColor: renk.warnSoft }]}>
             <Ionicons name="alert-circle" size={16} color={renk.warn} />
             <Text style={{ color: renk.warn, fontSize: 14, flex: 1 }}>
-              Bazı kayıtlar kontrol istiyor — düzelt, sonra onayla.
+              {_t("Bazı kayıtlar kontrol istiyor — düzelt, sonra onayla.")}
             </Text>
           </View>
         )}
@@ -166,8 +167,10 @@ export default function Confirm() {
                 <View style={s.oneriUst}>
                   <Ionicons name="sparkles" size={16} color={renk.aksan} />
                   <Text style={{ color: renk.text, fontSize: 14, flex: 1 }}>
-                    {a.direction === "gelir" ? "Bu gelirin" : "Bu harcamanın"} kategorisi yok.{" "}
-                    <Text style={{ fontWeight: "700" }}>{a.kategori_onerisi}</Text> olsun mu?
+                    {a.direction === "gelir" ? _t("Bu gelirin kategorisi yok.") : _t("Bu harcamanın kategorisi yok.")}{" "}
+                    {_t("{0} olsun mu?").split("{0}")[0]}
+                    <Text style={{ fontWeight: "700" }}>{a.kategori_onerisi}</Text>
+                    {_t("{0} olsun mu?").split("{0}")[1]}
                   </Text>
                 </View>
                 <View style={s.oneriButonlar}>
@@ -176,7 +179,7 @@ export default function Confirm() {
                     onPress={() => guncelle(i, { kategori_onerisi: "" })}
                     disabled={oneriBekliyor}
                   >
-                    <Text style={{ color: renk.textMuted, fontWeight: "700", fontSize: 14 }}>Hayır</Text>
+                    <Text style={{ color: renk.textMuted, fontWeight: "700", fontSize: 14 }}>{_t("Hayır")}</Text>
                   </Pressable>
                   <Pressable
                     style={[s.oneriEvet, { backgroundColor: renk.aksan }]}
@@ -187,7 +190,7 @@ export default function Confirm() {
                       <ActivityIndicator size="small" color={renk.aksanUstu} />
                     ) : (
                       <Text style={{ color: renk.aksanUstu, fontWeight: "700", fontSize: 14 }}>
-                        Evet, oluştur
+                        {_t("Evet, oluştur")}
                       </Text>
                     )}
                   </Pressable>
@@ -197,12 +200,12 @@ export default function Confirm() {
             <IslemFormu deger={a} guncelle={(yama) => guncelle(i, yama)} />
             {!!a.neden && (
               <Text style={{ color: renk.textFaint, fontSize: 13, fontStyle: "italic" }}>
-                AI: {a.neden}
+                {_t("AI:")} {a.neden}
               </Text>
             )}
-            {a.inceleme_sebepleri.some((sb) => sb !== "Kategori seçilmedi" || !a.kategori?.trim()) && (
+            {a.inceleme_sebepleri.some((sb) => sb !== _t("Kategori seçilmedi") || !a.kategori?.trim()) && (
               <View style={s.sebepler}>
-                {a.inceleme_sebepleri.filter((sb) => sb !== "Kategori seçilmedi" || !a.kategori?.trim()).map((sb, k) => (
+                {a.inceleme_sebepleri.filter((sb) => sb !== _t("Kategori seçilmedi") || !a.kategori?.trim()).map((sb, k) => (
                   <Text key={k} style={[s.sebep, { backgroundColor: renk.warnSoft, color: renk.warn }]}>
                     {sb}
                   </Text>
@@ -215,11 +218,11 @@ export default function Confirm() {
 
       <View style={[s.altBar, { borderTopColor: renk.hairline, backgroundColor: renk.card }]}>
         <Text style={[s.toplam, { color: renk.textMuted }]}>
-          {adaylar.length} kayıt · net {turkceTutar(Math.abs(toplam))} ₺
+          {_tn(adaylar.length, "{0} kayıt · net {1} ₺", turkceTutar(Math.abs(toplam)))}
         </Text>
         <View style={s.butonlar}>
           <Pressable style={[s.iptal, { borderColor: renk.border }]} onPress={() => router.back()}>
-            <Text style={{ color: renk.textMuted, fontWeight: "700" }}>İptal</Text>
+            <Text style={{ color: renk.textMuted, fontWeight: "700" }}>{_t("İptal")}</Text>
           </Pressable>
           <Pressable style={[s.onay, { backgroundColor: renk.aksan }]} onPress={onayla} disabled={kaydediliyor}>
             {kaydediliyor ? (
@@ -227,7 +230,7 @@ export default function Confirm() {
             ) : (
               <>
                 <Ionicons name="checkmark" size={18} color={renk.aksanUstu} />
-                <Text style={{ color: renk.aksanUstu, fontWeight: "800", fontSize: 16 }}>Onayla</Text>
+                <Text style={{ color: renk.aksanUstu, fontWeight: "800", fontSize: 16 }}>{_t("Onayla")}</Text>
               </>
             )}
           </Pressable>

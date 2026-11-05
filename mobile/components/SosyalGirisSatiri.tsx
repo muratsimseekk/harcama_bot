@@ -5,6 +5,7 @@ import { Buton } from "@/components/Buton";
 import { Metin as Text } from "@/components/Metin";
 import { sosyalGirisYap } from "@/lib/sosyalGiris";
 import { SP, useRenkler } from "@/lib/theme";
+import { _t } from "@/lib/dil";
 
 /** Giriş ve kayıt ekranlarında ortak "veya" bölücü + Google/Apple butonları. */
 export function SosyalGirisSatiri({ onHata }: { onHata: (mesaj: string) => void }) {
@@ -22,12 +23,12 @@ export function SosyalGirisSatiri({ onHata }: { onHata: (mesaj: string) => void 
     <View style={{ gap: SP.md }}>
       <View style={s.bolucuSatir}>
         <View style={[s.cizgi, { backgroundColor: renk.border }]} />
-        <Text style={[s.veya, { color: renk.textFaint }]}>veya</Text>
+        <Text style={[s.veya, { color: renk.textFaint }]}>{_t("veya")}</Text>
         <View style={[s.cizgi, { backgroundColor: renk.border }]} />
       </View>
 
       <Buton
-        yazi="Google ile devam et"
+        yazi={_t("Google ile devam et")}
         varyant="hayalet"
         onPress={() => gir("google")}
         yukleniyor={yuklenen === "google"}
@@ -35,7 +36,7 @@ export function SosyalGirisSatiri({ onHata }: { onHata: (mesaj: string) => void 
       />
       {Platform.OS === "ios" && (
         <Buton
-          yazi="Apple ile devam et"
+          yazi={_t("Apple ile devam et")}
           varyant="hayalet"
           onPress={() => gir("apple")}
           yukleniyor={yuklenen === "apple"}
@@ -44,15 +45,15 @@ export function SosyalGirisSatiri({ onHata }: { onHata: (mesaj: string) => void 
       )}
       {/* Sosyal girişte onay kutusu yok — kayıt ekranındaki onayın karşılığı bu bilgilendirme */}
       <Text style={[s.not, { color: renk.textFaint }]}>
-        Google{Platform.OS === "ios" ? " veya Apple" : ""} ile devam ederek{" "}
+        {_t("{0} ile devam ederek", Platform.OS === "ios" ? _t("Google veya Apple") : "Google")}{" "}
         <Text style={{ color: renk.aksan, fontWeight: "700" }} onPress={() => router.push("/yasal?belge=gizlilik")}>
-          Gizlilik Politikası
+          {_t("Gizlilik Politikası")}
         </Text>
-        {" ve "}
+        {_t(" ve ")}
         <Text style={{ color: renk.aksan, fontWeight: "700" }} onPress={() => router.push("/yasal?belge=kosullar")}>
-          Kullanım Koşulları
+          {_t("Kullanım Koşulları")}
         </Text>
-        'nı kabul etmiş olursun.
+        {_t("'nı kabul etmiş olursun.")}
       </Text>
     </View>
   );

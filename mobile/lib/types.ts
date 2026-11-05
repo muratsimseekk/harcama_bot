@@ -1,3 +1,4 @@
+import { _t } from "@/lib/dil";
 export type Tip = "kisisel" | "isletme" | "yatirim";
 export type Yon = "gider" | "gelir";
 /** Kategoriler işlemlerden bir tür fazlasına sahip: gelir kategorileri bölümden bağımsızdır. */
@@ -186,13 +187,13 @@ export interface Bildirim {
   ikon: string;
 }
 
-export const TIP_ETIKET: Record<Tip, string> = {
-  kisisel: "Kişisel",
-  isletme: "İşletme",
-  yatirim: "Yatırım",
-};
+export const TIP_ETIKET = (): Record<Tip, string> => ({
+  kisisel: _t("Kişisel"),
+  isletme: _t("İşletme"),
+  yatirim: _t("Yatırım"),
+});
 
-export const KATEGORI_TIP_ETIKET: Record<KategoriTip, string> = { ...TIP_ETIKET, gelir: "Gelir" };
+export const KATEGORI_TIP_ETIKET = (): Record<KategoriTip, string> => ({ ...TIP_ETIKET(), gelir: _t("Gelir") });
 
 export const TIP_RENK: Record<Tip, string> = {
   kisisel: "#3299FF",

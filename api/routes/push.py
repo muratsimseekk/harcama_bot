@@ -10,8 +10,10 @@ from pydantic import BaseModel
 from api.deps import CurrentUser
 from core import push, repo
 from core.config import settings
-from core.dates import donem_araligi, hafta_araligi, today, turkce_tutar
+from core.dates import donem_araligi, hafta_araligi, today
+from core.dil import dil_ayarla, t, tam_tutar_yaz, tutar_yaz
 from core.summary import hedef_ilerleme
+from core.varsayilan_kategoriler import kategori_adi
 
 router = APIRouter(prefix="/v1/push", tags=["push"])
 logger = logging.getLogger(__name__)
@@ -55,9 +57,11 @@ async def calistir(istek: RunIstek, x_cron_secret: str = Header(default="")) -> 
     for r in kayitlar:
         kullanici_token.setdefault(r["user_id"], []).append(r["token"])
 
+    dilleri = await repo.profil_dilleri(list(kullanici_token))
     b = today()
     gonderim = 0
     for uid, tokens in kullanici_token.items():
+        dil_ayarla(dilleri.get(uid))
         try:
             if istek.tur == "gunluk":
                 gonderim += await _gunluk_ozet(uid, tokens, b)
@@ -87,11 +91,14 @@ async def _butce_uyarilari(uid: str, tokens: list[str], b: date) -> int:
         if await repo.bildirim_gonderildi_mi(uid, anahtar):
             continue
         if h.durum == "asti":
-            baslik = f"{h.etiket} limitini aştın"
-            govde = f"{turkce_tutar(h.harcanan)} / {turkce_tutar(h.limit)} ₺ · %{round(h.oran)}"
+            baslik = t("{etiket} limitini aştın", etiket=h.etiket)
+            govde = t(
+                "{harcanan} / {limit} ₺ · %{oran}",
+                harcanan=tutar_yaz(h.harcanan), limit=tutar_yaz(h.limit), oran=round(h.oran),
+            )
         else:
-            baslik = f"{h.etiket}: limitin %{round(h.oran)}'i doldu"
-            govde = f"{turkce_tutar(h.kalan)} ₺ kaldı"
+            baslik = t("{etiket}: limitin %{oran}'i doldu", etiket=h.etiket, oran=round(h.oran))
+            govde = t("{kalan} ₺ kaldı", kalan=tutar_yaz(h.kalan))
         ok, _, olu = await push.expo_push_gonder(tokens, baslik, govde, {"tur": "butce"})
         await _olu_temizle(olu)
         if ok:
@@ -101,63 +108,58 @@ async def _butce_uyarilari(uid: str, tokens: list[str], b: date) -> int:
 
 
 async def _olu_temizle(olu: list[str]) -> None:
-    for t in olu:
+    for token in olu:
         try:
-            await repo.push_token_delete(t)
+            await repo.push_token_delete(token)
         except Exception:
             pass
 
 
-def _tl(x: float) -> str:
-    """Bildirimde kuruşsuz tutar: 1250.4 → '1.250'."""
-    return f"{round(x):,}".replace(",", ".")
-
-
 def _en_cok(giderler) -> tuple[str, float] | None:
     toplamlar: dict[str, float] = {}
-    for t in giderler:
-        toplamlar[t.kategori] = toplamlar.get(t.kategori, 0.0) + t.tutar
+    for islem in giderler:
+        toplamlar[islem.kategori] = toplamlar.get(islem.kategori, 0.0) + islem.tutar
     return max(toplamlar.items(), key=lambda kv: kv[1]) if toplamlar else None
 
 
 def gunluk_mesaj(bugun, ay_giderleri, butceler) -> tuple[str, str]:
     """Günlük özet bildirimi (başlık, gövde). `bugun`/`ay_giderleri`: gider işlemleri."""
     toplam = sum(t.tutar for t in bugun)
-    satirlar = [f"Bugün {len(bugun)} harcama, toplam {_tl(toplam)} ₺."]
+    satirlar = [t("Bugün {adet} harcama, toplam {toplam} ₺.", adet=len(bugun), toplam=tam_tutar_yaz(toplam))]
     en = _en_cok(bugun)
     if en and len(bugun) > 1:
-        satirlar.append(f"En çok: {en[0]} ({_tl(en[1])} ₺)")
+        satirlar.append(t("En çok: {kategori} ({tutar} ₺)", kategori=kategori_adi(en[0]), tutar=tam_tutar_yaz(en[1])))
     genel = next((b for b in butceler if b.kapsam == "genel"), None)
     ay_toplam = sum(t.tutar for t in ay_giderleri)
     if genel:
         kalan = genel.limit_amount - ay_toplam
         satirlar.append(
-            f"Bu ay bütçende {_tl(kalan)} ₺ kaldı 💪" if kalan > 0
-            else f"Aylık bütçeni {_tl(-kalan)} ₺ aştın ⚠️"
+            t("Bu ay bütçende {kalan} ₺ kaldı 💪", kalan=tam_tutar_yaz(kalan)) if kalan > 0
+            else t("Aylık bütçeni {asim} ₺ aştın ⚠️", asim=tam_tutar_yaz(-kalan))
         )
     else:
-        satirlar.append(f"Bu ay toplam {_tl(ay_toplam)} ₺ harcadın.")
-    return "🌙 Bugünün özeti", "\n".join(satirlar)
+        satirlar.append(t("Bu ay toplam {toplam} ₺ harcadın.", toplam=tam_tutar_yaz(ay_toplam)))
+    return t("🌙 Bugünün özeti"), "\n".join(satirlar)
 
 
 def haftalik_mesaj(bu_hafta, gecen_hafta) -> tuple[str, str]:
     """Haftalık özet bildirimi (başlık, gövde). İki liste de gider işlemleri."""
     toplam = sum(t.tutar for t in bu_hafta)
     onceki = sum(t.tutar for t in gecen_hafta)
-    satirlar = [f"Bu hafta {len(bu_hafta)} harcama, toplam {_tl(toplam)} ₺."]
+    satirlar = [t("Bu hafta {adet} harcama, toplam {toplam} ₺.", adet=len(bu_hafta), toplam=tam_tutar_yaz(toplam))]
     if onceki > 0:
         fark = (toplam - onceki) / onceki * 100
         if fark <= -5:
-            satirlar.append(f"Geçen haftadan %{round(-fark)} daha az 👏")
+            satirlar.append(t("Geçen haftadan %{oran} daha az 👏", oran=round(-fark)))
         elif fark >= 5:
-            satirlar.append(f"Geçen haftadan %{round(fark)} daha fazla.")
+            satirlar.append(t("Geçen haftadan %{oran} daha fazla.", oran=round(fark)))
         else:
-            satirlar.append("Geçen haftayla hemen hemen aynı.")
+            satirlar.append(t("Geçen haftayla hemen hemen aynı."))
     en = _en_cok(bu_hafta)
     if en:
-        satirlar.append(f"En çok: {en[0]} ({_tl(en[1])} ₺)")
-    satirlar.append("Yeni haftaya iyi başlangıçlar ✨")
-    return "📊 Haftan nasıl geçti?", "\n".join(satirlar)
+        satirlar.append(t("En çok: {kategori} ({tutar} ₺)", kategori=kategori_adi(en[0]), tutar=tam_tutar_yaz(en[1])))
+    satirlar.append(t("Yeni haftaya iyi başlangıçlar ✨"))
+    return t("📊 Haftan nasıl geçti?"), "\n".join(satirlar)
 
 
 async def _gunluk_ozet(uid: str, tokens: list[str], b: date) -> int:

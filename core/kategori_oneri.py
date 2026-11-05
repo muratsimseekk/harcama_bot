@@ -11,15 +11,16 @@ from __future__ import annotations
 
 import re
 
+from core.dil import t
 from core.models import Candidate, Category
 from core.varsayilan_kategoriler import digermi, kucuk_tr
-
-_GECMIS_NEDEN = "Daha önce böyle kategorilemiştin"
 
 # Tek başına ayırt edici olmayan açıklamalar geçmişten öğrenilmez.
 _JENERIK = {
     "harcama", "ödeme", "odeme", "gider", "gelir", "masraf", "şey", "sey", "para",
     "belirsiz harcama", "-", "—", "x",
+    "expense", "payment", "purchase", "spending", "money", "income", "thing", "stuff",
+    "unclear expense",
 }
 
 
@@ -85,7 +86,7 @@ def kategorileri_tamamla(
             if k:
                 _uygula(a, k)
                 a.emin = True
-                a.neden = _GECMIS_NEDEN
+                a.neden = t("Daha önce böyle kategorilemiştin")
                 continue
 
         if a.kategori:

@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { turkceTutar } from "@/lib/format";
 import { useSummary } from "@/lib/queries";
 import type { HedefIlerleme } from "@/lib/types";
+import { _t } from "@/lib/dil";
 
 /**
  * Bütçe uyarısı — uygulama içi pencere (push değil).
@@ -76,21 +77,21 @@ function anahtar(h: HedefIlerleme, donem: string): string {
 
 function satir(h: HedefIlerleme): string {
   return h.durum === "asti"
-    ? `${h.etiket}: limiti aştın — ${turkceTutar(h.harcanan)} / ${turkceTutar(h.limit)} ₺ (%${Math.round(h.oran)})`
-    : `${h.etiket}: limitin %${Math.round(h.oran)}'i doldu — ${turkceTutar(h.kalan)} ₺ kaldı`;
+    ? _t("{0}: limiti aştın — {1} / {2} ₺ (%{3})", h.etiket, turkceTutar(h.harcanan), turkceTutar(h.limit), Math.round(h.oran))
+    : _t("{0}: limitin %{1}'i doldu — {2} ₺ kaldı", h.etiket, Math.round(h.oran), turkceTutar(h.kalan));
 }
 
 function metin(liste: HedefIlerleme[]): [string, string] {
-  if (liste.length > 1) return ["Bütçe uyarısı", liste.map(satir).join("\n")];
+  if (liste.length > 1) return [_t("Bütçe uyarısı"), liste.map(satir).join("\n")];
   const h = liste[0];
   if (h.durum === "asti") {
     return [
-      `${h.etiket} bütçeni aştın`,
-      `Bu ay ${turkceTutar(h.harcanan)} ₺ harcadın, limitin ${turkceTutar(h.limit)} ₺ (%${Math.round(h.oran)}).`,
+      _t("{0} bütçeni aştın", h.etiket),
+      _t("Bu ay {0} ₺ harcadın, limitin {1} ₺ (%{2}).", turkceTutar(h.harcanan), turkceTutar(h.limit), Math.round(h.oran)),
     ];
   }
   return [
-    `${h.etiket} bütçenin %${Math.round(h.oran)}'i doldu`,
-    `Bu ay için ${turkceTutar(h.kalan)} ₺ kaldı (limit ${turkceTutar(h.limit)} ₺).`,
+    _t("{0} bütçenin %{1}'i doldu", h.etiket, Math.round(h.oran)),
+    _t("Bu ay için {0} ₺ kaldı (limit {1} ₺).", turkceTutar(h.kalan), turkceTutar(h.limit)),
   ];
 }

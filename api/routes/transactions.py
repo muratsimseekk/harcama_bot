@@ -10,6 +10,7 @@ from api.deps import CurrentUser
 from api.schemas import IslemGuncelleIstek, IslemModel, IslemOlusturIstek
 from core import repo
 from core.config import settings
+from core.dil import t
 
 router = APIRouter(prefix="/v1/transactions", tags=["transactions"])
 
@@ -25,7 +26,7 @@ async def olustur(user_id: CurrentUser, istek: IslemOlusturIstek) -> list[IslemM
                 status.HTTP_402_PAYMENT_REQUIRED,
                 detail={
                     "kod": "enerji_bitti",
-                    "mesaj": f"Bugünkü {durum.gunluk_limit} kayıt hakkını kullandın.",
+                    "mesaj": t("Bugünkü {limit} kayıt hakkını kullandın.", limit=durum.gunluk_limit),
                     "reklam_izlenebilir": True,  # tavansız — istediği kadar reklamla açabilir
                     "reklam_kredi": settings.AD_KREDI_ADET,
                     "gunluk_limit": durum.gunluk_limit,
@@ -80,7 +81,7 @@ async def listele(
 async def _sahiplik(tx_id: str, user_id: str):
     tx = await repo.get(tx_id)
     if not tx:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kayıt bulunamadı")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, t("Kayıt bulunamadı"))
     if tx.user_id == user_id:
         return tx
     # Hane üyesi + düzenleme yetkisi (owner/editor) → aynı hanedeki başkasının kaydını düzenleyebilir.
@@ -89,7 +90,7 @@ async def _sahiplik(tx_id: str, user_id: str):
         sahip = await deps.hane_uyeligi(tx.user_id)
         if sahip and sahip.household_id == uyelik.household_id:
             return tx
-    raise HTTPException(status.HTTP_404_NOT_FOUND, "Kayıt bulunamadı")
+    raise HTTPException(status.HTTP_404_NOT_FOUND, t("Kayıt bulunamadı"))
 
 
 @router.patch("/{tx_id}", response_model=IslemModel)
@@ -97,10 +98,10 @@ async def guncelle(user_id: CurrentUser, tx_id: str, istek: IslemGuncelleIstek) 
     await _sahiplik(tx_id, user_id)
     kolonlar = istek.kolonlar()
     if not kolonlar:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Değişecek alan yok")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, t("Değişecek alan yok"))
     guncel = await repo.update(tx_id, kolonlar)
     if not guncel:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kayıt bulunamadı")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, t("Kayıt bulunamadı"))
     return IslemModel.from_tx(guncel)
 
 

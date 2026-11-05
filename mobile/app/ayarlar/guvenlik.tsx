@@ -7,6 +7,7 @@ import { SP, T, useRenkler } from "@/lib/theme";
 import { Metin as Text } from "@/components/Metin";
 import { useUyari } from "@/components/Uyari";
 import { hataMesaji } from "@/lib/hata";
+import { _t } from "@/lib/dil";
 
 export default function Guvenlik() {
   const renk = useRenkler();
@@ -17,24 +18,24 @@ export default function Guvenlik() {
 
   async function degistir() {
     if (yeni.length < 6 || yeni !== yeni2) {
-      uyari("Kontrol et", "Şifreler eşleşmeli ve en az 6 karakter olmalı.");
+      uyari(_t("Kontrol et"), _t("Şifreler eşleşmeli ve en az 6 karakter olmalı."));
       return;
     }
     setYukleniyor(true);
     const { error } = await supabase.auth.updateUser({ password: yeni });
     setYukleniyor(false);
-    if (error) return uyari("Şifre değiştirilemedi", hataMesaji(error));
+    if (error) return uyari(_t("Şifre değiştirilemedi"), hataMesaji(error));
     setYeni("");
     setYeni2("");
-    uyari("Tamam", "Şifren güncellendi.");
+    uyari(_t("Tamam"), _t("Şifren güncellendi."));
   }
 
   return (
     <ScrollView style={{ backgroundColor: renk.bg }} contentContainerStyle={s.icerik}>
-      <Text style={[T.heading, { color: renk.text }]}>Şifre değiştir</Text>
-      <Alan etiket="Yeni şifre" sifre placeholder="en az 6 karakter" value={yeni} onChangeText={setYeni} />
-      <Alan etiket="Yeni şifre (tekrar)" sifre value={yeni2} onChangeText={setYeni2} />
-      <Buton yazi="Güncelle" onPress={degistir} yukleniyor={yukleniyor} style={{ marginTop: SP.sm }} />
+      <Text style={[T.heading, { color: renk.text }]}>{_t("Şifre değiştir")}</Text>
+      <Alan etiket={_t("Yeni şifre")} sifre placeholder={_t("en az 6 karakter")} value={yeni} onChangeText={setYeni} />
+      <Alan etiket={_t("Yeni şifre (tekrar)")} sifre value={yeni2} onChangeText={setYeni2} />
+      <Buton yazi={_t("Güncelle")} onPress={degistir} yukleniyor={yukleniyor} style={{ marginTop: SP.sm }} />
     </ScrollView>
   );
 }

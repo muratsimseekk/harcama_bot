@@ -35,11 +35,12 @@ import { OLCUM_ARALIGI_MS, sessizlikAlgilayici } from "@/lib/sessizlik";
 import { FONT, R, SP, T, useRenkler } from "@/lib/theme";
 import type { CaptureYanit } from "@/lib/types";
 import { hataMesaji } from "@/lib/hata";
+import { _t } from "@/lib/dil";
 
 type Durum = "bos" | "hazirlaniyor" | "kayit" | "gonderiliyor";
 const MIN_KAYIT_MS = 700;
 const KAYIT_AYARI = { ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true };
-const ORNEKLER = ["market 250, dün benzin 600", "kahve 90", "maaş geldi 45000", "3 mayıs kira 15000"];
+const ORNEKLER = () => ([_t("market 250, dün benzin 600"), _t("kahve 90"), _t("maaş geldi 45000"), _t("3 mayıs kira 15000")]);
 
 export default function Ekle() {
   const renk = useRenkler();
@@ -70,8 +71,8 @@ export default function Ekle() {
     else if (karar === "vazgec") {
       kayitAt().then(() =>
         uyari(
-          "Seni duyamadım",
-          "Ses algılanmadı, kayıt gönderilmedi. Mikrofona yakın konuşup tekrar dene ya da yazarak ekle.",
+          _t("Seni duyamadım"),
+          _t("Ses algılanmadı, kayıt gönderilmedi. Mikrofona yakın konuşup tekrar dene ya da yazarak ekle."),
           undefined,
           { ikon: "mic-off-outline" },
         ),
@@ -96,8 +97,8 @@ export default function Ekle() {
   function sonuc(y: CaptureYanit) {
     if (y.candidates.length === 0) {
       uyari(
-        "Anlaşılamadı",
-        y.transcript ? `Duyduğum: "${y.transcript}"\n\nKayıt çıkaramadım.` : "Daha açık dene.",
+        _t("Anlaşılamadı"),
+        y.transcript ? _t("Duyduğum: \"{0}\"\n\nKayıt çıkaramadım.", y.transcript) : _t("Daha açık dene."),
       );
       return;
     }
@@ -105,7 +106,7 @@ export default function Ekle() {
   }
 
   function hata(e: unknown) {
-    uyari("Eklenemedi", hataMesaji(e, undefined, { ekran: "ekle" }));
+    uyari(_t("Eklenemedi"), hataMesaji(e, undefined, { ekran: "ekle" }));
   }
 
   async function metinGonder() {
@@ -130,8 +131,8 @@ export default function Ekle() {
       // Ses yalnız sunucuda çözümleniyor — çevrimdışıyken kaydettirip sonra hata vermek yerine baştan söyle.
       if (await cevrimdisi()) {
         uyari(
-          "İnternete bağlı değilsin",
-          "Sesli kayıt için internet gerekiyor. Bağlandıktan sonra tekrar dene ya da harcamanı yazarak gir.",
+          _t("İnternete bağlı değilsin"),
+          _t("Sesli kayıt için internet gerekiyor. Bağlandıktan sonra tekrar dene ya da harcamanı yazarak gir."),
           undefined,
           { ikon: "cloud-offline-outline" },
         );
@@ -142,13 +143,13 @@ export default function Ekle() {
       if (!izin.granted) {
         // Kalıcı reddedildiyse sistem bir daha sormaz → kullanıcıyı Ayarlar'a yönlendir.
         uyari(
-          "Mikrofon izni gerekli",
+          _t("Mikrofon izni gerekli"),
           izin.canAskAgain
-            ? "Harcamanı sesle eklemek için mikrofon iznine ihtiyacımız var. İstersen yazarak da girebilirsin."
-            : "Mikrofon izni kapalı. Sesle eklemek için Ayarlar'dan Paraİzi'ye mikrofon izni ver ya da harcamanı yazarak gir.",
+            ? _t("Harcamanı sesle eklemek için mikrofon iznine ihtiyacımız var. İstersen yazarak da girebilirsin.")
+            : _t("Mikrofon izni kapalı. Sesle eklemek için Ayarlar'dan Paraİzi'ye mikrofon izni ver ya da harcamanı yazarak gir."),
           izin.canAskAgain
             ? undefined
-            : [{ yazi: "Vazgeç", stil: "vazgec" }, { yazi: "Ayarları Aç", onPress: () => Linking.openSettings() }],
+            : [{ yazi: _t("Vazgeç"), stil: "vazgec" }, { yazi: _t("Ayarları Aç"), onPress: () => Linking.openSettings() }],
           { ikon: "mic-off-outline" },
         );
         setDurum("bos");
@@ -216,7 +217,7 @@ export default function Ekle() {
 
   return (
     <EkranBasligi
-      baslik="Ekle"
+      baslik={_t("Ekle")}
       zil={false}
       kaydir={false}
       geri={yaziyor}
@@ -254,20 +255,20 @@ export default function Ekle() {
 
           <Text style={[T.heading, { color: kayitta ? renk.danger : renk.text }]}>
             {kayitta
-              ? `Dinliyorum · ${sn} sn`
+              ? _t("Dinliyorum · {0} sn", sn)
               : durum === "hazirlaniyor"
-                ? "Hazırlanıyor…"
+                ? _t("Hazırlanıyor…")
                 : durum === "gonderiliyor"
-                  ? "Analiz ediliyor…"
-                  : "Kaydı başlatmak için dokun"}
+                  ? _t("Analiz ediliyor…")
+                  : _t("Kaydı başlatmak için dokun")}
           </Text>
           {!yaziyor && (
             <Text style={[s.ipucu, { color: renk.textFaint }]}>
               {!kayitta
-                ? "Sesli ya da yazılı — birden çok kalem tek seferde"
+                ? _t("Sesli ya da yazılı — birden çok kalem tek seferde")
                 : rState.metering === undefined
-                  ? "Bitince tekrar dokun"
-                  : "Bitirmek için dokun veya 3 sn sessiz kal"}
+                  ? _t("Bitince tekrar dokun")
+                  : _t("Bitirmek için dokun veya 3 sn sessiz kal")}
             </Text>
           )}
 
@@ -278,14 +279,14 @@ export default function Ekle() {
               hitSlop={8}
             >
               <Ionicons name="close" size={16} color={renk.textMuted} />
-              <Text style={{ color: renk.textMuted, fontSize: 14, fontWeight: "700" }}>Vazgeç</Text>
+              <Text style={{ color: renk.textMuted, fontSize: 14, fontWeight: "700" }}>{_t("Vazgeç")}</Text>
             </Pressable>
           )}
 
           {durum === "bos" && !yaziyor && (
             <>
               <View style={s.ornekler}>
-                {ORNEKLER.map((o) => (
+                {ORNEKLER().map((o) => (
                   <Pressable
                     key={o}
                     onPress={() => setMetin(o)}
@@ -297,7 +298,7 @@ export default function Ekle() {
               </View>
               <Pressable onPress={() => router.push("/islem-form")} style={s.elle} hitSlop={8}>
                 <Ionicons name="create-outline" size={16} color={renk.aksan} />
-                <Text style={{ color: renk.aksan, fontSize: 13.5, fontWeight: "700" }}>Elle gir</Text>
+                <Text style={{ color: renk.aksan, fontSize: 13.5, fontWeight: "700" }}>{_t("Elle gir")}</Text>
               </Pressable>
             </>
           )}
@@ -307,7 +308,7 @@ export default function Ekle() {
           <TextInput
             ref={inputRef}
             style={[s.input, { color: renk.text }]}
-            placeholder="yazarak ekle…"
+            placeholder={_t("yazarak ekle…")}
             placeholderTextColor={renk.textFaint}
             value={metin}
             onChangeText={setMetin}

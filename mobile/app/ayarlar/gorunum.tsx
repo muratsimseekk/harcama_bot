@@ -8,12 +8,13 @@ import { Metin as Text } from "@/components/Metin";
 import { AyarGrup, AyarSatir } from "@/components/base";
 import { type TemaMod, useTemaMod } from "@/lib/tema";
 import { SP, useRenkler } from "@/lib/theme";
+import { _t } from "@/lib/dil";
 
-const SECENEKLER: { mod: TemaMod; baslik: string; ikon: keyof typeof Ionicons.glyphMap }[] = [
-  { mod: "system", baslik: "Sistem ayarını kullan", ikon: "phone-portrait-outline" },
-  { mod: "light", baslik: "Açık", ikon: "sunny-outline" },
-  { mod: "dark", baslik: "Koyu", ikon: "moon-outline" },
-];
+const SECENEKLER = (): { mod: TemaMod; baslik: string; ikon: keyof typeof Ionicons.glyphMap }[] => ([
+  { mod: "system", baslik: _t("Sistem ayarını kullan"), ikon: "phone-portrait-outline" },
+  { mod: "light", baslik: _t("Açık"), ikon: "sunny-outline" },
+  { mod: "dark", baslik: _t("Koyu"), ikon: "moon-outline" },
+]);
 
 export default function Gorunum() {
   const renk = useRenkler();
@@ -21,13 +22,13 @@ export default function Gorunum() {
 
   return (
     <ScrollView style={{ backgroundColor: renk.bg }} contentContainerStyle={s.icerik}>
-      <AyarGrup baslik="TEMA">
-        {SECENEKLER.map((o, i) => (
+      <AyarGrup baslik={_t("TEMA")}>
+        {SECENEKLER().map((o, i) => (
           <AyarSatir
             key={o.mod}
             ikon={o.ikon}
             baslik={o.baslik}
-            son={i === SECENEKLER.length - 1}
+            son={i === SECENEKLER().length - 1}
             onPress={() => setMod(o.mod)}
             sag={
               mod === o.mod ? (
@@ -40,7 +41,7 @@ export default function Gorunum() {
         ))}
       </AyarGrup>
       <Text style={[s.not, { color: renk.textFaint }]}>
-        "Sistem" seçiliyken uygulama telefonunun açık/koyu tercihine uyar.
+        {_t("\"Sistem\" seçiliyken uygulama telefonunun açık/koyu tercihine uyar.")}
       </Text>
     </ScrollView>
   );
