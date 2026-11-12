@@ -12,7 +12,16 @@ const IKON: Record<string, { acik: keyof typeof Ionicons.glyphMap; kapali: keyof
   profil: { acik: "person", kapali: "person-outline" },
 };
 
-export function AltNav({ state, navigation }: BottomTabBarProps) {
+// expo-router 58 (react-navigation 8): sekme çubuğuna `navigation` yerine `emitter` +
+// `navigateToTab` gelir. Eski sürümle de çalışsın diye ikisi de desteklenir.
+type SekmeProps = BottomTabBarProps & {
+  navigation?: { emit: (e: object) => { defaultPrevented: boolean }; navigate: (ad: string) => void };
+  emitter?: { emit: (e: object) => { defaultPrevented: boolean } };
+  navigateToTab?: (key: string) => void;
+};
+
+export function AltNav(props: BottomTabBarProps) {
+  const { state, navigation, emitter, navigateToTab } = props as SekmeProps;
   const renk = useRenkler();
   return (
     <SafeAreaView edges={["bottom"]} style={[s.kap, { backgroundColor: renk.card, borderTopColor: renk.hairline }]}>
@@ -23,8 +32,11 @@ export function AltNav({ state, navigation }: BottomTabBarProps) {
           const merkez = route.name === "ekle";
 
           const bas = () => {
-            const ev = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-            if (!odakli && !ev.defaultPrevented) navigation.navigate(route.name);
+            const olay = { type: "tabPress", target: route.key, canPreventDefault: true };
+            const ev = (emitter ?? navigation)?.emit(olay);
+            if (odakli || ev?.defaultPrevented) return;
+            if (navigateToTab) navigateToTab(route.key);
+            else navigation?.navigate(route.name);
           };
 
           return (
