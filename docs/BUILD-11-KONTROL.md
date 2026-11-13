@@ -24,11 +24,13 @@ Genel kurallar: `docs/YAYIN-KONTROL-LISTESI.md`. Bu liste yalnız build 11'e öz
   izinleri `blockedPermissions`'a eklendi. Kod değişirse build'den önce tekrar çalıştır: Claude'a
   "play-policy-insights ile denetle" de (çıktı `.scratch/`, git'e girmez).
 - [x] Sentry eski token'larının silindiğini teyit et (2026-11-14 kullanıcı onayladı) (bkz memory: Sentry token rotasyonu)
-- [ ] **Push:** `git push origin faz-m1-mobil` → Render otomatik deploy
+- [x] **Push:** `git push origin faz-m1-mobil` → Render otomatik deploy (2026-11-14; /health ok, API şemasında `tur` var;
+      gizlilik sayfası site reposuna gönderildi: nimustudio-paraizi a6c1919)
   - Backend'de yeni: kategori bazlı limit/hedef (`budgets.tur` — SQL zaten çalıştırıldı ✅), hedefe ulaşınca bildirim
   - Kontrol: https://harcama-api.onrender.com/health ve uygulamada Hedefler ekranı açılıyor mu
   - `site/` de güncellendi (gizlilik politikasına PostHog eklendi) → yayındaki gizlilik sayfasında "PostHog" görünüyor mu kontrol et
-- [ ] Build: `cd mobile && eas build --platform android --profile production`
+- [x] Build: `cd mobile && eas build --platform android --profile production` (2026-11-14 başlatıldı, versionCode 11,
+      build 37508de9; PostHog anahtarı production ortamından yüklendi)
   (versionCode uzaktan otomatik artar → 11 olmalı)
 
 ## B. Build geldikten sonra, yayına göndermeden ÖNCE (telefonda / dahili test)
