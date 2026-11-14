@@ -5,9 +5,16 @@ Genel kurallar: `docs/YAYIN-KONTROL-LISTESI.md`. Bu liste yalnız build 11'e öz
 
 ## A. Build almadan ÖNCE
 
-- [ ] **Build 10 production'da yayında mı?** Değilse dur — push ve build 11 bekler.
-- [ ] Render'da `ANDROID_SON_SURUM=10` ayarlı mı? (build 10 onaylanınca yapılacaktı)
-- [ ] **PostHog:** posthog.com → **EU Cloud** proje aç → Project API key'i kopyala
+- [x] **Build 10 production'da yayında** (2026-11-13: Play'de herkese açık, yalnız Türkiye, 12 yükleme)
+- [x] Render'da `ANDROID_SON_SURUM=10` (2026-11-13 `/v1/surum` → `{"android":10}`)
+- [x] **Play uyarısı — DEX optimizasyonu / kod karartma %1** (son tarih Şub 2027): R8 kapalı.
+      **Karar (2026-11-14): build 12'ye bırakıldı.** Açmak için `expo-build-properties` → `android.enableMinifyInReleaseBuilds`
+      + `enableShrinkResourcesInReleaseBuilds`; önce **preview build**'de tüm akışlar denenmeli (giriş, ses,
+      reklam, satın alma, dışa aktar) — R8 eksik keep kuralıyla release'te çökme yapabilir.
+- [ ] Play uyarısı — uçtan uca ekran (edge-to-edge) eski API: kütüphanelerden gelen bilgi amaçlı uyarı,
+      engelleyici değil; Play Console'da hangi API'ler listelendiğine bak, SDK yükseltmesinde tekrar kontrol et
+- [x] **PostHog:** posthog.com → **EU Cloud** proje aç → Project API key'i kopyala
+      (2026-11-14: anahtar EAS production + preview'a eklendi, `eas env:list` ile doğrulandı)
   - EAS → Environment variables (production + preview): `EXPO_PUBLIC_POSTHOG_KEY=<key>`
   - (Host varsayılan `https://eu.i.posthog.com`; değiştirme)
   - Proje ayarlarında: "Discard client IP" aç, Session replay kapalı, Autocapture kapalı
@@ -16,12 +23,14 @@ Genel kurallar: `docs/YAYIN-KONTROL-LISTESI.md`. Bu liste yalnız build 11'e öz
   yok. Uygulanan öneriler: kayıt arka plana geçince/sekme değişince atılıyor (`ekle.tsx`), eski depolama
   izinleri `blockedPermissions`'a eklendi. Kod değişirse build'den önce tekrar çalıştır: Claude'a
   "play-policy-insights ile denetle" de (çıktı `.scratch/`, git'e girmez).
-- [ ] Sentry eski token'larının silindiğini teyit et (bkz memory: Sentry token rotasyonu)
-- [ ] **Push:** `git push origin faz-m1-mobil` → Render otomatik deploy
+- [x] Sentry eski token'larının silindiğini teyit et (2026-11-14 kullanıcı onayladı) (bkz memory: Sentry token rotasyonu)
+- [x] **Push:** `git push origin faz-m1-mobil` → Render otomatik deploy (2026-11-14; /health ok, API şemasında `tur` var;
+      gizlilik sayfası site reposuna gönderildi: nimustudio-paraizi a6c1919)
   - Backend'de yeni: kategori bazlı limit/hedef (`budgets.tur` — SQL zaten çalıştırıldı ✅), hedefe ulaşınca bildirim
   - Kontrol: https://harcama-api.onrender.com/health ve uygulamada Hedefler ekranı açılıyor mu
   - `site/` de güncellendi (gizlilik politikasına PostHog eklendi) → yayındaki gizlilik sayfasında "PostHog" görünüyor mu kontrol et
-- [ ] Build: `cd mobile && eas build --platform android --profile production`
+- [x] Build: `cd mobile && eas build --platform android --profile production` (2026-11-14 başlatıldı, versionCode 11,
+      build 37508de9; PostHog anahtarı production ortamından yüklendi)
   (versionCode uzaktan otomatik artar → 11 olmalı)
 
 ## B. Build geldikten sonra, yayına göndermeden ÖNCE (telefonda / dahili test)
