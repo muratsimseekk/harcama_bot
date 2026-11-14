@@ -7,7 +7,47 @@
 > `~/.claude/` altındaki hafıza ve plan dosyaları makineye özeldir, taşınmaz — bu dosya
 > onların yerine geçer. Güncel tutulmalı: her önemli adımdan sonra Claude bunu günceller.
 
-Son güncelleme: 2026-10-20 · Dal: `faz-m1-mobil` · Son commit: `0acadd6`
+Son güncelleme: 2026-11-14 · Dal: `faz-m1-mobil` (pushlandı) · Proje beklemede (kullanıcı başka projeye geçti)
+
+> ## ▶ 2026-11-14 — KALDIĞIMIZ YER ve YAPILACAKLAR (buradan başla)
+>
+> **Durum:** Build 11 (versionCode 11, EAS `37508de9`) Play **üretimde yayında**, yalnız Türkiye.
+> Backend Render'da güncel. PostHog (EU) anahtarı EAS production+preview'da. Veri güvenliği formu
+> güncellendi (kullanıcı kimlikleri, uygulama işlemleri, konuşma/ses kayıtları-geçici). R8 build 12'ye
+> bırakıldı. hb-sdk58 test dalı eşitlendi. `.easignore` eklendi (EAS arşivi 231 → 27 MB).
+> Ayrıntılı liste: `docs/BUILD-11-KONTROL.md` (işaretsiz maddeler).
+>
+> **Hemen (kullanıcı, Claude'un erişimi yok):**
+> - [ ] Play'de güncelleme telefonda görününce Render → harcama-api → Environment →
+>       `ANDROID_SON_SURUM=11` → kontrol: https://harcama-api.onrender.com/v1/surum → `{"android":11}`
+> - [ ] Play mağaza girişi v2: kısa + tam açıklama `docs/MAGAZA-METINLERI.md` ("Build 11 yayına girince")
+> - [ ] Ekran görüntüleri: eskileri sil → `docs/magaza-gorselleri/yeni-ekran-1..8.png` yükle (sırayla;
+>       dosyalar git'te henüz commit'li değil — eski `ekran-*.png` silinmiş, yenileri izlenmiyor)
+> - [ ] Yayındaki build 11'de 10 dk duman testi: yeni hesap akışı + bildirim izni, sesli kayıt, Google
+>       girişi, Pro ekranı → PostHog Activity'de `signup_completed` / `records_saved` geliyor mu
+> - [ ] Play Console → Uygulama paketi gezgini → build 11 izinleri (depolama / SYSTEM_ALERT_WINDOW olmamalı)
+>
+> **~Aralık 2026 başı (yayından 3–4 hafta sonra):**
+> - [ ] PostHog hunisi + `scripts/metrikler.sql` → `BUYUME-ANALIZI.md` §4.4; günlük 3 hak kararını
+>       veriyle yeniden değerlendir (§2.1)
+>
+> **Build 12 adayları:**
+> - [ ] R8 / DEX optimizasyonu (Play uyarısı, son tarih **Şubat 2027**): `expo-build-properties` →
+>       `enableMinifyInReleaseBuilds` + `enableShrinkResourcesInReleaseBuilds`; önce preview build'de
+>       tüm akışlar (giriş, ses, reklam, satın alma, dışa aktar)
+> - [ ] Reddit / TikTok / YouTube geri bildirimleri (Reddit gönderisi 11-14 paylaşıldı)
+> - [ ] Edge-to-edge eski API uyarısı — SDK yükseltmesinde tekrar bak (SDK 58 dalı: hb-sdk58)
+>
+> **Pazarlama (bkz. sohbet notları):**
+> - YouTube @nimu.studio (ilk Shorts 11-13), TikTok hesabı açıldı, Reddit gönderisi yapıldı.
+> - Tanıtım videosu: `docs/tanitim/paraizi-tanitim.mp4` (Remotion: `tanitim-video/`, README'de akış).
+>   Gemini TTS ücretsiz kota ~10 istek/gün; `.env` `GEMINI_API_KEY` (rotate edilmesi önerildi).
+> - Fikir: 15 sn ve 1:1 / 4:5 kesitler, Google Ads uygulama kampanyası (ölçüm oturduktan sonra).
+> - Kanal görselleri: `scripts/nimu_youtube.py` → `docs/marka/youtube-*.png` (simge serif "ni/mu").
+> - site/index.html hâlâ "Bağımsız mobil uygulama stüdyosu" diyor ("Modern" önerildi, karar bekliyor).
+>
+> **Yurt dışına açılırken (build 11 kapsamı değil):** İngilizce (`ingilizce-wip` dalı), AdMob UMP,
+> PostHog AB için opt-in, hesap silinince PostHog profilini silme — `BUILD-11-KONTROL.md` §E2.
 
 > **2026-10-20 (telefon testi):**
 > - Google girişi `DEVELOPER_ERROR`: Firebase'e SHA-1 eklemek GCP'de Android OAuth client AÇMIYOR →
