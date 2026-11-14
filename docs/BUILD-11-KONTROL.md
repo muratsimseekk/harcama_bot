@@ -50,14 +50,14 @@ Expo Go'da denenemeyenler — gerçek build'de mutlaka bak:
 
 ## C. Play Console'a gönderirken
 
-- [ ] **Veri güvenliği formu** — iki yeni satır (ayrıntı `GOOGLE-PLAY-REHBERI.md` §3.3):
+- [x] **Veri güvenliği formu** (2026-11-14; ayrıca eksik olan "Konuşma veya ses kayıtları" — geçici işleniyor — eklendi) — iki yeni satır (ayrıntı `GOOGLE-PLAY-REHBERI.md` §3.3):
   - "Uygulama etkinliği → **Uygulama etkileşimleri**": toplanıyor, paylaşılmıyor, isteğe bağlı, amaç Analiz (PostHog)
   - "Kişisel bilgi → **Kullanıcı kimlikleri**": toplanıyor, paylaşılmıyor, amaç Uygulama işlevi (RevenueCat) +
     Analiz (PostHog) — Play denetimi bunu eksik buldu
 - [ ] Play Console → App bundle explorer → build 11 izinleri: yalnız İnternet, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS,
       VIBRATE, AD_ID, POST_NOTIFICATIONS, BILLING, ağ durumu, WAKE_LOCK/RECEIVE_BOOT gibi kütüphane izinleri olmalı;
       depolama ve SYSTEM_ALERT_WINDOW OLMAMALI
-- [ ] Sürüm notları (öneri):
+- [x] Sürüm notları (öneri):
       ```
       • Her kategoriye ister limit ister hedef koy
       • Analiz'de kategori kıyası: geçen aya göre yüzde kaç değişti
@@ -65,14 +65,14 @@ Expo Go'da denenemeyenler — gerçek build'de mutlaka bak:
       • Yeni başlayanlar için başlangıç listesi
       • Hata düzeltmeleri ve iyileştirmeler
       ```
-- [ ] İncelemeye gönder
+- [x] İncelemeye gönder → **2026-11-14 onaylandı, üretimde yayında**
 
 ## D. Build 11 YAYINA GİRİNCE (önce değil — olmayan özelliği vaat etmek politika ihlali)
 
 - [ ] Render → `ANDROID_SON_SURUM=11` → kontrol: https://harcama-api.onrender.com/v1/surum
 - [ ] Mağaza girişi: kısa + uzun açıklama **v2** → `MAGAZA-METINLERI.md` ("Build 11 yayına girince" bölümü)
 - [ ] Ekran görüntüleri: eskileri sil, `docs/magaza-gorselleri/ekran-1..8.png` yükle (bu sırayla)
-- [ ] hb-sdk58 test dalını faz-m1-mobil ile eşitle
+- [x] hb-sdk58 test dalını faz-m1-mobil ile eşitle (2026-11-14, 67147aa)
 
 ## E2. Türkiye dışına açılırken (İngilizce sürümle birlikte — build 11 kapsamı DEĞİL)
 
