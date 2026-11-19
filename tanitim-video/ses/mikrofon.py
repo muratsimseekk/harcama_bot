@@ -18,6 +18,7 @@ BURASI = Path(__file__).resolve().parent
 sys.path.insert(0, str(BURASI))
 import seslendirme as S  # noqa: E402
 from zamanla import whisper  # noqa: E402
+from ortak import kenar_temizle  # noqa: E402
 
 CIKTI = BURASI / "mikrofon"
 CUMLELER = {
@@ -48,6 +49,7 @@ if __name__ == "__main__":
             x = x.mean(axis=1)
         if oran != 48000:
             x = resample_poly(x, 48000, oran)
+        x = kenar_temizle(x)  # Gemini'nin baştaki tık ve sondaki cızırtısı (normalleştirmeden önce)
         x = x / (np.abs(x).max() + 1e-9) * 0.7
         x = np.concatenate([np.zeros(int(0.6 * 48000)), x, np.zeros(int(1.5 * 48000))])
         hedef = CIKTI / f"{ad}.wav"
