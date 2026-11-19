@@ -13,7 +13,7 @@ from pathlib import Path
 BURASI = Path(__file__).resolve().parent
 sys.path.insert(0, str(BURASI))
 import seslendirme as S  # noqa: E402
-from ortak import SR, kirp, oku, yaz  # noqa: E402
+from ortak import SR, kenar_temizle, kirp, oku, yaz  # noqa: E402
 from zamanla import whisper  # noqa: E402
 
 KOK = BURASI.parent
@@ -48,7 +48,7 @@ if __name__ == "__main__":
         if i in yeniden or not ham.exists():
             print(f"  {i:02d} {ad}: okutuluyor…", flush=True)
             S.gemini_oku(metin, "Kore", ton, ham)
-        x = kirp(oku(ham))
+        x = kirp(kenar_temizle(oku(ham)))
         hedef = CIKTI / f"{i:02d}.wav"
         yaz(hedef, x)
         sure = round(len(x) / SR, 3)
