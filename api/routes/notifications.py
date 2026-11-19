@@ -147,6 +147,9 @@ def _ozetler(ay_txs, iki_hafta, gh_bas) -> list[Bildirim]:
     if bu:
         baslik, govde = haftalik_mesaj(bu, [t for t in giderler if t.tarih < gh_bas])
         satirlar = govde.split("\n")[:-1]  # son satır ("Yeni haftaya iyi başlangıçlar") push'a özgü
+        # Push Pazar akşamı biten haftayı "bu hafta" diye anlatır; uygulamada bu, geçen hafta.
+        satirlar = [s.replace("Geçen haftadan", "Önceki haftadan").replace("Bu hafta", "Geçen hafta")
+                    for s in satirlar]
         out.append(Bildirim(tur="bilgi", grup="Özet", ikon="chart",
                             baslik=baslik.replace("📊 ", ""), metin=" ".join(satirlar)))
     return out

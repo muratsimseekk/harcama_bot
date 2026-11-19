@@ -29,7 +29,7 @@ def test_ozetler_en_cok_kategori_ve_hafta():
     assert ay_ozet.baslik == "Bu ay en çok harcadığın kategori: Market"
     assert "%60'ı" in ay_ozet.metin  # yatırım ve gelir sayılmaz: 600 / 1000
     assert hafta.baslik == "Haftan nasıl geçti?"
-    assert "2 harcama" in hafta.metin and "En çok: Kafe" in hafta.metin and "\n" not in hafta.metin
+    assert hafta.metin.startswith("Geçen hafta 2 harcama") and "En çok: Kafe" in hafta.metin and "\n" not in hafta.metin
 
 
 def test_ozetler_veri_yoksa_bos():
