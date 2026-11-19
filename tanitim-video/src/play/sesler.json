@@ -1,0 +1,68 @@
+[
+ {
+  "ad": "kanca",
+  "dosya": "play/00.wav",
+  "sure": 4.081,
+  "metin": "Ay sonu geldi… peki paran nereye gitti?"
+ },
+ {
+  "ad": "soyle",
+  "dosya": "play/01.wav",
+  "sure": 2.801,
+  "metin": "Para İzi'nde harcamanı söylemen yeterli."
+ },
+ {
+  "ad": "anlar",
+  "dosya": "play/02.wav",
+  "sure": 4.641,
+  "metin": "Tutarı, kategoriyi, hatta dün ya da pazartesiyi bile anlar."
+ },
+ {
+  "ad": "altin",
+  "dosya": "play/03.wav",
+  "sure": 4.601,
+  "metin": "Yatırımların da burada. Çeyrek altını söyle, hedefin tamamlansın."
+ },
+ {
+  "ad": "yeni_kat",
+  "dosya": "play/04.wav",
+  "sure": 3.481,
+  "metin": "Uygun kategori yoksa, yenisini kendisi önerir."
+ },
+ {
+  "ad": "ana",
+  "dosya": "play/05.wav",
+  "sure": 2.641,
+  "metin": "Bütün tablon, tek ekranda."
+ },
+ {
+  "ad": "doviz",
+  "dosya": "play/06.wav",
+  "sure": 8.841,
+  "metin": "Şubatta on bin lira, iki yüz yirmi dokuz dolardı. Kasımda aynı on bin lira, yüz doksan dokuz dolar. Paranın gerçek değerini gör."
+ },
+ {
+  "ad": "limit",
+  "dosya": "play/07.wav",
+  "sure": 5.161,
+  "metin": "Harcamana limit koy, birikimine hedef belirle. Sınıra yaklaşınca haber verir."
+ },
+ {
+  "ad": "hane",
+  "dosya": "play/08.wav",
+  "sure": 4.43,
+  "metin": "Eşinle ortak bütçe tut, tek dokunuşla Excel ya da PDF dökümünü al."
+ },
+ {
+  "ad": "kategori",
+  "dosya": "play/09.wav",
+  "sure": 2.42,
+  "metin": "Kategorilerini dilediğin gibi düzenle."
+ },
+ {
+  "ad": "kapanis",
+  "dosya": "play/10.wav",
+  "sure": 5.08,
+  "metin": "Para İzi. Söyle, kaydet, gör. Google Play'de ücretsiz."
+ }
+]

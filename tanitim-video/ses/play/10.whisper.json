@@ -1,0 +1,55 @@
+{
+ "imza": "a85adda892c26d10ec8621b8477477a7f4da1c14",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 5.08,
+  "text": " Para izi. Söyle, kaydet, gör. Google Play'de ücretsiz.",
+  "words": [
+   {
+    "word": "Para",
+    "start": 0,
+    "end": 0.32
+   },
+   {
+    "word": "izi.",
+    "start": 0.32,
+    "end": 1.18
+   },
+   {
+    "word": "Söyle,",
+    "start": 1.18,
+    "end": 1.9
+   },
+   {
+    "word": "kaydet,",
+    "start": 1.9,
+    "end": 2.82
+   },
+   {
+    "word": "gör.",
+    "start": 2.82,
+    "end": 3.66
+   },
+   {
+    "word": "Google",
+    "start": 3.66,
+    "end": 3.86
+   },
+   {
+    "word": "Play'de",
+    "start": 3.86,
+    "end": 4.32
+   },
+   {
+    "word": "ücretsiz.",
+    "start": 4.32,
+    "end": 5.48
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t4jv6veg3bwnjtms2xsps8"
+  }
+ }
+}

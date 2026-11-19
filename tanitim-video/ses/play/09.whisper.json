@@ -1,0 +1,35 @@
+{
+ "imza": "116086c48d11e105ef3d1c03c8be8d4bfaa2008e",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 2.42,
+  "text": " Kategorilerini dilediğin gibi düzenle.",
+  "words": [
+   {
+    "word": "Kategorilerini",
+    "start": 0,
+    "end": 0.86
+   },
+   {
+    "word": "dilediğin",
+    "start": 0.86,
+    "end": 1.58
+   },
+   {
+    "word": "gibi",
+    "start": 1.58,
+    "end": 1.82
+   },
+   {
+    "word": "düzenle.",
+    "start": 1.82,
+    "end": 2.9
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t4jnkfea3a1cwfw1pj479a"
+  }
+ }
+}

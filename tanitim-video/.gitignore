@@ -6,3 +6,6 @@ ses/_karisim.wav
 ses/__pycache__/
 ses/parcalar/_toplu_*.wav
 ses/ornekler/
+public/play/
+ses/play/_*_ham.wav
+ses/mikrofon/_*_ham.wav

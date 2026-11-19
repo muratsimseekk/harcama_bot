@@ -1,0 +1,75 @@
+{
+ "imza": "57085caf3e1ab7ccca30b76cb34481a5bfcdd728",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 4.429999616,
+  "text": " Eşinle ortak bütçe tut, tek dokunuşla Excel ya da PDF dökümünü al.",
+  "words": [
+   {
+    "word": "Eşinle",
+    "start": 0,
+    "end": 0.44
+   },
+   {
+    "word": "ortak",
+    "start": 0.44,
+    "end": 0.88
+   },
+   {
+    "word": "bütçe",
+    "start": 0.88,
+    "end": 1.16
+   },
+   {
+    "word": "tut,",
+    "start": 1.16,
+    "end": 1.86
+   },
+   {
+    "word": "tek",
+    "start": 1.86,
+    "end": 2
+   },
+   {
+    "word": "dokunuşla",
+    "start": 2,
+    "end": 2.56
+   },
+   {
+    "word": "Excel",
+    "start": 2.56,
+    "end": 2.98
+   },
+   {
+    "word": "ya",
+    "start": 2.98,
+    "end": 3.22
+   },
+   {
+    "word": "da",
+    "start": 3.22,
+    "end": 3.36
+   },
+   {
+    "word": "PDF",
+    "start": 3.36,
+    "end": 3.76
+   },
+   {
+    "word": "dökümünü",
+    "start": 3.76,
+    "end": 4.22
+   },
+   {
+    "word": "al.",
+    "start": 4.22,
+    "end": 4.42
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t4jhn8e6dtjn54ppysnkdq"
+  }
+ }
+}

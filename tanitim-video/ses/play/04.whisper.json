@@ -1,0 +1,45 @@
+{
+ "imza": "18ca104e3ece22efb0bbd7544de6c014d9a247ae",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 3.480562432,
+  "text": " Uygun kategori yoksa yenisini kendisi önerir.",
+  "words": [
+   {
+    "word": "Uygun",
+    "start": 0.24,
+    "end": 0.56
+   },
+   {
+    "word": "kategori",
+    "start": 0.56,
+    "end": 1
+   },
+   {
+    "word": "yoksa",
+    "start": 1,
+    "end": 1.38
+   },
+   {
+    "word": "yenisini",
+    "start": 1.38,
+    "end": 1.8
+   },
+   {
+    "word": "kendisi",
+    "start": 1.8,
+    "end": 2.26
+   },
+   {
+    "word": "önerir.",
+    "start": 2.26,
+    "end": 2.66
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t4fn6he90t9eeyremrywty"
+  }
+ }
+}

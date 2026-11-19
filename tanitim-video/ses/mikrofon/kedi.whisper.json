@@ -1,0 +1,40 @@
+{
+ "imza": "2ab7bf66e2ff77ff95dcb8bc3327ab257b3cd2d4",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 4.860562432,
+  "text": " Kedime mama aldım, 900 lira.",
+  "words": [
+   {
+    "word": "Kedime",
+    "start": 0.88,
+    "end": 1.26
+   },
+   {
+    "word": "mama",
+    "start": 1.26,
+    "end": 1.52
+   },
+   {
+    "word": "aldım,",
+    "start": 1.52,
+    "end": 2.28
+   },
+   {
+    "word": "900",
+    "start": 2.28,
+    "end": 2.56
+   },
+   {
+    "word": "lira.",
+    "start": 2.56,
+    "end": 3.84
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t24rsbe448mq2m4jhj13xw"
+  }
+ }
+}

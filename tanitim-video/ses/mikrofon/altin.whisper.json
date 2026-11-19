@@ -1,0 +1,50 @@
+{
+ "imza": "ef4c00f59e6f0bfe9aeee379e1463704c0a4d242",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 5.020562432,
+  "text": " Bugün bir çeyrek altın aldım 10.000 liradan.",
+  "words": [
+   {
+    "word": "Bugün",
+    "start": 0.86,
+    "end": 1.1
+   },
+   {
+    "word": "bir",
+    "start": 1.1,
+    "end": 1.26
+   },
+   {
+    "word": "çeyrek",
+    "start": 1.26,
+    "end": 1.58
+   },
+   {
+    "word": "altın",
+    "start": 1.58,
+    "end": 1.98
+   },
+   {
+    "word": "aldım",
+    "start": 1.98,
+    "end": 2.3
+   },
+   {
+    "word": "10.000",
+    "start": 2.3,
+    "end": 2.68
+   },
+   {
+    "word": "liradan.",
+    "start": 2.68,
+    "end": 3.06
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t24czve5xvnvkbzj9zarc4"
+  }
+ }
+}

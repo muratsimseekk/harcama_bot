@@ -1,0 +1,55 @@
+{
+ "imza": "bd82367633cec37238da2c7da61ab6b6e999d489",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 4.640562688,
+  "text": " Tutarı, kategoriyi, hatta dünyada pazar tesi bile anlar.",
+  "words": [
+   {
+    "word": "Tutarı,",
+    "start": 0.24,
+    "end": 0.98
+   },
+   {
+    "word": "kategoriyi,",
+    "start": 0.98,
+    "end": 1.94
+   },
+   {
+    "word": "hatta",
+    "start": 1.94,
+    "end": 2.22
+   },
+   {
+    "word": "dünyada",
+    "start": 2.22,
+    "end": 2.74
+   },
+   {
+    "word": "pazar",
+    "start": 2.74,
+    "end": 3.14
+   },
+   {
+    "word": "tesi",
+    "start": 3.14,
+    "end": 3.4
+   },
+   {
+    "word": "bile",
+    "start": 3.4,
+    "end": 3.66
+   },
+   {
+    "word": "anlar.",
+    "start": 3.66,
+    "end": 4.5
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t4fat6ehwtk198x3fgswg4"
+  }
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "imza": "87c39bde9de3242633bf3bf912948dedc2bbb630",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 5.160562688,
+  "text": " Harcamana limit koy. Birikimine hedef belirle. Sınıra yaklaşınca haber verir.",
+  "words": [
+   {
+    "word": "Harcamana",
+    "start": 0.26,
+    "end": 0.8
+   },
+   {
+    "word": "limit",
+    "start": 0.8,
+    "end": 1.1
+   },
+   {
+    "word": "koy.",
+    "start": 1.1,
+    "end": 1.74
+   },
+   {
+    "word": "Birikimine",
+    "start": 1.74,
+    "end": 2.14
+   },
+   {
+    "word": "hedef",
+    "start": 2.14,
+    "end": 2.48
+   },
+   {
+    "word": "belirle.",
+    "start": 2.48,
+    "end": 3.3
+   },
+   {
+    "word": "Sınıra",
+    "start": 3.3,
+    "end": 3.5
+   },
+   {
+    "word": "yaklaşınca",
+    "start": 3.5,
+    "end": 4.02
+   },
+   {
+    "word": "haber",
+    "start": 4.02,
+    "end": 4.26
+   },
+   {
+    "word": "verir.",
+    "start": 4.26,
+    "end": 5.06
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t4hyjwej7tqvmww5ec7yp0"
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "imza": "94f9b4769e11e656b110ace368d2a78ac8d49e78",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 8.840562688,
+  "text": " Şubatta 10.000 lira 229 dolardı. Kasım'da aynı 10.000 lira 199 dolar. Paranın gerçek değerini gör.",
+  "words": [
+   {
+    "word": "Şubatta",
+    "start": 0.1,
+    "end": 0.62
+   },
+   {
+    "word": "10.000",
+    "start": 0.62,
+    "end": 1.16
+   },
+   {
+    "word": "lira",
+    "start": 1.16,
+    "end": 1.4
+   },
+   {
+    "word": "229",
+    "start": 1.4,
+    "end": 2.3
+   },
+   {
+    "word": "dolardı.",
+    "start": 2.3,
+    "end": 3.38
+   },
+   {
+    "word": "Kasım'da",
+    "start": 3.42,
+    "end": 3.86
+   },
+   {
+    "word": "aynı",
+    "start": 3.86,
+    "end": 4.28
+   },
+   {
+    "word": "10.000",
+    "start": 4.28,
+    "end": 4.78
+   },
+   {
+    "word": "lira",
+    "start": 4.78,
+    "end": 5.04
+   },
+   {
+    "word": "199",
+    "start": 5.04,
+    "end": 5.46
+   },
+   {
+    "word": "dolar.",
+    "start": 5.46,
+    "end": 6.76
+   },
+   {
+    "word": "Paranın",
+    "start": 6.82,
+    "end": 7.08
+   },
+   {
+    "word": "gerçek",
+    "start": 7.08,
+    "end": 7.62
+   },
+   {
+    "word": "değerini",
+    "start": 7.62,
+    "end": 8.04
+   },
+   {
+    "word": "gör.",
+    "start": 8.04,
+    "end": 8.72
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t4hstmecfb70fb180rz369"
+  }
+ }
+}

@@ -1,0 +1,171 @@
+{
+ "klip": {
+  "e10_tekrarlayan": {
+   "dosya": "play/klip/e10_tekrarlayan.mp4",
+   "sure": 16.4,
+   "isaret": {
+    "tekrar": 1.52,
+    "son": 9.04
+   }
+  },
+  "e11a_ekle": {
+   "dosya": "play/klip/e11a_ekle.mp4",
+   "sure": 21.43,
+   "isaret": {
+    "ekle": 1.52,
+    "son": 11.61
+   }
+  },
+  "e11b_duzenle": {
+   "dosya": "play/klip/e11b_duzenle.mp4",
+   "sure": 15.77,
+   "isaret": {
+    "duzenle": 1.52,
+    "son": 7.23
+   }
+  },
+  "e11c_sil": {
+   "dosya": "play/klip/e11c_sil.mp4",
+   "sure": 19.53,
+   "isaret": {
+    "sil": 1.5
+   }
+  },
+  "e5_doviz": {
+   "dosya": "play/klip/e5_doviz.mp4",
+   "sure": 33.73,
+   "isaret": {
+    "para": 1.82,
+    "dolar": 4.83,
+    "analiz": 13.48,
+    "ara": 17.14,
+    "sonuc": 22.25,
+    "son": 38.83
+   }
+  },
+  "e6_butce": {
+   "dosya": "play/klip/e6_butce.mp4",
+   "sure": 27.0,
+   "isaret": {
+    "hedefler": 1.53,
+    "son": 20.63
+   }
+  },
+  "e7_bildirim": {
+   "dosya": "play/klip/e7_bildirim.mp4",
+   "sure": 19.47,
+   "isaret": {
+    "zil": 1.51,
+    "son": 14.52
+   }
+  },
+  "e8_hane": {
+   "dosya": "play/klip/e8_hane.mp4",
+   "sure": 12.53,
+   "isaret": {
+    "hane": 1.52,
+    "son": 6.23
+   }
+  },
+  "e9_aktar": {
+   "dosya": "play/klip/e9_aktar.mp4",
+   "sure": 14.3,
+   "isaret": {
+    "analiz": 1.52,
+    "aktar": 5.21,
+    "son": 9.37
+   }
+  },
+  "s10_tekrarlayan": {
+   "dosya": "play/klip/s10_tekrarlayan.mp4",
+   "sure": 11.4,
+   "isaret": {
+    "tekrar": 4.94
+   }
+  },
+  "s1_market_benzin": {
+   "dosya": "play/klip/s1_market_benzin.mp4",
+   "sure": 37.2,
+   "isaret": {
+    "mik_basla": 2.94,
+    "mik_dur": 12.05,
+    "onay_ekrani": 16.62,
+    "onayla": 28.25
+   }
+  },
+  "s2_altin": {
+   "dosya": "play/klip/s2_altin.mp4",
+   "sure": 34.6,
+   "isaret": {
+    "mik_basla": 2.98,
+    "mik_dur": 9.02,
+    "onay_ekrani": 14.03,
+    "onayla": 18.23,
+    "hedefler": 24.0
+   }
+  },
+  "s3_kedi": {
+   "dosya": "play/klip/s3_kedi.mp4",
+   "sure": 27.8,
+   "isaret": {
+    "mik_basla": 3.03,
+    "mik_dur": 9.11,
+    "onay_ekrani": 13.62,
+    "evet": 17.34,
+    "onayla": 20.5
+   }
+  },
+  "s4_ana": {
+   "dosya": "play/klip/s4_ana.mp4",
+   "sure": 31.8,
+   "isaret": {
+    "kapat": 2.75,
+    "kaydir": 5.22
+   }
+  },
+  "s6_butce": {
+   "dosya": "play/klip/s6_butce.mp4",
+   "sure": 22.03,
+   "isaret": {
+    "hedefler": 2.23
+   }
+  },
+  "s7_bildirim": {
+   "dosya": "play/klip/s7_bildirim.mp4",
+   "sure": 17.07,
+   "isaret": {
+    "zil": 2.24
+   }
+  },
+  "s8_hane": {
+   "dosya": "play/klip/s8_hane.mp4",
+   "sure": 11.8,
+   "isaret": {
+    "profil": 2.22,
+    "hane": 5.3
+   }
+  },
+  "s9_analiz_aktar": {
+   "dosya": "play/klip/s9_analiz_aktar.mp4",
+   "sure": 26.73,
+   "isaret": {
+    "analiz": 2.22,
+    "aktar": 20.58
+   }
+  }
+ },
+ "mik": {
+  "altin": {
+   "dosya": "play/mik/altin.wav",
+   "sure": 5.021
+  },
+  "kedi": {
+   "dosya": "play/mik/kedi.wav",
+   "sure": 4.861
+  },
+  "market_benzin": {
+   "dosya": "play/mik/market_benzin.wav",
+   "sure": 7.901
+  }
+ }
+}
