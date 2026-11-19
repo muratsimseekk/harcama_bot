@@ -1,5 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { Metin as Text } from "@/components/Metin";
 import { useUyari } from "@/components/Uyari";
@@ -27,6 +27,10 @@ export function KategoriSecici({
   const olustur = useCreateCategory();
   const [yeniAcik, setYeniAcik] = useState(false);
   const [yeniAd, setYeniAd] = useState("");
+  // AI'ın seçtiği kategori şeridin dışında kalabiliyor (örn. 4. sıradaki Altın/Döviz) →
+  // ilk ölçümde bir kez ona kaydır; sonra kullanıcı dokunurken şerit zıplamasın.
+  const serit = useRef<ScrollView>(null);
+  const kaydirildi = useRef(false);
 
   const uygun = kategoriler.filter((k) => k.tip === tip && k.is_active);
   const eslesme = uygun.find((k) => k.name === secili);
@@ -66,6 +70,7 @@ export function KategoriSecici({
         <Text style={{ color: renk.textFaint, fontSize: 13 }}>bir kategori seç →</Text>
       )}
       <ScrollView
+        ref={serit}
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: 6, paddingVertical: 2 }}
@@ -92,6 +97,16 @@ export function KategoriSecici({
             <Pressable
               key={k.id}
               onPress={() => onSec(k.name)}
+              onLayout={
+                aktif
+                  ? (e) => {
+                      if (kaydirildi.current) return;
+                      kaydirildi.current = true;
+                      const x = e.nativeEvent.layout.x;
+                      if (x > 120) serit.current?.scrollTo({ x: x - 40, animated: false });
+                    }
+                  : undefined
+              }
               style={[
                 s.cip,
                 {
