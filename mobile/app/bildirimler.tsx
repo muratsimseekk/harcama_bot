@@ -13,6 +13,8 @@ const IKON: Record<string, keyof typeof Ionicons.glyphMap> = {
   trophy: "trophy",
   target: "flag",
   cash: "cash",
+  pie: "pie-chart",
+  chart: "stats-chart",
 };
 
 export default function Bildirimler() {
