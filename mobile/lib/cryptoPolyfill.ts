@@ -23,4 +23,5 @@ if (!mevcut.subtle) {
     },
   };
 }
-g.crypto = mevcut;
+// Tarayıcıda (web) crypto salt-okunur ve zaten tam; yalnız yoksa ata.
+if (!g.crypto) g.crypto = mevcut;
