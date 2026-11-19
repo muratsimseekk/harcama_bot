@@ -80,6 +80,27 @@ def ay_coz(ay_str: str, bugun: date | None = None) -> tuple[int, int]:
     return bugun.month, bugun.year
 
 
+_YUZDE_BIRLER = {1: "i", 2: "si", 3: "ü", 4: "ü", 5: "i", 6: "sı", 7: "si", 8: "i", 9: "u"}
+_YUZDE_ONLAR = {1: "u", 2: "si", 3: "u", 4: "ı", 5: "si", 6: "ı", 7: "i", 8: "i", 9: "ı"}
+
+
+def yuzde(n: float) -> str:
+    """Yüzde + Türkçe iyelik eki, okunuşa göre: 96 → '%96'sı', 84 → '%84'ü', 100 → '%100'ü'."""
+    k = round(n)
+    m = abs(k)
+    if m == 0:
+        ek = "ı"
+    elif m % 10:
+        ek = _YUZDE_BIRLER[m % 10]
+    elif m % 100:
+        ek = _YUZDE_ONLAR[(m // 10) % 10]
+    elif m % 1000:
+        ek = "ü"  # yüz
+    else:
+        ek = "i"  # bin
+    return f"%{k}'{ek}"
+
+
 def turkce_tutar(x: float) -> str:
     """1234567.5 → '1.234.567,50'"""
     return f"{x:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")

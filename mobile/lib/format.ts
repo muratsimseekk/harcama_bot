@@ -2,6 +2,22 @@ export function turkceTutar(x: number): string {
   return x.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+const YUZDE_BIRLER: Record<number, string> = { 1: "i", 2: "si", 3: "ü", 4: "ü", 5: "i", 6: "sı", 7: "si", 8: "i", 9: "u" };
+const YUZDE_ONLAR: Record<number, string> = { 1: "u", 2: "si", 3: "u", 4: "ı", 5: "si", 6: "ı", 7: "i", 8: "i", 9: "ı" };
+
+/** Yüzde + Türkçe iyelik eki, okunuşa göre: 96 → "%96'sı", 84 → "%84'ü", 100 → "%100'ü". */
+export function yuzdeEki(n: number): string {
+  const k = Math.round(n);
+  const m = Math.abs(k);
+  let ek: string;
+  if (m === 0) ek = "ı";
+  else if (m % 10) ek = YUZDE_BIRLER[m % 10];
+  else if (m % 100) ek = YUZDE_ONLAR[Math.floor(m / 10) % 10];
+  else if (m % 1000) ek = "ü";
+  else ek = "i";
+  return `%${k}'${ek}`;
+}
+
 export function tutarKisa(x: number): string {
   return x.toLocaleString("tr-TR", { maximumFractionDigits: 0 });
 }

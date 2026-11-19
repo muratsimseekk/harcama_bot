@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { AppState } from "react-native";
 import { useUyari } from "@/components/Uyari";
 import { useAuth } from "@/lib/auth";
-import { turkceTutar } from "@/lib/format";
+import { turkceTutar, yuzdeEki } from "@/lib/format";
 import { useSummary } from "@/lib/queries";
 import type { HedefIlerleme } from "@/lib/types";
 
@@ -77,7 +77,7 @@ function anahtar(h: HedefIlerleme, donem: string): string {
 function satir(h: HedefIlerleme): string {
   return h.durum === "asti"
     ? `${h.etiket}: limiti aştın — ${turkceTutar(h.harcanan)} / ${turkceTutar(h.limit)} ₺ (%${Math.round(h.oran)})`
-    : `${h.etiket}: limitin %${Math.round(h.oran)}'i doldu — ${turkceTutar(h.kalan)} ₺ kaldı`;
+    : `${h.etiket}: limitin ${yuzdeEki(h.oran)} doldu — ${turkceTutar(h.kalan)} ₺ kaldı`;
 }
 
 function metin(liste: HedefIlerleme[]): [string, string] {
@@ -90,7 +90,7 @@ function metin(liste: HedefIlerleme[]): [string, string] {
     ];
   }
   return [
-    `${h.etiket} bütçenin %${Math.round(h.oran)}'i doldu`,
+    `${h.etiket} bütçenin ${yuzdeEki(h.oran)} doldu`,
     `Bu ay için ${turkceTutar(h.kalan)} ₺ kaldı (limit ${turkceTutar(h.limit)} ₺).`,
   ];
 }

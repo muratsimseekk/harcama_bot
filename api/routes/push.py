@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from api.deps import CurrentUser
 from core import push, repo
 from core.config import settings
-from core.dates import donem_araligi, hafta_araligi, now, today, turkce_tutar
+from core.dates import donem_araligi, hafta_araligi, now, today, turkce_tutar, yuzde
 from core.summary import hedef_ilerleme
 
 router = APIRouter(prefix="/v1/push", tags=["push"])
@@ -107,7 +107,7 @@ async def _butce_uyarilari(uid: str, tokens: list[str], b: date) -> int:
             baslik = f"{h.etiket} limitini aştın"
             govde = f"{turkce_tutar(h.harcanan)} / {turkce_tutar(h.limit)} ₺ · %{round(h.oran)}"
         else:
-            baslik = f"{h.etiket}: limitin %{round(h.oran)}'i doldu"
+            baslik = f"{h.etiket}: limitin {yuzde(h.oran)} doldu"
             govde = f"{turkce_tutar(h.kalan)} ₺ kaldı"
         ok, _, olu = await push.expo_push_gonder(tokens, baslik, govde, {"tur": "butce"})
         await _olu_temizle(olu)

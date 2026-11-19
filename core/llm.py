@@ -26,7 +26,7 @@ from groq import (
 )
 
 from core.config import settings
-from core.dates import tarih_parse, tarih_str, today
+from core.dates import gun_adi, tarih_parse, tarih_str, today
 from core.models import Candidate, tip_normalize
 from core.varsayilan_kategoriler import (
     VARSAYILAN_KATEGORILER,
@@ -156,8 +156,19 @@ async def transcribe(dosya_yolu: str) -> str:
 # --------------------------------------------------------------------------- #
 # Metin → işlem adayları
 # --------------------------------------------------------------------------- #
+def _son_gunler(bugun) -> str:
+    """Modelin gün adını yanlış hesaplamaması için son 7 günün tarih ↔ gün adı tablosu."""
+    from datetime import timedelta
+    satirlar = []
+    for i in range(1, 8):
+        d = bugun - timedelta(days=i)
+        ek = " (dün)" if i == 1 else ""
+        satirlar.append(f"  {gun_adi(d)}: {tarih_str(d)}{ek}")
+    return "\n".join(satirlar)
+
+
 _PARSE_SISTEM = """Sen Paraİzi uygulamasının harcama/gelir takip asistanısın. Kullanıcının
-kişisel, işletme (kendi işi/dükkânı varsa) ve yatırım işlemlerini kaydediyorsun. Bugünün tarihi: {bugun}
+kişisel, işletme (kendi işi/dükkânı varsa) ve yatırım işlemlerini kaydediyorsun. Bugünün tarihi: {bugun} ({bugun_gun})
 
 Kullanıcının mesajında bir veya birden fazla işlem olabilir; virgülle, satır satır ya da
 karışık yazılmış olabilir. Her işlemi ayrı ayrı, şu sırayla analiz et:
@@ -217,6 +228,9 @@ KATEGORİ KURALLARI:
 TARİH KURALLARI:
 - Tarih belirtildiyse onu kullan (örn: "2 Mayıs" → 02.05.{yil}).
 - "dün" → dünün tarihi, "bugün" → {bugun}, "geçen hafta" → 7 gün önce.
+- Gün adı ("pazartesi", "geçen çarşamba", "cuma günü") → aşağıdaki tablodan o gün adının bugünden
+  ÖNCEKİ en yakın tarihi. Gün adlarını kendin hesaplama, YALNIZ bu tabloyu kullan:
+{son_gunler}
 - Tarih belirtilmemişse → {bugun}. Format: DD.MM.YYYY.
 
 TUTAR KURALLARI:
@@ -303,7 +317,8 @@ async def parse_transactions(
     """
     bugun = today()
     sistem = _PARSE_SISTEM.format(
-        bugun=tarih_str(bugun), yil=bugun.year,
+        bugun=tarih_str(bugun), yil=bugun.year, bugun_gun=gun_adi(bugun),
+        son_gunler=_son_gunler(bugun),
         kategori_bolumu=_kategori_bolumu(kategoriler),
     )
 

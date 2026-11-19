@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { durumMesaji, hataRaporla } from "./hata";
 import type { Para } from "./paraBirimi";
 import { supabase } from "./supabase";
@@ -143,12 +144,18 @@ export const api = {
 
   async captureAudio(uri: string): Promise<CaptureYanit> {
     const form = new FormData();
-    // React Native FormData dosya biçimi
-    form.append("audio", {
-      uri,
-      name: "ses.m4a",
-      type: "audio/m4a",
-    } as unknown as Blob);
+    if (Platform.OS === "web") {
+      // Tarayıcı (yalnız ekran kaydı sürümü): kayıt bir blob: adresi → gerçek Blob gönder
+      const blob = await (await fetch(uri)).blob();
+      form.append("audio", blob, "ses.webm");
+    } else {
+      // React Native FormData dosya biçimi
+      form.append("audio", {
+        uri,
+        name: "ses.m4a",
+        type: "audio/m4a",
+      } as unknown as Blob);
+    }
     const res = await istek("/v1/capture", {
       method: "POST",
       headers: { ...(await authHeader()) },

@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from api import deps
 from api.deps import CurrentUser
 from core import repo
-from core.dates import donem_araligi, today, turkce_tutar
+from core.dates import donem_araligi, today, turkce_tutar, yuzde
 from core.summary import hedef_ilerleme, yatirim_ilerleme
 
 router = APIRouter(prefix="/v1", tags=["notifications"])
@@ -78,7 +78,7 @@ async def notifications(user_id: CurrentUser) -> BildirimYanit:
         elif h.durum == "yaklasti":
             out.append(Bildirim(
                 tur="uyari", grup="Bugün", ikon="alert",
-                baslik=f"{h.etiket} limitinin %{round(h.oran)}'i doldu",
+                baslik=f"{h.etiket} limitinin {yuzde(h.oran)} doldu",
                 metin=(f"{turkce_tutar(h.kalan)} ₺ kaldı. Ay sonuna {kalan_gun} gün var, "
                        f"biraz yavaşlamakta fayda var."),
             ))
