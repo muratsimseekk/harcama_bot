@@ -22,16 +22,15 @@ import {
 } from "remotion";
 import { Giris, Ikon, R, SANS, SERIF, Simge, useYay } from "../tema";
 import veri from "./klipler.json";
-import vo from "./sesler.json";
 
 const FPS = 30;
-const GECIS = 12; // sahneler arası yumuşak geçiş (kare)
+const GECIS = 9; // sahneler arası yumuşak geçiş (kare)
 const W = 444; // telefon ekranı genişliği (px)
 const H = Math.round((W * 2532) / 1170);
 
 type KlipAd = keyof typeof veri.klip;
 type Zaman = number | [string, number]; // saniye ya da [işaret, kayma]; işaret "bitis" = dosyanın sonu
-type Ses = { dosya: string; sure: number; gecikme?: number; uzat?: boolean; kazanc?: number };
+type Ses = { dosya: string; sure: number; gecikme?: number; uzat?: boolean; kazanc?: number; kirp?: number };
 type Oge = { klip?: { ad: KlipAd; bas: Zaman; son: Zaman; hiz?: number }; resim?: string; ses?: Ses[]; enAz?: number };
 type Ozel = "kanca" | "doviz" | "aktar" | "kapanis";
 type Sahne = { etiket?: string; ikon?: string; baslik?: string; alt?: string; ogeler: Oge[]; ozel?: Ozel; enAz?: number };
@@ -46,92 +45,90 @@ const zaman = (ad: KlipAd, z: Zaman): number => {
 };
 const V = (i: number, gecikme = 0.15, uzat = true): Ses => ({
   dosya: `play/vo/${String(i).padStart(2, "0")}.wav`,
-  sure: vo[i].sure,
+  sure: (veri.vo as Record<string, number>)[String(i).padStart(2, "0")],
   gecikme,
   uzat,
 });
+// Mikrofon seslerinin başında ~0,55 sn, sonunda ~1,35 sn sessizlik var (hızlandırılmış hâlde) → kırp
+const MIK_BAS = 0.5;
 const MIK = (ad: keyof typeof veri.mik, gecikme = 0.1): Ses => ({
   dosya: veri.mik[ad].dosya,
-  sure: veri.mik[ad].sure - 1.4, // dosyanın sonundaki 1,5 sn sessizlik sahneyi uzatmasın
+  sure: veri.mik[ad].sure - MIK_BAS - 1.3,
+  kirp: MIK_BAS,
   gecikme,
   kazanc: 0.9,
 });
 
 // ------------------------------------------------------------------ senaryo
+// Kural: her akış son hareketten ~1 sn sonra biter; bekleme/yükleme anları kırpılır.
 const SAHNELER: Sahne[] = [
-  { ozel: "kanca", ogeler: [{ ses: [V(0, 0.3)], enAz: 1.2 }] },
+  { ozel: "kanca", ogeler: [{ ses: [V(0, 0.2)], enAz: 1.2 }] },
   {
     etiket: "Sesle kayıt", ikon: "mic", baslik: "Söylemen yeterli",
     alt: "Birden çok harcamayı tek cümlede söyle; tutarı, kategoriyi ve tarihi kendisi çıkarır.",
     ogeler: [
-      { klip: { ad: "s1_market_benzin", bas: ["mik_basla", -2.4], son: ["mik_basla", 0] }, ses: [V(1, 0.1)] },
-      { klip: { ad: "s1_market_benzin", bas: ["mik_basla", 0], son: ["mik_basla", 7.0] }, ses: [MIK("market_benzin", 0.15)] },
-      { klip: { ad: "s1_market_benzin", bas: ["mik_dur", 0.3], son: ["mik_dur", 1.2] } },
-      { klip: { ad: "s1_market_benzin", bas: ["onay_ekrani", -0.2], son: ["onay_ekrani", 4.4] }, ses: [V(2, 0.3)] },
+      { klip: { ad: "s1_market_benzin", bas: ["mik_basla", -0.3], son: ["mik_basla", 5.1] }, ses: [MIK("market_benzin", 0.2)] },
+      { klip: { ad: "s1_market_benzin", bas: ["mik_dur", 0.4], son: ["mik_dur", 0.9] } },
+      { klip: { ad: "s1_market_benzin", bas: ["onay_ekrani", -0.1], son: ["onay_ekrani", 4.0] }, ses: [V(2, 0.15)] },
     ],
   },
   {
     etiket: "Yatırım", ikon: "trending-up", baslik: "Birikimin de kayıtta",
     alt: "Altın, döviz, hisse, kripto… Her yatırım türüne ayrı hedef koy, ne kadar kaldığını gör.",
     ogeler: [
-      { klip: { ad: "s2_altin", bas: ["mik_basla", -0.6], son: ["mik_basla", 4.0] }, ses: [MIK("altin", 0.65)] },
-      { klip: { ad: "s2_altin", bas: ["mik_dur", 0.3], son: ["mik_dur", 0.9] } },
-      { klip: { ad: "s2_altin", bas: ["onay_ekrani", -0.2], son: ["onayla", 0.2] }, ses: [V(3, 0.2, false)] },
-      { klip: { ad: "s2_altin", bas: ["hedefler", 0.9], son: ["hedefler", 5.0] } },
+      { klip: { ad: "s2_altin", bas: ["mik_basla", -0.3], son: ["mik_basla", 2.8] }, ses: [MIK("altin", 0.2)] },
+      { klip: { ad: "s2_altin", bas: ["mik_dur", 0.4], son: ["mik_dur", 0.9] } },
+      { klip: { ad: "s2_altin", bas: ["onay_ekrani", -0.1], son: ["onayla", 0.2], hiz: 1.5 }, ses: [V(3, 0.1, false)] },
+      { klip: { ad: "s2_altin", bas: ["hedefler", 0.9], son: ["hedefler", 3.6], hiz: 1.5 } },
     ],
   },
   {
     etiket: "Akıllı kategori", ikon: "sparkles", baslik: "Kategori yoksa önerir",
     alt: "“Evcil Hayvan olsun mu?” Tek dokunuşla oluşur, sonraki kayıtlarda kendiliğinden seçilir.",
     ogeler: [
-      { klip: { ad: "s3_kedi", bas: ["mik_basla", -0.6], son: ["mik_basla", 4.0] }, ses: [MIK("kedi", 0.65)] },
-      { klip: { ad: "s3_kedi", bas: ["mik_dur", 0.3], son: ["mik_dur", 0.9] } },
-      { klip: { ad: "s3_kedi", bas: ["onay_ekrani", -0.2], son: ["onayla", 0.3], hiz: 1.25 }, ses: [V(4, 0.3, false)] },
+      { klip: { ad: "s3_kedi", bas: ["mik_basla", -0.3], son: ["mik_basla", 2.7] }, ses: [MIK("kedi", 0.2)] },
+      { klip: { ad: "s3_kedi", bas: ["mik_dur", 0.4], son: ["mik_dur", 0.9] } },
+      { klip: { ad: "s3_kedi", bas: ["onay_ekrani", -0.1], son: ["onayla", 0.6], hiz: 2.2 }, ses: [V(4, 0.1, false)] },
     ],
-  },
-  {
-    etiket: "Ana sayfa", ikon: "home", baslik: "Bütün tablon tek ekranda",
-    alt: "Bu ayın toplamı, gelir–gider dengesi, kategori dağılımı ve geçen ayla kıyas.",
-    ogeler: [{ klip: { ad: "s4_ana", bas: ["kapat", -0.4], son: ["kapat", 11.5], hiz: 1.8 }, ses: [V(5, 0.4, false)] }],
   },
   {
     ozel: "doviz", etiket: "Döviz karşılığı", ikon: "swap-horizontal", baslik: "Paranın gerçek değeri",
     alt: "Her kayıt kendi gününün TCMB kuruyla dolara ya da euroya çevrilir.",
     ogeler: [
-      { klip: { ad: "e5_doviz", bas: ["para", -0.2], son: ["dolar", 2.6] } },
-      { klip: { ad: "e5_doviz", bas: ["sonuc", 2.4], son: ["sonuc", 9.5] }, ses: [V(6, 0.3)] },
+      { klip: { ad: "e5_doviz", bas: ["para", -0.1], son: ["dolar", 2.4], hiz: 1.6 }, ses: [V(6, 0.15, false)] },
+      { klip: { ad: "e5_doviz", bas: ["sonuc", 3.0], son: ["sonuc", 4.5] } },
     ],
   },
   {
     etiket: "Bütçe", ikon: "flag", baslik: "Limit koy, hedef belirle",
     alt: "Harcamaya sınır, birikime hedef. Sınıra yaklaşınca uyarır, hedefe ulaşınca kutlar.",
     ogeler: [
-      { klip: { ad: "e6_butce", bas: ["hedefler", 0.2], son: ["son", -0.3], hiz: 2.4 }, ses: [V(7, 0.3, false)] },
+      { klip: { ad: "e6_butce", bas: ["hedefler", 0.2], son: ["son", -0.3], hiz: 3.8 }, ses: [V(7, 0.1)] },
     ],
   },
   {
     etiket: "Bildirimler", ikon: "notifications", baslik: "Özetin cebinde",
     alt: "Bu ay en çok neye harcadın, geçen hafta nasıl geçti — limit uyarılarıyla birlikte.",
-    ogeler: [{ klip: { ad: "e7_bildirim", bas: ["zil", 0], son: ["son", -0.3], hiz: 2.2 } }],
+    ogeler: [{ klip: { ad: "e7_bildirim", bas: ["zil", 0], son: ["son", -0.5], hiz: 4.2 }, enAz: 3.3 }],
   },
   {
     ozel: "aktar", etiket: "Paylaşım ve döküm", ikon: "people", baslik: "Ailecek ortak bütçe",
     alt: "Hane kur, birlikte kaydedin. İstediğin dönemi Excel ya da PDF olarak al.",
     ogeler: [
-      { klip: { ad: "e8_hane", bas: ["hane", -0.1], son: ["son", -0.4] }, ses: [V(8, 0.3, false)] },
-      { klip: { ad: "e9_aktar", bas: ["aktar", -0.4], son: ["son", 0] }, enAz: 4.2 },
+      { klip: { ad: "e8_hane", bas: ["hane", -0.1], son: ["hane", 3.2], hiz: 1.6 }, ses: [V(8, 0.1, false)] },
+      { klip: { ad: "e9_aktar", bas: ["aktar", -0.3], son: ["aktar", 1.4] }, enAz: 2.6 },
     ],
   },
   {
     etiket: "Kategoriler", ikon: "pricetags", baslik: "Kategoriler senin",
     alt: "Ekle, yeniden adlandır, sil. Anahtar kelimelerle kayıtlar doğru kategoriye düşer.",
     ogeler: [
-      { klip: { ad: "e11a_ekle", bas: ["ekle", 0], son: ["son", -0.5], hiz: 2.4 }, ses: [V(9, 0.4, false)] },
-      { klip: { ad: "e11b_duzenle", bas: ["duzenle", 0], son: ["son", -0.6], hiz: 2.2 } },
-      { klip: { ad: "e11c_sil", bas: ["sil", -0.6], son: ["sil", 3.6], hiz: 1.6 } },
+      { klip: { ad: "e11a_ekle", bas: ["ekle", 0], son: ["son", -0.8], hiz: 4.0 }, ses: [V(9, 0.1, false)] },
+      { klip: { ad: "e11b_duzenle", bas: ["duzenle", 0], son: ["son", -0.9], hiz: 3.5 } },
+      { klip: { ad: "e11c_sil", bas: ["sil", -0.3], son: ["sil", 2.6], hiz: 2.4 } },
     ],
   },
-  { ozel: "kapanis", ogeler: [{ ses: [V(10, 0.5)], enAz: 1.6 }] },
+  { ozel: "kapanis", ogeler: [{ ses: [V(10, 0.3)], enAz: 1.6 }] },
 ];
 
 // ------------------------------------------------------------------ zamanlama
@@ -145,7 +142,7 @@ const ogeSure = (o: Oge) =>
   Math.max(
     klipSure(o),
     o.enAz ?? 0,
-    ...(o.ses ?? []).filter((s) => s.uzat !== false).map((s) => (s.gecikme ?? 0) + s.sure + 0.3),
+    ...(o.ses ?? []).filter((s) => s.uzat !== false).map((s) => (s.gecikme ?? 0) + s.sure + 0.2),
   );
 
 type Plan = { sahne: Sahne; ogeler: { oge: Oge; bas: number; sure: number }[]; sure: number };
@@ -160,7 +157,7 @@ const PLAN: Plan[] = SAHNELER.map((sahne) => {
   // uzatmayan seslerin bitişi + sahne sonu payı
   let son = t;
   for (const o of ogeler)
-    for (const s of o.oge.ses ?? []) son = Math.max(son, o.bas + kare((s.gecikme ?? 0) + s.sure + 0.35));
+    for (const s of o.oge.ses ?? []) son = Math.max(son, o.bas + kare((s.gecikme ?? 0) + s.sure + 0.25));
   son = Math.max(son, kare(sahne.enAz ?? 0)) + GECIS;
   ogeler[ogeler.length - 1].sure += son - t;
   return { sahne, ogeler, sure: son };
@@ -168,7 +165,9 @@ const PLAN: Plan[] = SAHNELER.map((sahne) => {
 const BASLAR = PLAN.map((_, i) => PLAN.slice(0, i).reduce((t, p) => t + p.sure - GECIS, 0));
 export const PLAY_TOPLAM = BASLAR[BASLAR.length - 1] + PLAN[PLAN.length - 1].sure;
 
-type SesOlay = { dosya: string; bas: number; sure: number; kazanc: number };
+const MUZIK_KARE = kare(veri.muzik);
+
+type SesOlay = { dosya: string; bas: number; sure: number; kazanc: number; kirp: number };
 const SES_OLAYLARI: SesOlay[] = PLAN.flatMap((p, i) =>
   p.ogeler.flatMap((o) =>
     (o.oge.ses ?? []).map((s) => ({
@@ -176,24 +175,25 @@ const SES_OLAYLARI: SesOlay[] = PLAN.flatMap((p, i) =>
       bas: BASLAR[i] + o.bas + kare(s.gecikme ?? 0),
       sure: kare(s.sure),
       kazanc: s.kazanc ?? 1,
+      kirp: kare(s.kirp ?? 0),
     })),
   ),
 );
 
 /** Müzik seviyesi: konuşma varken kısık, yokken açık; geçişler yumuşak. */
 const muzikSeviye = (f: number) => {
-  const ACIK = 0.3;
+  const ACIK = 0.2;
   const KISIK = 0.09;
   let yakinlik = 0; // 1 = konuşmanın içinde
   for (const s of SES_OLAYLARI) {
-    const once = interpolate(f, [s.bas - 8, s.bas], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-    const sonra = interpolate(f, [s.bas + s.sure, s.bas + s.sure + 12], [1, 0], {
+    const once = interpolate(f, [s.bas - 12, s.bas], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    const sonra = interpolate(f, [s.bas + s.sure, s.bas + s.sure + 20], [1, 0], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
     yakinlik = Math.max(yakinlik, Math.min(once, sonra));
   }
-  const bitis = interpolate(f, [PLAY_TOPLAM - 45, PLAY_TOPLAM], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const bitis = interpolate(f, [PLAY_TOPLAM - 40, PLAY_TOPLAM], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const giris = interpolate(f, [0, 10], [0, 1], { extrapolateRight: "clamp" });
   return (ACIK + (KISIK - ACIK) * yakinlik) * bitis * giris;
 };
@@ -292,8 +292,9 @@ const SolMetin: React.FC<{ s: Sahne }> = ({ s }) => (
 );
 
 /** Döviz sahnesi: Şubat ve Kasım'daki aynı 10.000 ₺'nin dolar karşılığı. */
-const DovizKarti: React.FC<{ gecikme: number }> = ({ gecikme }) => {
-  const s = useYay(gecikme + 40);
+// Kartlar seslendirmeye göre: "Şubatta…" başta, "Kasımda…" ~%42'de, sonuç ~%72'de
+const DovizKarti: React.FC<{ gecikme: number; sure: number }> = ({ gecikme, sure }) => {
+  const s = useYay(gecikme + Math.round(sure * 0.72));
   const satir = (ay: string, usd: string, g: number, vurgu = false) => (
     <Giris gecikme={gecikme + g} kay={24} olcek0={0.96}>
       <div
@@ -314,7 +315,7 @@ const DovizKarti: React.FC<{ gecikme: number }> = ({ gecikme }) => {
   return (
     <div style={{ position: "absolute", left: 130, top: 720 }}>
       {satir("Şubat 2026", "229 $", 0)}
-      {satir("Kasım 2026", "199 $", 22, true)}
+      {satir("Kasım 2026", "199 $", Math.round(sure * 0.42), true)}
       <div
         style={{
           marginTop: 22, fontFamily: SERIF, fontWeight: 700, fontSize: 54, color: R.kirmizi,
@@ -345,8 +346,8 @@ const Belgeler: React.FC<{ gecikme: number }> = ({ gecikme }) => {
   };
   return (
     <>
-      {kagit("play/excel.png", 560, 470, -5, 0, 600)}
-      {kagit("play/pdf.png", 760, 520, 4, 10, 420)}
+      {kagit("play/excel.png", 300, 740, -4, 0, 600)}
+      {kagit("play/pdf.png", 720, 760, 4, 10, 420)}
     </>
   );
 };
@@ -402,7 +403,7 @@ const SahneGorunum: React.FC<{ p: Plan }> = ({ p }) => {
   return (
     <AbsoluteFill>
       <SolMetin s={sahne} />
-      {sahne.ozel === "doviz" && <DovizKarti gecikme={son.bas + 20} />}
+      {sahne.ozel === "doviz" && <DovizKarti gecikme={8} sure={kare(veri.vo["06"])} />}
       <Telefon>
         {p.ogeler.map((o, i) => (
           <Sequence key={i} from={o.bas} durationInFrames={o.sure} layout="none">
@@ -410,7 +411,7 @@ const SahneGorunum: React.FC<{ p: Plan }> = ({ p }) => {
           </Sequence>
         ))}
       </Telefon>
-      {sahne.ozel === "aktar" && <Belgeler gecikme={son.bas + 45} />}
+      {sahne.ozel === "aktar" && <Belgeler gecikme={son.bas + 28} />}
     </AbsoluteFill>
   );
 };
@@ -428,10 +429,16 @@ export const PlayTanitim: React.FC<{ muzik: string | null }> = ({ muzik }) => (
         </Fragment>
       ))}
     </TransitionSeries>
-    {muzik && <Audio src={staticFile(muzik)} volume={muzikSeviye} />}
+    {muzik &&
+      // döngü müziği: video bitene kadar arka arkaya (dosyanın sonu başına kesintisiz bağlanır)
+      Array.from({ length: Math.ceil(PLAY_TOPLAM / MUZIK_KARE) }, (_, k) => (
+        <Sequence key={`m${k}`} from={k * MUZIK_KARE} durationInFrames={MUZIK_KARE} layout="none">
+          <Audio src={staticFile(muzik)} volume={(f) => muzikSeviye(f + k * MUZIK_KARE)} />
+        </Sequence>
+      ))}
     {SES_OLAYLARI.map((s, i) => (
       <Sequence key={i} from={s.bas} durationInFrames={s.sure + 6} layout="none">
-        <Audio src={staticFile(s.dosya)} volume={s.kazanc} />
+        <Audio src={staticFile(s.dosya)} startFrom={s.kirp} volume={s.kazanc} />
       </Sequence>
     ))}
   </AbsoluteFill>

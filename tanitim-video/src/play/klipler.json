@@ -157,15 +157,29 @@
  "mik": {
   "altin": {
    "dosya": "play/mik/altin.wav",
-   "sure": 5.021
+   "sure": 4.545
   },
   "kedi": {
    "dosya": "play/mik/kedi.wav",
-   "sure": 4.861
+   "sure": 4.4
   },
   "market_benzin": {
    "dosya": "play/mik/market_benzin.wav",
-   "sure": 7.901
+   "sure": 7.165
   }
- }
+ },
+ "vo": {
+  "00": 3.717,
+  "01": 2.56,
+  "02": 4.224,
+  "03": 4.188,
+  "04": 3.173,
+  "05": 2.41,
+  "06": 8.052,
+  "07": 4.701,
+  "08": 4.028,
+  "09": 2.204,
+  "10": 4.629
+ },
+ "muzik": 16.0
 }

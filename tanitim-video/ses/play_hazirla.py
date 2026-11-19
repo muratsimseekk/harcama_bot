@@ -5,6 +5,7 @@ Girdiler (çekim klasörü, --kaynak ile verilir):
   <kaynak>/dokum/pdf.png, excel.png           (gerçek dışa aktarma çıktılarının görüntüsü)
   ses/mikrofon/*.wav                          (kullanıcının "konuştuğu" sesler)
   ses/play/NN.wav                             (seslendirme, play_ses.py)
+  ses/play_muzik.wav                          (döngü müziği, play_muzik.py)
 Çalıştır: python tanitim-video/ses/play_hazirla.py --kaynak <scratchpad>
 public/play/ büyük ikili dosyalar içerir; git'e girmez (.gitignore).
 """
@@ -21,7 +22,13 @@ from ortak import FFMPEG, SR, oku
 BURASI = Path(__file__).resolve().parent
 KOK = BURASI.parent
 HEDEF = KOK / "public" / "play"
-FFPROBE = None
+TEMPO = 1.1  # seslendirme + mikrofon sesleri perde değişmeden bu oranda hızlanır (atempo)
+
+
+def hizlandir(kaynak: Path, hedef: Path) -> float:
+    subprocess.run([FFMPEG, "-y", "-v", "error", "-i", str(kaynak), "-af", f"atempo={TEMPO}", "-ar", str(SR),
+                    "-c:a", "pcm_s16le", str(hedef)], check=True)
+    return round(len(oku(hedef)) / SR, 3)
 
 
 def sure(yol: Path) -> float:
@@ -50,17 +57,17 @@ if __name__ == "__main__":
         klipler[ad] = {"dosya": f"play/klip/{mp4.name}", "sure": sure(mp4), "isaret": isaret}
     mik = {}
     for wav in sorted((BURASI / "mikrofon").glob("[!_]*.wav")):
-        shutil.copy2(wav, HEDEF / "mik" / wav.name)
-        mik[wav.stem] = {"dosya": f"play/mik/{wav.name}", "sure": round(len(oku(wav)) / SR, 3)}
+        mik[wav.stem] = {"dosya": f"play/mik/{wav.name}", "sure": hizlandir(wav, HEDEF / "mik" / wav.name)}
+    vo = {}
     for wav in sorted((BURASI / "play").glob("[!_]*.wav")):
-        shutil.copy2(wav, HEDEF / "vo" / wav.name)
-    if (BURASI / "muzik.wav").exists():  # karistir.py'nin ürettiği özgün müzik
-        shutil.copy2(BURASI / "muzik.wav", HEDEF / "muzik.wav")
+        vo[wav.stem] = hizlandir(wav, HEDEF / "vo" / wav.name)
+    # play_muzik.py'nin ürettiği döngü müziği (efektsiz; Remotion video boyunca tekrarlar)
+    shutil.copy2(BURASI / "play_muzik.wav", HEDEF / "muzik.wav")
     for png in ("pdf.png", "excel.png"):
         if (kaynak / "dokum" / png).exists():
             shutil.copy2(kaynak / "dokum" / png, HEDEF / png)
     cikti = KOK / "src" / "play" / "klipler.json"
-    cikti.write_text(json.dumps({"klip": klipler, "mik": mik}, ensure_ascii=False, indent=1), encoding="utf-8")
+    cikti.write_text(json.dumps({"klip": klipler, "mik": mik, "vo": vo, "muzik": round(len(oku(HEDEF / "muzik.wav")) / SR, 3)}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(klipler)} klip, {len(mik)} mikrofon sesi → {cikti}")
     for ad, k in klipler.items():
         print(f"  {ad:18} {k['sure']:6.1f}s  {k['isaret']}")
