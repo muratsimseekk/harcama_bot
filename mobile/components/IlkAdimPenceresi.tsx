@@ -75,7 +75,7 @@ export function IlkAdimPenceresi() {
                 </View>
               )}
               <Text style={{ color: renk.textMuted, fontSize: 13.5, lineHeight: 19 }}>
-                {_t("Her akşam o günün harcamalarını, bütçene yaklaşınca da uyarıyı bildirim olarak gönderelim. Unuttuğun kayıtları da hatırlatır.")}
+                {_t("Her akşam 21:00'de o günün harcamalarını ve bütçe durumunu bildirim olarak gönderelim. Unuttuğun kayıtları da hatırlatır.")}
               </Text>
               <Buton yazi={_t("Evet, gönder")} onPress={evet} yukleniyor={bekliyor} />
               <Pressable onPress={kapat} hitSlop={8} style={{ alignSelf: "center", paddingVertical: 4 }}>

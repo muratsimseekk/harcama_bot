@@ -71,7 +71,7 @@ export function BaslangicListesi() {
     maddeler.push({
       id: "bildirim",
       ad: _t("Günlük özeti aç"),
-      alt: bildirim === "denied" ? _t("İzin kapalı — telefon ayarlarından açabilirsin") : _t("Her akşam günün özeti, bütçe uyarıları"),
+      alt: bildirim === "denied" ? _t("İzin kapalı — telefon ayarlarından açabilirsin") : _t("Her akşam 21:00'de günün özeti"),
       tamam: bildirim === "granted",
       onPress: async () => {
         setAciliyor(true);

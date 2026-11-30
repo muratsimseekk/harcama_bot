@@ -25,12 +25,12 @@ import { GuncellemePenceresi } from "@/components/GuncellemePenceresi";
 import { HataSiniri } from "@/components/HataSiniri";
 import { AltBildirim } from "@/components/AltBildirim";
 import { IlkAdimPenceresi } from "@/components/IlkAdimPenceresi";
+import { AksamBildirimi } from "@/components/AksamBildirimi";
 import { TekrarlayanIsleyici } from "@/components/TekrarlayanIsleyici";
 import { UyariProvider, useUyari } from "@/components/Uyari";
 import { analitikBaslat, kimlik, olay } from "@/lib/analitik";
 import { api } from "@/lib/api";
 import { AuthProvider, useAuth } from "@/lib/auth";
-import { tokenSessizKaydet } from "@/lib/bildirimIzni";
 import { mevcutPlan, baslat as rcBaslat } from "@/lib/satinalma";
 import { koduOturumaCevir, supabase } from "@/lib/supabase";
 import { TemaProvider, useEtkinSema } from "@/lib/tema";
@@ -150,12 +150,6 @@ function Kapi() {
     return () => sub.remove();
   }, []);
 
-  // Push token'ı kaydet — yalnız izin ZATEN verildiyse. İzin artık girişte istenmiyor;
-  // ilk kayıttan sonra bağlamlı soruluyor (lib/kayitSonrasi, IlkAdimPenceresi).
-  useEffect(() => {
-    if (!DEV_NOAUTH && !session) return;
-    tokenSessizKaydet().catch(() => {});
-  }, [session]);
 
   // Analitik kimliği: yalnız uuid (bkz lib/analitik)
   useEffect(() => {
@@ -312,6 +306,7 @@ function RootLayout() {
                     </View>
                     <GuncellemePenceresi />
                     <TekrarlayanIsleyici />
+                    <AksamBildirimi />
                     <AltBildirim />
                     <IlkAdimPenceresi />
                   </UyariProvider>

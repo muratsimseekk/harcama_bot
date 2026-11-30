@@ -1,27 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { olay } from "./analitik";
-import { api } from "./api";
-import { bildirimDurumu, type BildirimDurumu, izinVeToken, platformAdi } from "./bildirim";
+import { bildirimDurumu, type BildirimDurumu, izinVeToken } from "./bildirim";
+import { aksamBildirimleriniKur } from "./aksamBildirimi";
 
 /**
  * Bildirim izni artık giriş anında değil, değer görüldükten sonra istenir (ilk kayıttan sonra,
  * başlangıç listesinden ya da Ayarlar'dan). Bkz docs/BUYUME-ANALIZI.md §3.2.
  */
 
-/** İzin zaten verildiyse token'ı sessizce kaydet; asla izin penceresi açmaz (uygulama açılışı). */
-export async function tokenSessizKaydet(): Promise<void> {
-  if ((await bildirimDurumu()) !== "granted") return;
-  const token = await izinVeToken(false);
-  if (token) await api.pushTokenKaydet(token, platformAdi).catch(() => {});
-}
-
-/** Kullanıcı "Evet" dediğinde: sistem izni + token kaydı. İzin verildi mi döner. */
+/** Kullanıcı "Evet" dediğinde: sistem izni + akşam bildirimlerinin kurulumu. İzin verildi mi döner. */
 export async function bildirimAc(yer: string): Promise<boolean> {
-  const token = await izinVeToken(true);
+  await izinVeToken(true);
   const durum = await bildirimDurumu();
   olay("push_permission_result", { izin: durum === "granted", yer });
-  if (token) await api.pushTokenKaydet(token, platformAdi).catch(() => {});
+  if (durum === "granted") await aksamBildirimleriniKur();
   return durum === "granted";
 }
 
