@@ -49,6 +49,45 @@ const AD_UNIT_ID =
     android: process.env.EXPO_PUBLIC_ADMOB_REWARDED_ANDROID,
   }) ?? "");
 
+let onay: Promise<boolean> | null = null;
+
+/**
+ * Google UMP onayı (AEA / İngiltere / İsviçre için zorunlu onaylı CMP). Form yalnız onay gereken
+ * ülkelerde ve daha önce cevaplanmadıysa çıkar; diğer ülkelerde (Türkiye, ABD…) hiçbir şey göstermez.
+ * Mesaj AdMob → Gizlilik ve mesajlaşma'da yayınlanmamışsa ya da hata olursa reklam engellenmez.
+ * Uygulama açılışında bir kez ve ilk reklamdan önce çağrılır; sonuç oturum boyunca saklanır.
+ */
+export function reklamOnayiTopla(): Promise<boolean> {
+  if (!RGMA?.AdsConsent) return Promise.resolve(true);
+  onay ??= RGMA.AdsConsent.gatherConsent()
+    .then((bilgi: { canRequestAds?: boolean }) => bilgi?.canRequestAds !== false)
+    .catch(() => true);
+  return onay!;
+}
+
+/** Ayarlar'da "Reklam gizlilik seçenekleri" satırı gerekli mi (yalnız onay ülkelerinde). */
+export async function reklamGizlilikGerekli(): Promise<boolean> {
+  if (!RGMA?.AdsConsent) return false;
+  try {
+    await reklamOnayiTopla();
+    const bilgi = await RGMA.AdsConsent.getConsentInfo();
+    return bilgi?.privacyOptionsRequirementStatus === "REQUIRED";
+  } catch {
+    return false;
+  }
+}
+
+/** Kullanıcı reklam onayını sonradan değiştirmek isterse UMP formunu yeniden açar. */
+export async function reklamGizlilikSecenekleri(): Promise<void> {
+  if (!RGMA?.AdsConsent) return;
+  try {
+    const bilgi = await RGMA.AdsConsent.showPrivacyOptionsForm();
+    onay = Promise.resolve(bilgi?.canRequestAds !== false);
+  } catch {
+    /* form açılamadı */
+  }
+}
+
 /** react-native-google-mobile-ads kurulu + ad unit ID mevcut mu. */
 export function reklamAktif(): boolean {
   return !!RGMA && !!AD_UNIT_ID;
@@ -68,6 +107,8 @@ let hazirZaman = 0;
 const TAZE_MS = 8 * 60_000;
 
 async function olustur(): Promise<Hazir> {
+  // AEA/İngiltere: onay alınmadan reklam istenmez (onay gerekmeyen ülkelerde anında true)
+  if (!(await reklamOnayiTopla())) throw new Error("reklam onayı yok");
   // Apple zorunlu tutuyor: SDK kendiliğinden prompt açmaz, ilk reklamdan önce iste
   // (kullanıcı daha önce cevapladıysa no-op — tekrar prompt çıkmaz).
   if (Platform.OS === "ios") {

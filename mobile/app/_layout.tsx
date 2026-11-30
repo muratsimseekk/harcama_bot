@@ -37,6 +37,7 @@ import { TemaProvider, useEtkinSema } from "@/lib/tema";
 import { useRenkler } from "@/lib/theme";
 import { _t, aktifDil, dilDinle, dilYukle } from "@/lib/dil";
 import { paraYukle, useAnaPara } from "@/lib/paraBirimi";
+import { reklamOnayiTopla } from "@/lib/reklam";
 
 const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
 if (SENTRY_DSN) {
@@ -150,6 +151,11 @@ function Kapi() {
     return () => sub.remove();
   }, []);
 
+
+  // AEA/İngiltere reklam onayı (Google UMP): yalnız gereken ülkelerde, açılışta bir kez sorulur
+  useEffect(() => {
+    void reklamOnayiTopla();
+  }, []);
 
   // Analitik kimliği: yalnız uuid (bkz lib/analitik)
   useEffect(() => {

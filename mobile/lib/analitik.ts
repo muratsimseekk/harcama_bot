@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import PostHog from "posthog-react-native";
 import { useSyncExternalStore } from "react";
+import { getLocales } from "expo-localization";
 
 /**
  * Ürün analitiği (PostHog, AB sunucusu). Plan: docs/BUYUME-ANALIZI.md §4.3.
@@ -41,6 +42,20 @@ export type OlayAdi =
 
 type Ozellik = Record<string, string | number | boolean | null | undefined>;
 
+// AB/AEA ülkeleri + İngiltere + İsviçre (GDPR / UK GDPR / FADP): analitik için önceden onay gerekir
+const ONAY_BOLGESI = new Set([
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT",
+  "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH",
+]);
+
+function onayGerekenBolge(): boolean {
+  try {
+    return ONAY_BOLGESI.has((getLocales()[0]?.regionCode ?? "").toUpperCase());
+  } catch {
+    return false;
+  }
+}
+
 let ph: PostHog | null = null;
 let kapali = false; // kullanıcı tercihi
 const dinleyiciler = new Set<() => void>();
@@ -61,7 +76,9 @@ export function analitikBaslat() {
   }
   AsyncStorage.getItem(TERCIH_ANAHTARI)
     .then((v) => {
-      kapali = v === "1";
+      // Tercih yoksa: AEA / İngiltere / İsviçre'de GDPR gereği baştan kapalı (kullanıcı Ayarlar'dan
+      // açarsa başlar); diğer ülkelerde açık (Ayarlar'dan kapatılabilir).
+      kapali = v === null ? onayGerekenBolge() : v === "1";
       if (kapali) ph?.optOut();
       dinleyiciler.forEach((f) => f());
     })
