@@ -207,3 +207,110 @@ Veri güvenliği: `GOOGLE-PLAY-REHBERI.md` §3.3 tablosu
 - **Geri bildirim ve değişiklikler:** *(test sürecinde gelenleri buraya not al)*
 - **Hedef kitle:** Harcamalarını hızlıca kaydetmek isteyen Türkiye'deki yetişkin kullanıcılar ve küçük işletme sahipleri.
 - **Uygulamanın değeri:** Yazarak veya konuşarak saniyeler içinde kayıt; banka bağlantısı gerektirmeyen gizlilik odaklı bütçe takibi.
+
+---
+
+## English store listing (Play Console → Main store listing → Manage translations → English (United States) — en-US; also add en-GB, en-AU, en-CA, en-IN by copying)
+
+> Hazırlandı: 2026-11-30 · build 12 (İngilizce arayüz, USD varsayılan, yerel 21:00 bildirimi, UMP).
+> İngilizce cihazda uygulama otomatik İngilizce açılır ve para birimi USD olur (Ayarlar → Para birimi'nden
+> EUR/GBP/TRY seçilebilir). Gizlilik politikası alanı tek URL kabul eder: Türkçe adres kalabilir,
+> sayfanın üstünde "English" bağlantısı var. İstersen İngilizce adres: https://nimustudio.com/paraizi/privacy
+
+**App name** (30/30): `Paraİzi: Voice Expense Tracker`
+
+**Short description** (75/80):
+```
+Say your expense, AI logs it. Budget and expense tracker in one simple app.
+```
+
+**Full description:**
+```
+Say it, Paraİzi saves it. Just say "Groceries 85, gas yesterday 40" — AI finds the amount, the category and the date, and you confirm with one tap. Tracking your spending has never been this fast.
+
+Paraİzi is a personal finance assistant that brings budgeting, expense tracking and income vs. expense insights together in one simple app. No spreadsheets, no long forms, no typing in every receipt.
+
+Voice and text entry
+• Speak or type — AI turns your words into entries in seconds
+• Several expenses in one sentence: log groceries and gas at once
+• Understands dates like "yesterday" or "May 3"; add income just as easily
+• Review everything before saving and fix anything you like
+• Quick add for the expenses you enter most
+• Prefer a classic form? Add entries manually too
+
+Budgets, limits and goals
+• Set a limit or a goal for any category: a cap on spending, or a target to save toward
+• A monthly spending limit, with alerts as you get close and when you go over
+• Get notified when you reach a goal
+• Set a monthly saving and investing goal and track your progress
+
+Insights and summaries
+• Income and expense charts by day, week, month, year or any date range
+• Category comparison: how much each category went up or down vs. the last period
+• Tap a category to see every expense in it and its 6-month trend
+• A summary of your day every evening at 9 PM, and a weekly recap every Sunday
+• Search your history; filter by date range, category and type
+
+Rent, bills and subscriptions on autopilot
+• Recurring entries are added automatically on the same day every month
+
+Your currency
+• USD, EUR, GBP or TRY — pick the one you use
+
+Personal, business and investments kept apart
+Run your own business? Keep business expenses separate from personal spending. Track investments under their own heading. Edit categories any way you like.
+
+Family budget (Pro)
+Create a shared household with your partner or family and track home expenses and the family budget together.
+
+Excel and PDF export (Pro)
+Export all your entries, or a single category, for any date range as Excel or PDF and share it.
+
+Free and Pro
+• Free: 3 entries a day, insights, limits and goals, 3 recurring entries. When you run out, optionally watch a short rewarded video to earn more.
+• Pro: Unlimited entries, no ads, family sharing, Excel/PDF export and unlimited recurring entries. Monthly or yearly subscription; cancel anytime from your Google Play account.
+
+Privacy first
+• Never connects to your bank or card; never asks for card or account details
+• Voice recordings are processed only to be transcribed and are never stored
+• We don't sell your data. Delete your account and all your data right from the app
+
+Paraİzi is not a banking or investment advice service; its summaries are for information only.
+
+Questions or ideas: info@nimustudio.com
+```
+
+**Release notes (What's new) — en-US:**
+```
+• Paraİzi now speaks English! The app follows your phone's language.
+• Your currency: USD, EUR, GBP or TRY
+• A summary of your day every evening at 9 PM, plus a weekly recap on Sundays
+• Voice entry understands English
+```
+**Sürüm notları — tr-TR:**
+```
+• Uygulama artık İngilizce de kullanılabiliyor (telefonun diline göre)
+• Akşam özeti artık her akşam 21:00'de, telefonunun saatine göre geliyor
+• Hata düzeltmeleri ve iyileştirmeler
+```
+
+**App access (demo hesap) talimatı — English:**
+```
+Enter the email and password above on the sign-in screen and tap "Sign In". The account already has sample entries, a budget and a goal.
+- To add an entry, use the Add tab in the middle of the bottom bar: type ("coffee 4") or tap the microphone to speak.
+- On the Free tier, when the daily entry allowance runs out, an optional rewarded ad grants more entries.
+- Pro subscription: Profile > Membership (Google Play Billing).
+- Support: Profile > Settings > Contact us. Account deletion: Profile > Settings > Delete Account.
+Note: the server may take a few seconds to respond to the first request.
+```
+
+### Ülkeler (Play Console → Test and release → Production → Countries / regions → Add countries)
+**1. dalga — onay penceresi gerektirmeyenler:** United States, Canada, Australia, New Zealand,
+Singapore, India, Philippines, South Africa, Nigeria, Kenya, Malaysia, Pakistan, Ghana, Jamaica, Hong Kong.
+**2. dalga — UMP mesajı AdMob'da yayınlandıktan sonra:** United Kingdom, Ireland, Malta
+(+ istenirse diğer AB ülkeleri; arayüz İngilizce olur).
+
+### Fiyat
+Play Console → Monetize → Products → Subscriptions → her plan → Base plan → **Prices**: yeni ülkeler
+"Add countries / regions" ile eklenmeli; Google TRY fiyatını yerel para birimine çevirir, ABD için
+elle yuvarla (ör. aylık $2.99, yıllık $19.99). RevenueCat'te değişiklik gerekmez.
