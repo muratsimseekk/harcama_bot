@@ -12,7 +12,6 @@ import { YatirimAltHedefler } from "@/components/YatirimAltHedefler";
 import { YuklemeHalkasi } from "@/components/YuklemeHalkasi";
 import { kategoriIkon } from "@/lib/kategoriIkon";
 import { useKategoriRenk } from "@/lib/kategoriRenk";
-import { turkceTutar } from "@/lib/format";
 import { useLimitHedef } from "@/lib/limitHedef";
 import {
   useBudgets,
@@ -226,7 +225,7 @@ function KategoriKuralSatiri({ ad }: { ad: string }) {
   const oran = m?.oran ?? 0;
   const kalan = m ? m.tutar - m.harcanan : 0;
   const barRenk = hedefMi ? renk.success : oran >= 100 ? renk.danger : oran >= 80 ? renk.warn : renk.aksan;
-  const hata = (e: unknown) => uyari("Kaydedilemedi", hataMesaji(e, undefined, { ekran: "hedefler" }));
+  const hata = (e: unknown) => uyari(_t("Kaydedilemedi"), hataMesaji(e, undefined, { ekran: "hedefler" }));
 
   return (
     <>
@@ -249,7 +248,7 @@ function KategoriKuralSatiri({ ad }: { ad: string }) {
               {m && (
                 <View style={[s.turEtiket, { backgroundColor: hedefMi ? renk.success + "22" : renk.cardAlt }]}>
                   <Text style={{ color: hedefMi ? renk.success : renk.textMuted, fontSize: 10.5, fontWeight: "800" }}>
-                    {hedefMi ? "HEDEF" : "LİMİT"}
+                    {hedefMi ? _t("HEDEF") : _t("LİMİT")}
                   </Text>
                 </View>
               )}
@@ -274,17 +273,17 @@ function KategoriKuralSatiri({ ad }: { ad: string }) {
                   {"  ·  "}
                   {hedefMi
                     ? kalan > 0
-                      ? `hedefe ${paraYaz(kalan)} kaldı`
-                      : "hedefe ulaştın 🎉"
+                      ? _t("hedefe {0} kaldı", paraYaz(kalan))
+                      : _t("hedefe ulaştın 🎉")
                     : kalan >= 0
-                      ? `${paraYaz(kalan)} kaldı`
-                      : `${paraYaz(-kalan)} aşıldı`}
+                      ? _t("{0} kaldı", paraYaz(kalan))
+                      : _t("{0} aşıldı", paraYaz(-kalan))}
                 </Text>
               </Text>
             </>
           ) : (
             <Text style={{ color: renk.textFaint, fontSize: 12, marginTop: 2 }}>
-              Limit ya da hedef yok — dokunup ekle
+              {_t("Limit ya da hedef yok — dokunup ekle")}
             </Text>
           )}
         </View>
@@ -313,7 +312,7 @@ function KategoriKuralSatiri({ ad }: { ad: string }) {
       </Pressable>
       <TutarDialog
         acik={acik}
-        baslik={`${ad} — aylık ${tur === "hedef" ? "hedef" : "limit"}`}
+        baslik={tur === "hedef" ? _t("{0} — aylık hedef", ad) : _t("{0} — aylık limit", ad)}
         baslangic={m?.tutar}
         tur={tur}
         onTur={setTur}

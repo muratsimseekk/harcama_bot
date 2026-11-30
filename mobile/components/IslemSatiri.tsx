@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import ReanimatedSwipeable, { type SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import { Metin as Text } from "@/components/Metin";
 import { turkceTutar } from "@/lib/format";
-import { islemTutari, SEMBOL, usePara, anaPara, paraYaz } from "@/lib/paraBirimi";
+import { islemTutari, usePara, anaPara, paraYaz, paraMetni } from "@/lib/paraBirimi";
 import { kategoriIkon } from "@/lib/kategoriIkon";
 import { useKategoriRenk } from "@/lib/kategoriRenk";
 import { R, SP, useRenkler } from "@/lib/theme";
@@ -13,6 +13,7 @@ import type { Islem } from "@/lib/types";
 import { IkonDaire } from "@/components/base";
 import { tarihKisa } from "@/lib/format";
 import { kategoriAdi } from "@/lib/kategoriAdi";
+import { _t } from "@/lib/dil";
 
 function tarihEt(iso: string): string {
   const [, m, d] = iso.split("-").map(Number);
@@ -61,7 +62,7 @@ function KaydirilabilirSatir({
           style={[s.eylem, { backgroundColor: renk.blueSoft }]}
         >
           <Ionicons name="create-outline" size={20} color={renk.text} />
-          <Text style={[s.eylemYazi, { color: renk.text }]}>Düzenle</Text>
+          <Text style={[s.eylemYazi, { color: renk.text }]}>{_t("Düzenle")}</Text>
         </Pressable>
       )}
       <Pressable
@@ -73,7 +74,7 @@ function KaydirilabilirSatir({
         style={[s.eylem, { backgroundColor: renk.danger }]}
       >
         <Ionicons name="trash-outline" size={20} color="#fff" />
-        <Text style={[s.eylemYazi, { color: "#fff" }]}>Sil</Text>
+        <Text style={[s.eylemYazi, { color: "#fff" }]}>{_t("Sil")}</Text>
       </Pressable>
     </View>
   );
@@ -121,8 +122,7 @@ function SatirIcerik({ islem, onPress }: { islem: Islem; onPress?: () => void })
       <View style={s.tutarKutu}>
         <Text style={[s.tutar, { color: gelir ? renk.text : renk.blue }]} numberOfLines={1}>
           {gelir ? "" : "-"}
-          {turkceTutar(g.deger)}
-          {doviz ? ` ${SEMBOL[g.para]}` : ""}
+          {doviz ? paraMetni(g.deger, g.para) : turkceTutar(g.deger)}
         </Text>
         {doviz && (
           // O günün kuruyla çevrildiği görünsün: asıl TL tutarı altta

@@ -1,6 +1,7 @@
 import Constants from "expo-constants";
 import * as Device from "expo-device";
 import { Platform } from "react-native";
+import { _t } from "./dil";
 
 // expo-notifications, Expo Go SDK 53+ Android'de import anında hata fırlatır
 // (push kaldırıldı). Gerçek build'de sorunsuz. Bu yüzden savunmalı yüklüyoruz —
@@ -25,7 +26,7 @@ async function kanalKur() {
   if (Notifications && Platform.OS === "android") {
     try {
       await Notifications.setNotificationChannelAsync("default", {
-        name: "Genel",
+        name: _t("Genel"),
         importance: Notifications.AndroidImportance.DEFAULT,
         vibrationPattern: [0, 200, 100, 200],
       });

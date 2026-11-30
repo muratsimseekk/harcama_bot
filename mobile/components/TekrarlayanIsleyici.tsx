@@ -5,6 +5,7 @@ import { altBildirim } from "@/components/AltBildirim";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { invalidateHepsi } from "@/lib/queries";
+import { _tn } from "@/lib/dil";
 
 /** Arka plandan dönüşte en sık bu kadar arayla yeniden işle (gün dönümü yakalansın diye yeterli). */
 const ARALIK_MS = 30 * 60 * 1000;
@@ -31,7 +32,7 @@ export function TekrarlayanIsleyici() {
         invalidateHepsi(qc);
         const adlar = y.aciklamalar.slice(0, 2).join(", ") + (y.aciklamalar.length > 2 ? "…" : "");
         altBildirim({
-          mesaj: `${y.eklenen} tekrarlayan kayıt eklendi: ${adlar}`,
+          mesaj: _tn(y.eklenen, "{0} tekrarlayan kayıt eklendi: {1}", adlar),
           ikon: "repeat-outline",
           sure: 5000,
         });

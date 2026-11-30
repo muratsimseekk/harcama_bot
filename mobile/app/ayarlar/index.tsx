@@ -16,7 +16,7 @@ import { DESTEK_EPOSTA } from "@/lib/yasal";
 import { _t, aktifDil } from "@/lib/dil";
 import { anaPara, paraAdi } from "@/lib/paraBirimi";
 
-const TEMA = () => ({ system: _t("Sistem"), light: _t("Açık"), dark: _t("Koyu") });
+const TEMA = () => ({ system: _t("Sistem"), light: _t("Açık§tema"), dark: _t("Koyu") });
 const BILDIRIM = () => ({ granted: _t("Açık"), denied: _t("Kapalı"), undetermined: _t("Kapalı"), yok: _t("Desteklenmiyor") });
 const DIL_ADI = { tr: "Türkçe", en: "English" } as const;
 

@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Metin as Text } from "@/components/Metin";
 import { R, SP, useRenkler } from "@/lib/theme";
+import { _t, aktifDil } from "@/lib/dil";
+import { ayKisa, ayAdi } from "@/lib/format";
 
 /** ISO "YYYY-MM-DD" ⇄ yerel Date (UTC kayması yok). */
 export function isoToDate(iso: string): Date {
@@ -22,16 +24,15 @@ function ayOnce(n: number): string {
   return dateToIso(new Date(d.getFullYear(), d.getMonth() - n, 1));
 }
 
-const AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
-const AY_UZUN = [
-  "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
-  "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
-];
-const GUN_BASLIK = ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"];
+// Pazartesiden başlar
+const GUN_BASLIK = () => (aktifDil() === "en" ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"]);
 
+/** "4 Kas 2026" / "Nov 4, 2026" */
 export function kisaTarih(iso: string): string {
   const d = isoToDate(iso);
-  return `${d.getDate()} ${AY[d.getMonth()]} ${d.getFullYear()}`;
+  return aktifDil() === "en"
+    ? `${ayKisa(d.getMonth())} ${d.getDate()}, ${d.getFullYear()}`
+    : `${d.getDate()} ${ayKisa(d.getMonth())} ${d.getFullYear()}`;
 }
 
 export type Aralik = { bas: string; bit: string };
@@ -41,12 +42,12 @@ export function varsayilanAralik(): Aralik {
   return { bas: gunOnce(29), bit: gunOnce(0) };
 }
 
-const HAZIR: { etiket: string; aralik: () => Aralik }[] = [
-  { etiket: "Son 7 gün", aralik: () => ({ bas: gunOnce(6), bit: gunOnce(0) }) },
-  { etiket: "Son 30 gün", aralik: () => ({ bas: gunOnce(29), bit: gunOnce(0) }) },
-  { etiket: "Son 3 ay", aralik: () => ({ bas: ayOnce(2), bit: gunOnce(0) }) },
-  { etiket: "Son 6 ay", aralik: () => ({ bas: ayOnce(5), bit: gunOnce(0) }) },
-  { etiket: "Bu yıl", aralik: () => ({ bas: `${new Date().getFullYear()}-01-01`, bit: gunOnce(0) }) },
+const HAZIR = (): { etiket: string; aralik: () => Aralik }[] => [
+  { etiket: _t("Son 7 gün"), aralik: () => ({ bas: gunOnce(6), bit: gunOnce(0) }) },
+  { etiket: _t("Son 30 gün"), aralik: () => ({ bas: gunOnce(29), bit: gunOnce(0) }) },
+  { etiket: _t("Son 3 ay"), aralik: () => ({ bas: ayOnce(2), bit: gunOnce(0) }) },
+  { etiket: _t("Son 6 ay"), aralik: () => ({ bas: ayOnce(5), bit: gunOnce(0) }) },
+  { etiket: _t("Bu yıl"), aralik: () => ({ bas: `${new Date().getFullYear()}-01-01`, bit: gunOnce(0) }) },
 ];
 
 /**
@@ -98,7 +99,7 @@ export function TarihAraligi({ deger, onChange }: { deger: Aralik; onChange: (a:
       >
         <Ionicons name="calendar-outline" size={17} color={renk.aksan} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: renk.textFaint, fontSize: 11.5, fontWeight: "700" }}>TARİH ARALIĞI</Text>
+          <Text style={{ color: renk.textFaint, fontSize: 11.5, fontWeight: "700" }}>{_t("TARİH ARALIĞI")}</Text>
           <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }}>
             {kisaTarih(deger.bas)} – {kisaTarih(deger.bit)}
           </Text>
@@ -107,7 +108,7 @@ export function TarihAraligi({ deger, onChange }: { deger: Aralik; onChange: (a:
       </Pressable>
 
       <View style={s.cipler}>
-        {HAZIR.map((h) => {
+        {HAZIR().map((h) => {
           const a = h.aralik();
           const aktif = a.bas === deger.bas && a.bit === deger.bit;
           return (
@@ -138,7 +139,7 @@ export function TarihAraligi({ deger, onChange }: { deger: Aralik; onChange: (a:
               <Ionicons name="chevron-back" size={20} color={renk.text} />
             </Pressable>
             <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }}>
-              {AY_UZUN[ay.getMonth()]} {ay.getFullYear()}
+              {ayAdi(ay.getMonth())} {ay.getFullYear()}
             </Text>
             <Pressable
               hitSlop={10}
@@ -151,7 +152,7 @@ export function TarihAraligi({ deger, onChange }: { deger: Aralik; onChange: (a:
           </View>
 
           <View style={s.izgara}>
-            {GUN_BASLIK.map((g) => (
+            {GUN_BASLIK().map((g) => (
               <View key={g} style={s.hucre}>
                 <Text style={{ color: renk.textFaint, fontSize: 12, fontWeight: "700" }}>{g}</Text>
               </View>
@@ -186,7 +187,7 @@ export function TarihAraligi({ deger, onChange }: { deger: Aralik; onChange: (a:
           </View>
 
           <Text style={{ color: renk.textMuted, fontSize: 12.5, textAlign: "center" }}>
-            {bitisBekleniyor ? "Şimdi bitiş gününe dokun" : "Başlangıç gününe dokun"}
+            {bitisBekleniyor ? _t("Şimdi bitiş gününe dokun") : _t("Başlangıç gününe dokun")}
           </Text>
         </View>
       )}

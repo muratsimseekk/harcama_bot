@@ -30,7 +30,6 @@ import { YuklemeHalkasi } from "@/components/YuklemeHalkasi";
 import { olay } from "@/lib/analitik";
 import { api } from "@/lib/api";
 import { cevrimdisi } from "@/lib/baglanti";
-import { tutarKisa } from "@/lib/format";
 import { useHizliSablonlar } from "@/lib/hizliEkle";
 import { kategoriIkon } from "@/lib/kategoriIkon";
 import { reklamIzleProaktif } from "@/lib/kullanim402";
@@ -243,7 +242,7 @@ export default function Ekle() {
       await recorder.stop();
       await setAudioModeAsync({ allowsRecording: false });
       const uri = recorder.uri;
-      if (!uri) throw new Error("Kayıt alınamadı");
+      if (!uri) throw new Error(_t("Kayıt alınamadı"));
       sonuc(await api.captureAudio(uri), "ses");
     } catch (e) {
       hata(e);
@@ -329,7 +328,7 @@ export default function Ekle() {
               {sablonlar.length > 0 ? (
                 // Sık girilen kayıtlar: dokun → form dolu açılır (tarih bugün), tek dokunuşla "Ekle"
                 <View style={{ alignSelf: "stretch", alignItems: "center", marginTop: SP.lg, gap: SP.sm }}>
-                  <Text style={[s.hizliBaslik, { color: renk.textFaint }]}>HIZLI EKLE</Text>
+                  <Text style={[s.hizliBaslik, { color: renk.textFaint }]}>{_t("HIZLI EKLE")}</Text>
                   <View style={[s.ornekler, { marginTop: 0 }]}>
                     {sablonlar.map((h) => (
                       <Pressable

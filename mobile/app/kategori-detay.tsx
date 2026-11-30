@@ -232,7 +232,7 @@ export default function KategoriDetay() {
       </Kart>
 
       {yukleniyor ? (
-        <YuklemeHalkasi boyut={64} yukseklik={190} yazi="Kayıtlar yükleniyor" />
+        <YuklemeHalkasi boyut={64} yukseklik={190} yazi={_t("Kayıtlar yükleniyor")} />
       ) : (
         <View>
           {bolumler.map(([tarih, gunluk]) => (
@@ -254,7 +254,7 @@ export default function KategoriDetay() {
               style={[s.dahaFazla, { borderColor: renk.border, backgroundColor: renk.card }]}
             >
               <Text style={{ color: renk.text, fontWeight: "700" }}>
-                Daha fazla göster ({tumIslemler.length - gosterilen} kayıt daha)
+                {_tn(tumIslemler.length - gosterilen, "Daha fazla göster ({0} kayıt daha)")}
               </Text>
             </Pressable>
           )}

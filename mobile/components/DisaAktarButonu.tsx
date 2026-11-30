@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { Metin as Text } from "@/components/Metin";
 import { R, SP, useRenkler } from "@/lib/theme";
+import { _t } from "@/lib/dil";
 
 /**
  * Yazılı "dışa aktar" butonu: küçük bir ikon diğer ikonların arasında kayboluyordu —
@@ -39,7 +40,7 @@ export function DisaAktarButonu({
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }} numberOfLines={1}>
-          {aktariliyor ? "Hazırlanıyor…" : yazi}
+          {aktariliyor ? _t("Hazırlanıyor…") : yazi}
         </Text>
         {aralik ? (
           <Text style={{ color: renk.textMuted, fontSize: 12.5, marginTop: 1 }} numberOfLines={1}>
@@ -47,7 +48,7 @@ export function DisaAktarButonu({
           </Text>
         ) : null}
       </View>
-      <Text style={{ color: renk.aksan, fontSize: 12.5, fontWeight: "800" }}>Excel · PDF</Text>
+      <Text style={{ color: renk.aksan, fontSize: 12.5, fontWeight: "800" }}>{_t("Excel · PDF")}</Text>
     </Pressable>
   );
 }

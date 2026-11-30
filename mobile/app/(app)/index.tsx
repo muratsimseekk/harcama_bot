@@ -11,12 +11,12 @@ import { PastaGrafik } from "@/components/charts";
 import { EkranBasligi } from "@/components/EkranBasligi";
 import { IslemSatiri } from "@/components/IslemSatiri";
 import { Metin as Text } from "@/components/Metin";
-import { ayAdi, katlaKategori, selamlama, turkceTutar } from "@/lib/format";
+import { ayAdi, katlaKategori, selamlama } from "@/lib/format";
 import { useHane, useMe, useMevcut, useSummary, useTransactions } from "@/lib/queries";
 import { SP, T, useRenkler } from "@/lib/theme";
 import { useIslemSil } from "@/lib/islemSil";
 import { useTutarGizle } from "@/lib/tutarGizle";
-import { kurMetni, paraMetni, SEMBOL, usePara, anaPara } from "@/lib/paraBirimi";
+import { paraMetni, SEMBOL, usePara, anaPara } from "@/lib/paraBirimi";
 import type { Granularity, Yon } from "@/lib/types";
 import { _t } from "@/lib/dil";
 
@@ -122,11 +122,11 @@ export default function AnaSayfa() {
           </Pressable>
         </View>
         <Text style={[s.hcDeger, { color: renk.aksanUstu }]}>
-          {goster(turkceTutar(ay?.toplam_gider ?? 0))} {sb}
+          {goster(paraMetni(ay?.toplam_gider ?? 0, para))}
         </Text>
         {para !== anaPara() && kur && (
           <Text style={[s.kurSatir, { color: renk.aksanUstu }]} gizlenmez>
-            Her kayıt kendi gününün kuruyla · bugün 1 {sb} = {kurMetni(kur.deger)} ₺
+            {_t("Her kayıt kendi gününün kuruyla · bugün 1 {0} = {1}", sb, paraMetni(kur.deger, "TRY"))}
           </Text>
         )}
         <View style={[s.hcAyrac, { backgroundColor: "rgba(255,255,255,0.25)" }]} />

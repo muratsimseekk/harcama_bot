@@ -270,7 +270,7 @@ export function EnerjiSheet({
                 )}
 
                 <Pressable onPress={onKapat} hitSlop={8} style={s.kapat}>
-                  <Text style={{ color: renk.textFaint, fontSize: 13.5, fontWeight: "700" }}>{_t("Kapat")}</Text>
+                  <Text style={{ color: renk.textFaint, fontSize: 13.5, fontWeight: "700" }}>{_t("Kapat§pencere")}</Text>
                 </Pressable>
               </>
             )}

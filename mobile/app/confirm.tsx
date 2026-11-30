@@ -11,7 +11,6 @@ import { IslemKatmani, useIslemKatmani } from "@/components/IslemKatmani";
 import { useUyari } from "@/components/Uyari";
 import { olay } from "@/lib/analitik";
 import { api, ApiError } from "@/lib/api";
-import { turkceTutar } from "@/lib/format";
 import { gerekenReklam, reklamIzleVeTekrarDene } from "@/lib/kullanim402";
 import { useCategories, useCreateCategory, useMe, usePatchCategory } from "@/lib/queries";
 import { reklamAktif, reklamOnYukle } from "@/lib/reklam";

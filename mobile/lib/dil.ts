@@ -8,6 +8,8 @@ import { CEVIRI_EN } from "./ceviri-en";
  *
  * `_t` çağrıldığı anda aktif dili okur, bu yüzden modül seviyesinde sabit olarak kullanılmaz
  * (import anında bir kez çalışır ve dil değişince eski kalır); fonksiyon içinde çağrılır.
+ * Aynı Türkçe metin İngilizcede farklı anlamlara geliyorsa anahtara bağlam eki konur:
+ * `_t("Açık§tema")` → "Açık" / "Light", `_t("Açık")` → "Açık" / "On".
  * Eksik çeviri ve modül seviyesi kullanım scripts/ceviri-kontrol.cjs ile denetlenir.
  */
 
@@ -44,7 +46,9 @@ export function yerelKod(): string {
 }
 
 export function _t(metin: string, ...degerler: (string | number)[]): string {
-  const sablon = aktif === "en" ? (CEVIRI_EN[metin] ?? metin) : metin;
+  let sablon = aktif === "en" ? (CEVIRI_EN[metin] ?? metin) : metin;
+  // "Açık§tema": aynı Türkçe kelimenin farklı anlamları için bağlam eki; ekranda görünmez.
+  if (sablon.includes("§")) sablon = sablon.replace(/§[^{}]*$/, "");
   if (!degerler.length) return sablon;
   return sablon.replace(/\{(\d+)\}/g, (_, i) => String(degerler[Number(i)] ?? ""));
 }

@@ -12,7 +12,7 @@ import { _t } from "@/lib/dil";
 
 const SECENEKLER = (): { mod: TemaMod; baslik: string; ikon: keyof typeof Ionicons.glyphMap }[] => ([
   { mod: "system", baslik: _t("Sistem ayarını kullan"), ikon: "phone-portrait-outline" },
-  { mod: "light", baslik: _t("Açık"), ikon: "sunny-outline" },
+  { mod: "light", baslik: _t("Açık§tema"), ikon: "sunny-outline" },
   { mod: "dark", baslik: _t("Koyu"), ikon: "moon-outline" },
 ]);
 

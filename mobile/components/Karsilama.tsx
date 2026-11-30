@@ -14,8 +14,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Metin as Text } from "@/components/Metin";
 import { olay } from "@/lib/analitik";
-import { ayAdi, gunKisa, tutarKisa, yuzdeEki } from "@/lib/format";
-import { anaPara, paraYaz } from "@/lib/paraBirimi";
+import { ayAdi, gunKisa, yuzdeEki, tarihEtiket } from "@/lib/format";
+import { anaPara, paraYaz, paraMetni } from "@/lib/paraBirimi";
 import { golge, PALET, R, SP, T, useRenkler } from "@/lib/theme";
 import { _t } from "@/lib/dil";
 
@@ -509,8 +509,8 @@ function SahneButce({ aktif }: { aktif: boolean }) {
 // ---------------------------------------------------------------------------
 
 const DOVIZ_ORNEK = [
-  { gun: "5 Ocak 2026", kur: 43.04, gecikme: 450 },
-  { gun: "11 Kasım 2026", kur: 50.23, gecikme: 800 },
+  { gun: "2026-01-05", kur: 43.04, gecikme: 450 },
+  { gun: "2026-11-11", kur: 50.23, gecikme: 800 },
 ];
 
 function SahneDoviz({ aktif }: { aktif: boolean }) {
@@ -551,7 +551,7 @@ function SahneDoviz({ aktif }: { aktif: boolean }) {
       <Animated.View style={[s.aiCip, { backgroundColor: renk.aksanSoft }, belir(cip, 6)]}>
         <Ionicons name="sparkles" size={14} color={renk.aksan} />
         <Text style={{ color: renk.aksan, fontSize: 12.5, fontWeight: "800" }}>
-          Aynı 1.000 ₺ · farklı gün · farklı dolar
+          {_t("Aynı {0} · farklı gün · farklı dolar", paraMetni(1000, "TRY"))}
         </Text>
       </Animated.View>
     </View>
@@ -582,14 +582,14 @@ function DovizKart({
               <Ionicons name="cart-outline" size={17} color={renk.warn} />
             </View>
             <View>
-              <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }}>Market</Text>
-              <Text style={{ color: renk.textFaint, fontSize: 12, fontWeight: "600" }}>{gun}</Text>
+              <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }}>{_t("Market")}</Text>
+              <Text style={{ color: renk.textFaint, fontSize: 12, fontWeight: "600" }}>{tarihEtiket(gun)}</Text>
             </View>
           </View>
           <View style={{ alignItems: "flex-end" }}>
-            <Text style={{ color: renk.blue, fontSize: 16, fontWeight: "800" }}>-{yazi(1000 / kur)} $</Text>
+            <Text style={{ color: renk.blue, fontSize: 16, fontWeight: "800" }}>-{paraMetni(1000 / kur, "USD")}</Text>
             <Text style={{ color: renk.textFaint, fontSize: 11.5, fontWeight: "600" }}>
-              1.000 ₺ · 1 $ = {yazi(kur)} ₺
+              {paraMetni(1000, "TRY")} · {paraMetni(1, "USD")} = {paraMetni(kur, "TRY")}
             </Text>
           </View>
         </View>

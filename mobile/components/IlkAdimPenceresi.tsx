@@ -6,6 +6,7 @@ import { Metin as Text } from "@/components/Metin";
 import { bildirimAc } from "@/lib/bildirimIzni";
 import { bildirimSoruldu, pencereAbone, pencereDurumu, pencereKapat } from "@/lib/kayitSonrasi";
 import { golge, R, SP, T, useRenkler } from "@/lib/theme";
+import { _t } from "@/lib/dil";
 
 /**
  * Kayıt sonrası pencere (bkz lib/kayitSonrasi): ilk kayıt kutlaması ve/veya bağlamlı bildirim
@@ -51,10 +52,9 @@ export function IlkAdimPenceresi() {
           {ilk ? (
             <>
               <Animated.Text style={[s.emoji, { transform: [{ scale: olcek }] }]}>🎉</Animated.Text>
-              <Text style={[T.title, { color: renk.text, textAlign: "center" }]}>İlk kaydın tamam!</Text>
+              <Text style={[T.title, { color: renk.text, textAlign: "center" }]}>{_t("İlk kaydın tamam!")}</Text>
               <Text style={[s.metin, { color: renk.textMuted }]}>
-                Paraİzi artık paranın izini sürüyor. Harcamalarını her seferinde böyle tek cümleyle
-                söyleyebilirsin.
+                {_t("Paraİzi artık paranın izini sürüyor. Harcamalarını her seferinde böyle tek cümleyle söyleyebilirsin.")}
               </Text>
             </>
           ) : (
@@ -62,7 +62,7 @@ export function IlkAdimPenceresi() {
               <View style={[s.ikon, { backgroundColor: renk.aksanSoft }]}>
                 <Ionicons name="notifications-outline" size={26} color={renk.aksan} />
               </View>
-              <Text style={[T.title, { color: renk.text, textAlign: "center" }]}>Günlük özet ister misin?</Text>
+              <Text style={[T.title, { color: renk.text, textAlign: "center" }]}>{_t("Günlük özet ister misin?")}</Text>
             </>
           )}
 
@@ -71,20 +71,19 @@ export function IlkAdimPenceresi() {
               {ilk && (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: SP.sm }}>
                   <Ionicons name="notifications-outline" size={18} color={renk.aksan} />
-                  <Text style={{ color: renk.text, fontWeight: "700", fontSize: 15 }}>Günlük özet ister misin?</Text>
+                  <Text style={{ color: renk.text, fontWeight: "700", fontSize: 15 }}>{_t("Günlük özet ister misin?")}</Text>
                 </View>
               )}
               <Text style={{ color: renk.textMuted, fontSize: 13.5, lineHeight: 19 }}>
-                Her akşam o günün harcamalarını, bütçene yaklaşınca da uyarıyı bildirim olarak
-                gönderelim. Unuttuğun kayıtları da hatırlatır.
+                {_t("Her akşam o günün harcamalarını, bütçene yaklaşınca da uyarıyı bildirim olarak gönderelim. Unuttuğun kayıtları da hatırlatır.")}
               </Text>
-              <Buton yazi="Evet, gönder" onPress={evet} yukleniyor={bekliyor} />
+              <Buton yazi={_t("Evet, gönder")} onPress={evet} yukleniyor={bekliyor} />
               <Pressable onPress={kapat} hitSlop={8} style={{ alignSelf: "center", paddingVertical: 4 }}>
-                <Text style={{ color: renk.textMuted, fontWeight: "600" }}>Şimdi değil</Text>
+                <Text style={{ color: renk.textMuted, fontWeight: "600" }}>{_t("Şimdi değil")}</Text>
               </Pressable>
             </View>
           ) : (
-            <Buton yazi="Harika" onPress={kapat} />
+            <Buton yazi={_t("Harika")} onPress={kapat} />
           )}
         </Pressable>
       </Pressable>

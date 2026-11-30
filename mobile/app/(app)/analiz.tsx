@@ -7,19 +7,19 @@ import { IkiliCubukGrafik } from "@/components/charts";
 import { DisaAktarButonu } from "@/components/DisaAktarButonu";
 import { DegisimRozeti, KategoriKiyasListesi } from "@/components/KategoriKiyas";
 import { type Aralik, kisaTarih, TarihAraligi, varsayilanAralik } from "@/components/TarihAraligi";
-import { islemTutari, paraMetni, SEMBOL, usePara } from "@/lib/paraBirimi";
+import { islemTutari, paraMetni, usePara } from "@/lib/paraBirimi";
 import { EkranBasligi } from "@/components/EkranBasligi";
 import { IlerlemeCubugu } from "@/components/IlerlemeCubugu";
 import { IslemSatiri } from "@/components/IslemSatiri";
 import { Metin as Text } from "@/components/Metin";
 import { YuklemeHalkasi } from "@/components/YuklemeHalkasi";
-import { ayAdi, ayKisa, gunKisa, tarihEtiket, turkceTutar } from "@/lib/format";
+import { ayKisa, gunKisa, tarihEtiket } from "@/lib/format";
 import { useDisaAktar } from "@/lib/disaAktar";
 import { useIslemSil } from "@/lib/islemSil";
 import { useKategoriKiyas, useSummary, useTransactions } from "@/lib/queries";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import type { Granularity, Islem, Yon } from "@/lib/types";
-import { _t } from "@/lib/dil";
+import { _t, _tn } from "@/lib/dil";
 
 type Sekme = "day" | "week" | "month" | "year" | "ozel";
 const ETIKET = (): Record<Sekme, string> => ({
@@ -27,7 +27,6 @@ const ETIKET = (): Record<Sekme, string> => ({
 });
 const SAYFA = 50; // işlem listesi parça büyüklüğü
 
-const tarihUzun = tarihEtiket;
 
 /** "2026-09-08" → "Pzt" */
 function gunAdi(iso: string): string {
@@ -211,8 +210,8 @@ export default function Analiz() {
       )}
 
       <DisaAktarButonu
-        yazi="Excel / PDF olarak dışa aktar"
-        aralik={bas && bit ? `${kisaTarih(bas)} – ${kisaTarih(bit)} · tüm kayıtlar` : ""}
+        yazi={_t("Excel / PDF olarak dışa aktar")}
+        aralik={bas && bit ? _t("{0} – {1} · tüm kayıtlar", kisaTarih(bas), kisaTarih(bit)) : ""}
         aktariliyor={aktariliyor}
         onPress={disaAktarAc}
       />
@@ -246,7 +245,7 @@ export default function Analiz() {
           <View style={{ width: 140 }}>
             <Sekmeli
               secenekler={["gider", "gelir"] as const}
-              etiket={(x) => (x === "gider" ? "Gider" : "Gelir")}
+              etiket={(x) => (x === "gider" ? _t("Gider") : _t("Gelir"))}
               secili={katYon}
               onSec={setKatYon}
               kucuk
@@ -256,23 +255,23 @@ export default function Analiz() {
         {kiyasYenileniyor ? (
           kiyas.isError ? (
             <Text style={{ color: renk.textFaint, textAlign: "center", paddingVertical: SP.lg }}>
-              Kategoriler yüklenemedi. Yenilemek için aşağı çek.
+              {_t("Kategoriler yüklenemedi. Yenilemek için aşağı çek.")}
             </Text>
           ) : (
-            <YuklemeHalkasi boyut={40} yukseklik={100} yazi="Kategoriler hesaplanıyor" />
+            <YuklemeHalkasi boyut={40} yukseklik={100} yazi={_t("Kategoriler hesaplanıyor")} />
           )
         ) : (
           <View style={{ gap: SP.sm }}>
             <View style={[s.kiyasOzet, { backgroundColor: renk.cardAlt }]}>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: renk.textMuted, fontSize: 12, fontWeight: "600" }}>
-                  Toplam {katYon === "gider" ? "harcama" : "gelir"} / önceki dönem
+                  {katYon === "gider" ? _t("Toplam harcama / önceki dönem") : _t("Toplam gelir / önceki dönem")}
                 </Text>
                 <Text style={{ color: renk.text, fontSize: 15, fontWeight: "800", marginTop: 2 }}>
-                  {turkceTutar(kiyas.data![katYon].toplam)} {SEMBOL[para]}
+                  {paraMetni(kiyas.data![katYon].toplam, para)}
                   <Text style={{ color: renk.textFaint, fontSize: 13, fontWeight: "600" }}>
                     {"  / "}
-                    {turkceTutar(kiyas.data![katYon].onceki_toplam)} {SEMBOL[para]}
+                    {paraMetni(kiyas.data![katYon].onceki_toplam, para)}
                   </Text>
                 </Text>
               </View>
@@ -319,7 +318,7 @@ export default function Analiz() {
               style={[s.dahaFazla, { borderColor: renk.border, backgroundColor: renk.card }]}
             >
               <Text style={{ color: renk.text, fontWeight: "700" }}>
-                Daha fazla göster ({tumIslemler.length - gosterilen} kayıt daha)
+                {_tn(tumIslemler.length - gosterilen, "Daha fazla göster ({0} kayıt daha)")}
               </Text>
             </Pressable>
           )}

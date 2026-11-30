@@ -9,9 +9,10 @@ import { olay } from "@/lib/analitik";
 import { api } from "@/lib/api";
 import { hataMesaji } from "@/lib/hata";
 import { golge, R, SP, T, useRenkler } from "@/lib/theme";
+import { _t } from "@/lib/dil";
 
 // Tek kayıtlık örnekler: Free planda günde 3 hak var — ilk denemede hepsini bitirmesin.
-const ORNEKLER = ["kahve 90", "market 850", "maaş geldi 45000"];
+const ORNEKLER = () => [_t("kahve 90"), _t("market 850"), _t("maaş geldi 45000")];
 
 /**
  * Hiç kaydı olmayan hesapta ana sayfanın en üstü: tek net eylem (sesle söyle) + mikrofon izni
@@ -31,7 +32,7 @@ export function IlkKayitKarti() {
       const y = await api.captureText(m);
       if (y.candidates.length > 0) router.push({ pathname: "/confirm", params: { data: JSON.stringify(y), girdi: "yazi" } });
     } catch (e) {
-      uyari("Denenemedi", hataMesaji(e, undefined, { ekran: "ilk-kayit-karti" }));
+      uyari(_t("Denenemedi"), hataMesaji(e, undefined, { ekran: "ilk-kayit-karti" }));
     } finally {
       setBekleyen(null);
     }
@@ -39,22 +40,21 @@ export function IlkKayitKarti() {
 
   return (
     <Kart style={[{ backgroundColor: renk.aksanSoft, alignItems: "center", gap: SP.md }]}>
-      <Text style={[T.title, { color: renk.text, textAlign: "center" }]}>İlk harcamanı söyle</Text>
+      <Text style={[T.title, { color: renk.text, textAlign: "center" }]}>{_t("İlk harcamanı söyle")}</Text>
       <Text style={{ color: renk.textMuted, fontSize: 14.5, lineHeight: 20, textAlign: "center" }}>
-        Mikrofona dokun ve "kahve 90" de. Tutar, kategori ve tarih saniyeler içinde hazır; kaydetmeden
-        önce kontrol edersin.
+        {_t("Mikrofona dokun ve \"kahve 90\" de. Tutar, kategori ve tarih saniyeler içinde hazır; kaydetmeden önce kontrol edersin.")}
       </Text>
       <Pressable
         onPress={() => router.navigate({ pathname: "/(app)/ekle", params: { basla: "ses", t: String(Date.now()) } })}
         accessibilityRole="button"
-        accessibilityLabel="Sesle kayıt ekle"
+        accessibilityLabel={_t("Sesle kayıt ekle")}
         style={({ pressed }) => [s.mik, { backgroundColor: renk.aksan }, golge(2), pressed && { opacity: 0.85 }]}
       >
         <Ionicons name="mic" size={34} color={renk.aksanUstu} />
       </Pressable>
-      <Text style={{ color: renk.textFaint, fontSize: 12.5 }}>ya da bir örnekle dene</Text>
+      <Text style={{ color: renk.textFaint, fontSize: 12.5 }}>{_t("ya da bir örnekle dene")}</Text>
       <View style={s.cipler}>
-        {ORNEKLER.map((m) => (
+        {ORNEKLER().map((m) => (
           <Pressable
             key={m}
             onPress={() => ornekDene(m)}

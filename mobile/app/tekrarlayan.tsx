@@ -7,7 +7,6 @@ import { kisaTarih } from "@/components/TarihAraligi";
 import { useUyari } from "@/components/Uyari";
 import { YuklemeHalkasi } from "@/components/YuklemeHalkasi";
 import { api, ApiError } from "@/lib/api";
-import { turkceTutar } from "@/lib/format";
 import { hataMesaji } from "@/lib/hata";
 import { kategoriIkon } from "@/lib/kategoriIkon";
 import { useKategoriRenk } from "@/lib/kategoriRenk";
@@ -15,6 +14,8 @@ import { useTekrarlayanlar, useTekrarlayanMutasyon } from "@/lib/queries";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import type { Tekrarlayan } from "@/lib/types";
 import { paraYaz } from "@/lib/paraBirimi";
+import { _t } from "@/lib/dil";
+import { kategoriAdi } from "@/lib/kategoriAdi";
 
 /** Her ay otomatik eklenen kayıtlar: aç/kapat, sil, yenisini ekle. */
 export default function TekrarlayanEkrani() {
@@ -30,19 +31,19 @@ export default function TekrarlayanEkrani() {
 
   const hata = (e: unknown) => {
     if (e instanceof ApiError && e.status === 402) {
-      uyari("Pro gerekli", "Free planda en çok 3 tekrarlayan kayıt açık olabilir. Pro'da sınır yok.", [
-        { yazi: "Tamam", stil: "vazgec" },
-        { yazi: "Pro'ya bak", onPress: () => router.push({ pathname: "/uyelik", params: { neden: "tekrarlayan" } }) },
+      uyari(_t("Pro gerekli"), _t("Free planda en çok 3 tekrarlayan kayıt açık olabilir. Pro'da sınır yok."), [
+        { yazi: _t("Tamam"), stil: "vazgec" },
+        { yazi: _t("Pro'ya bak"), onPress: () => router.push({ pathname: "/uyelik", params: { neden: "tekrarlayan" } }) },
       ]);
     } else {
-      uyari("İşlem yapılamadı", hataMesaji(e, undefined, { ekran: "tekrarlayan" }));
+      uyari(_t("İşlem yapılamadı"), hataMesaji(e, undefined, { ekran: "tekrarlayan" }));
     }
   };
 
   const silSor = (k: Tekrarlayan) =>
-    uyari(k.aciklama, "Bu tekrarlayan kayıt silinsin mi? Daha önce eklenmiş kayıtlar silinmez.", [
-      { yazi: "Vazgeç", stil: "vazgec" },
-      { yazi: "Sil", stil: "tehlike", onPress: () => sil.mutate(k.id, { onError: hata }) },
+    uyari(k.aciklama, _t("Bu tekrarlayan kayıt silinsin mi? Daha önce eklenmiş kayıtlar silinmez."), [
+      { yazi: _t("Vazgeç"), stil: "vazgec" },
+      { yazi: _t("Sil"), stil: "tehlike", onPress: () => sil.mutate(k.id, { onError: hata }) },
     ]);
 
   const kayitlar = liste.data ?? [];
@@ -59,20 +60,19 @@ export default function TekrarlayanEkrani() {
         <View style={s.bilgiSatir}>
           <Ionicons name="repeat" size={22} color={renk.aksan} />
           <Text style={{ color: renk.text, fontSize: 13.5, lineHeight: 19, flex: 1 }}>
-            Kira, fatura, abonelik ya da maaş gibi her ay aynı olan kayıtlar, ayın seçtiğin günü otomatik eklenir.
-            Uygulamayı o gün açmasan da bir sonraki açılışında eklenir.
+            {_t("Kira, fatura, abonelik ya da maaş gibi her ay aynı olan kayıtlar, ayın seçtiğin günü otomatik eklenir. Uygulamayı o gün açmasan da bir sonraki açılışında eklenir.")}
           </Text>
         </View>
         {(aylikGider > 0 || aylikGelir > 0) && (
           <View style={[s.toplamSatir, { borderTopColor: renk.hairline }]}>
             {aylikGider > 0 && (
               <Text style={{ color: renk.textMuted, fontSize: 13 }}>
-                Aylık sabit gider: <Text style={{ color: renk.text, fontWeight: "800" }}>{paraYaz(aylikGider)}</Text>
+                {_t("Aylık sabit gider:")} <Text style={{ color: renk.text, fontWeight: "800" }}>{paraYaz(aylikGider)}</Text>
               </Text>
             )}
             {aylikGelir > 0 && (
               <Text style={{ color: renk.textMuted, fontSize: 13 }}>
-                Aylık sabit gelir: <Text style={{ color: renk.success, fontWeight: "800" }}>{paraYaz(aylikGelir)}</Text>
+                {_t("Aylık sabit gelir:")} <Text style={{ color: renk.success, fontWeight: "800" }}>{paraYaz(aylikGelir)}</Text>
               </Text>
             )}
           </View>
@@ -80,10 +80,10 @@ export default function TekrarlayanEkrani() {
       </Kart>
 
       {liste.isLoading ? (
-        <YuklemeHalkasi boyut={56} yukseklik={160} yazi="Yükleniyor" />
+        <YuklemeHalkasi boyut={56} yukseklik={160} yazi={_t("Yükleniyor")} />
       ) : kayitlar.length === 0 ? (
         <Text style={[T.body, { color: renk.textFaint, textAlign: "center", paddingVertical: SP.xl }]}>
-          {liste.isError ? "Liste yüklenemedi. Yenilemek için aşağı çek." : "Henüz tekrarlayan kaydın yok."}
+          {liste.isError ? _t("Liste yüklenemedi. Yenilemek için aşağı çek.") : _t("Henüz tekrarlayan kaydın yok.")}
         </Text>
       ) : (
         <View style={{ gap: SP.sm }}>
@@ -101,10 +101,10 @@ export default function TekrarlayanEkrani() {
                       {k.aciklama}
                     </Text>
                     <Text style={{ color: renk.textMuted, fontSize: 12.5, marginTop: 1 }} numberOfLines={1}>
-                      Her ayın {k.gun}. günü · {k.kategori || "Kategorisiz"}
+                      {_t("Her ayın {0}. günü · {1}", k.gun, k.kategori ? kategoriAdi(k.kategori) : _t("Kategorisiz"))}
                     </Text>
                     <Text style={{ color: renk.textFaint, fontSize: 12, marginTop: 1 }}>
-                      {k.aktif ? `Sonraki: ${kisaTarih(k.sonraki)}` : "Durduruldu"}
+                      {k.aktif ? _t("Sonraki: {0}", kisaTarih(k.sonraki)) : _t("Durduruldu")}
                     </Text>
                   </View>
                   <View style={{ alignItems: "flex-end", gap: 6 }}>
@@ -142,7 +142,7 @@ export default function TekrarlayanEkrani() {
         style={[s.ekle, { backgroundColor: renk.aksan }]}
       >
         <Ionicons name="add" size={20} color={renk.aksanUstu} />
-        <Text style={{ color: renk.aksanUstu, fontWeight: "800", fontSize: 15 }}>Tekrarlayan kayıt ekle</Text>
+        <Text style={{ color: renk.aksanUstu, fontWeight: "800", fontSize: 15 }}>{_t("Tekrarlayan kayıt ekle")}</Text>
       </Pressable>
     </ScrollView>
   );

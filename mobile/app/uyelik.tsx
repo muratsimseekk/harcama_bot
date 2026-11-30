@@ -51,32 +51,32 @@ function nedenBaslik(
     case "limit":
       return {
         ikon: "flash-outline",
-        baslik: `Bugünkü ${gunlukEnerji} kayıt hakkın doldu`,
-        alt: "Pro ile her gün sınırsız kayıt. İstersen reklam izleyip bugün devam edebilirsin.",
+        baslik: _t("Bugünkü {0} kayıt hakkın doldu", gunlukEnerji),
+        alt: _t("Pro ile her gün sınırsız kayıt. İstersen reklam izleyip bugün devam edebilirsin."),
       };
     case "disa-aktar":
       return {
         ikon: "document-text-outline",
-        baslik: "Excel ve PDF dökümü Pro'da",
-        alt: "Seçtiğin tarih aralığındaki tüm kayıtlarını tek dokunuşla indir, paylaş, sakla.",
+        baslik: _t("Excel ve PDF dökümü Pro'da"),
+        alt: _t("Seçtiğin tarih aralığındaki tüm kayıtlarını tek dokunuşla indir, paylaş, sakla."),
       };
     case "tekrarlayan":
       return {
         ikon: "repeat-outline",
-        baslik: "Sınırsız tekrarlayan kayıt Pro'da",
-        alt: "Free planda 3 tekrarlayan kural var. Pro'da kira, fatura, abonelik… hepsi kendiliğinden eklensin.",
+        baslik: _t("Sınırsız tekrarlayan kayıt Pro'da"),
+        alt: _t("Free planda 3 tekrarlayan kural var. Pro'da kira, fatura, abonelik… hepsi kendiliğinden eklensin."),
       };
     case "hane":
       return {
         ikon: "people-outline",
-        baslik: "Aile paylaşımı Pro'da",
-        alt: "Eşin ya da ailenle ortak bütçe: herkes kendi telefonundan ekler, toplam tek yerde görünür.",
+        baslik: _t("Aile paylaşımı Pro'da"),
+        alt: _t("Eşin ya da ailenle ortak bütçe: herkes kendi telefonundan ekler, toplam tek yerde görünür."),
       };
     default:
       return {
         ikon: "sparkles-outline",
-        baslik: "Paraİzi Pro",
-        alt: "Sınırsız kayıt, aile paylaşımı, Excel/PDF dökümü ve reklamsız kullanım.",
+        baslik: _t("Paraİzi Pro"),
+        alt: _t("Sınırsız kayıt, aile paylaşımı, Excel/PDF dökümü ve reklamsız kullanım."),
       };
   }
 }
@@ -282,12 +282,12 @@ export default function Uyelik() {
 
       {mevcutPro && (
         <Kart>
-          <Text style={[T.heading, { color: renk.text, marginBottom: SP.sm }]}>Pro ile neler yapabilirsin</Text>
+          <Text style={[T.heading, { color: renk.text, marginBottom: SP.sm }]}>{_t("Pro ile neler yapabilirsin")}</Text>
           {(
             [
-              { ikon: "people-outline", ad: "Haneni kur, ailenle ortak bütçe tut", yol: "/hane" },
-              { ikon: "document-text-outline", ad: "Analiz'den Excel / PDF dökümü al", yol: "/(app)/analiz" },
-              { ikon: "repeat-outline", ad: "Sabit giderlerini tekrarlat (sınırsız)", yol: "/tekrarlayan" },
+              { ikon: "people-outline", ad: _t("Haneni kur, ailenle ortak bütçe tut"), yol: "/hane" },
+              { ikon: "document-text-outline", ad: _t("Analiz'den Excel / PDF dökümü al"), yol: "/(app)/analiz" },
+              { ikon: "repeat-outline", ad: _t("Sabit giderlerini tekrarlat (sınırsız)"), yol: "/tekrarlayan" },
             ] as const
           ).map((k) => (
             <Pressable
@@ -381,7 +381,7 @@ function PlanKart({
         </Text>
         {yillikMi && aylikKarsilik(paket.fiyat) && (
           <Text style={{ color: renk.success, fontSize: 12.5, fontWeight: "700", marginTop: 2 }}>
-            Ayda yalnız {aylikKarsilik(paket.fiyat)}
+            {_t("Ayda yalnız {0}", aylikKarsilik(paket.fiyat) ?? "")}
           </Text>
         )}
       </View>

@@ -10,6 +10,7 @@ import { olay } from "./analitik";
 import { degerlendirmeIste } from "./degerlendirme";
 import { hataMesaji } from "./hata";
 import { useMe } from "./queries";
+import { _t } from "./dil";
 
 /**
  * Seçilen aralığın (isteğe bağlı: yalnız bir kategorinin) dökümü → paylaş menüsü
@@ -50,11 +51,11 @@ export async function disaAktar(bicim: Bicim, bas: string, bit: string, filtre?:
     new File(pdf.uri).move(hedef);
     uri = hedef.uri;
   }
-  if (!(await Sharing.isAvailableAsync())) throw new Error("Bu cihazda paylaşım kullanılamıyor");
+  if (!(await Sharing.isAvailableAsync())) throw new Error(_t("Bu cihazda paylaşım kullanılamıyor"));
   await Sharing.shareAsync(uri, {
     mimeType: bicim === "xlsx" ? XLSX_MIME : "application/pdf",
     UTI: bicim === "xlsx" ? "org.openxmlformats.spreadsheetml.sheet" : "com.adobe.pdf",
-    dialogTitle: bicim === "xlsx" ? "Excel dökümünü paylaş" : "PDF dökümünü paylaş",
+    dialogTitle: bicim === "xlsx" ? _t("Excel dökümünü paylaş") : _t("PDF dökümünü paylaş"),
   });
 }
 
@@ -76,7 +77,7 @@ export function useDisaAktar(ekran: string) {
       // Olumlu an: döküm paylaşım penceresi kapandıktan sonra
       setTimeout(() => degerlendirmeIste("disa_aktar"), 1200);
     } catch (e) {
-      uyari("Dışa aktarılamadı", hataMesaji(e, undefined, { ekran }));
+      uyari(_t("Dışa aktarılamadı"), hataMesaji(e, undefined, { ekran }));
     } finally {
       setAktariliyor(false);
     }
@@ -93,15 +94,15 @@ export function useDisaAktar(ekran: string) {
       router.push({ pathname: "/uyelik", params: { neden: "disa-aktar" } });
       return;
     }
-    const kapsam = secenek.baslik ?? "Tüm kayıtlar";
+    const kapsam = secenek.baslik ?? _t("Tüm kayıtlar");
     uyari(
-      "Dışa aktar",
+      _t("Dışa aktar"),
       `${kapsam}\n${kisaTarih(bas)} – ${kisaTarih(bit)}`,
       [
         { yazi: "Excel (.xlsx)", onPress: () => aktar("xlsx", bas, bit, secenek.filtre) },
         { yazi: "PDF", onPress: () => aktar("pdf", bas, bit, secenek.filtre) },
-        ...(secenek.araligiDegistir ? [{ yazi: "Tarih aralığını değiştir", onPress: secenek.araligiDegistir }] : []),
-        { yazi: "Vazgeç", stil: "vazgec" as const },
+        ...(secenek.araligiDegistir ? [{ yazi: _t("Tarih aralığını değiştir"), onPress: secenek.araligiDegistir }] : []),
+        { yazi: _t("Vazgeç"), stil: "vazgec" as const },
       ],
       { ikon: "download-outline" },
     );

@@ -8,7 +8,7 @@ import { IslemSatiri } from "@/components/IslemSatiri";
 import { Metin as Text } from "@/components/Metin";
 import { islemTutari, paraMetni, usePara, anaPara } from "@/lib/paraBirimi";
 import { api } from "@/lib/api";
-import { tarihEtiket, turkceTutar } from "@/lib/format";
+import { tarihEtiket } from "@/lib/format";
 import { useCategories } from "@/lib/queries";
 import { FONT, R, SP, T, useRenkler } from "@/lib/theme";
 import type { Islem, KategoriTip, Yon } from "@/lib/types";
@@ -180,7 +180,7 @@ export default function Ara() {
         </ScrollView>
         {aralik === "ozel" && (
           <View style={s.tarihSatir}>
-            <TarihAlani etiket={_t("Başlangıç")} deger={bas} onChange={setBas} />
+            <TarihAlani etiket={_t("Başlangıç§tarih")} deger={bas} onChange={setBas} />
             <TarihAlani etiket={_t("Bitiş")} deger={bit} onChange={setBit} />
           </View>
         )}

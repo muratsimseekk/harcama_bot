@@ -1,6 +1,5 @@
 import { StyleSheet, View } from "react-native";
 import { Metin as Text } from "@/components/Metin";
-import { turkceTutar } from "@/lib/format";
 import { R, SP, useRenkler } from "@/lib/theme";
 import { paraYaz } from "@/lib/paraBirimi";
 

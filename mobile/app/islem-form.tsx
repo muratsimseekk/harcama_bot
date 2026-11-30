@@ -176,11 +176,11 @@ export default function IslemForm() {
               style={[s.tekrar, { backgroundColor: renk.cardAlt }]}
             >
               <View style={{ flex: 1 }}>
-                <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }}>Her ay tekrarla</Text>
+                <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }}>{_t("Her ay tekrarla")}</Text>
                 <Text style={{ color: renk.textMuted, fontSize: 12.5, marginTop: 2 }}>
                   {tekrar
-                    ? `Her ayın ${Number(alan.tarih.slice(8, 10))}. günü otomatik eklenir`
-                    : "Kira, fatura, abonelik, maaş gibi her ay aynı olanlar için"}
+                    ? _t("Her ayın {0}. günü otomatik eklenir", Number(alan.tarih.slice(8, 10)))
+                    : _t("Kira, fatura, abonelik, maaş gibi her ay aynı olanlar için")}
                 </Text>
                 {tekrarSiniri && (
                   <Text
@@ -192,8 +192,8 @@ export default function IslemForm() {
                     }}
                   >
                     {aktifTekrar >= FREE_TEKRAR
-                      ? `Free planda ${FREE_TEKRAR} tekrarlayan hakkın doldu · Pro'da sınırsız`
-                      : `${aktifTekrar}/${FREE_TEKRAR} tekrarlayan kullanıldı (Free)`}
+                      ? _t("Free planda {0} tekrarlayan hakkın doldu · Pro'da sınırsız", FREE_TEKRAR)
+                      : _t("{0}/{1} tekrarlayan kullanıldı (Free)", aktifTekrar, FREE_TEKRAR)}
                   </Text>
                 )}
               </View>
