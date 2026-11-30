@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { BackHandler, Pressable, StyleSheet, View } from "react-native";
 import { Metin as Text } from "@/components/Metin";
 import { golge, R, SP, T, useRenkler } from "@/lib/theme";
+import { _t } from "@/lib/dil";
 
 /**
  * Uygulama temalı uyarı/onay penceresi — `Alert.alert` yerine.
@@ -52,7 +53,7 @@ export function UyariProvider({ children }: { children: React.ReactNode }) {
     setIcerik({
       baslik,
       mesaj,
-      butonlar: butonlar?.length ? butonlar : [{ yazi: "Tamam" }],
+      butonlar: butonlar?.length ? butonlar : [{ yazi: _t("Tamam") }],
       ikon: secenek?.ikon,
     });
   }, []);

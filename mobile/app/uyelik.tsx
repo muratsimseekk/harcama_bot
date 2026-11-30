@@ -25,18 +25,19 @@ import {
 } from "@/lib/satinalma";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import { hataMesaji } from "@/lib/hata";
+import { _t } from "@/lib/dil";
 
 type Hucre = boolean | string;
 type Period = "aylik" | "yillik";
 
 function ozellikler(gunlukEnerji: number): { ad: string; free: Hucre; pro: Hucre }[] {
   return [
-    { ad: "Sesli / yazılı / elle kayıt", free: `${gunlukEnerji}/gün + reklamla`, pro: "Sınırsız" },
-    { ad: "Tekrarlayan kayıt (kira, fatura)", free: "3 adet", pro: "Sınırsız" },
-    { ad: "Excel / PDF dökümü", free: false, pro: true },
-    { ad: "Hane / aile paylaşımı", free: false, pro: true },
-    { ad: "Reklam", free: "Ödüllü video (isteğe bağlı)", pro: "Yok" },
-    { ad: "Analiz, limit ve hedefler", free: true, pro: true },
+    { ad: _t("Sesli / yazılı / elle kayıt"), free: _t("{0}/gün + reklamla", gunlukEnerji), pro: _t("Sınırsız") },
+    { ad: _t("Tekrarlayan kayıt (kira, fatura)"), free: _t("3 adet"), pro: _t("Sınırsız") },
+    { ad: _t("Excel / PDF dökümü"), free: false, pro: true },
+    { ad: _t("Hane / aile paylaşımı"), free: false, pro: true },
+    { ad: _t("Reklam"), free: _t("Ödüllü video (isteğe bağlı)"), pro: _t("Yok") },
+    { ad: _t("Analiz, limit ve hedefler"), free: true, pro: true },
   ];
 }
 
@@ -148,33 +149,33 @@ export default function Uyelik() {
     await qc.invalidateQueries();
     const guncel = await me.refetch();
     if (guncel.data?.plan === "pro") {
-      uyari("Pro üyesin 🎉", mesaj);
+      uyari(_t("Pro üyesin 🎉"), mesaj);
       setTimeout(() => degerlendirmeIste("pro"), 1500);
     } else {
-      uyari("İşleniyor", "Ödemen alındı, üyeliğin birkaç dakika içinde etkinleşecek.");
+      uyari(_t("İşleniyor"), _t("Ödemen alındı, üyeliğin birkaç dakika içinde etkinleşecek."));
     }
   }
 
   async function sec() {
     if (!satinalmaAktif()) {
       uyari(
-        "Abonelikler yakında",
-        "Mağaza abonelikleri bir sonraki güncellemede açılacak.",
+        _t("Abonelikler yakında"),
+        _t("Mağaza abonelikleri bir sonraki güncellemede açılacak."),
       );
       return;
     }
     const p = aktifPaket();
     if (!p._rc) {
-      uyari("Hata", "Bu paket şu an mağazada bulunamadı. Daha sonra tekrar dene.");
+      uyari(_t("Hata"), _t("Bu paket şu an mağazada bulunamadı. Daha sonra tekrar dene."));
       return;
     }
     setIslemde(p.id);
     try {
       const sonuc = await satinAl(p);
       olay(sonuc ? "purchase_completed" : "purchase_cancelled", { period: p.period, yer: neden ?? "dogrudan" });
-      await planaGuncelle(sonuc, "Üyeliğin güncellendi.");
+      await planaGuncelle(sonuc, _t("Üyeliğin güncellendi."));
     } catch (e) {
-      uyari("Tamamlanamadı", hataMesaji(e, "Satın alma tamamlanamadı. Lütfen tekrar dene.", { ekran: "uyelik" }));
+      uyari(_t("Tamamlanamadı"), hataMesaji(e, _t("Satın alma tamamlanamadı. Lütfen tekrar dene."), { ekran: "uyelik" }));
     } finally {
       setIslemde(null);
     }
@@ -185,8 +186,8 @@ export default function Uyelik() {
     setIslemde("restore");
     try {
       const sonuc = await geriYukle();
-      if (sonuc) await planaGuncelle(sonuc, "Aboneliğin geri yüklendi.");
-      else uyari("Bulunamadı", "Bu hesapta geri yüklenecek aktif abonelik yok.");
+      if (sonuc) await planaGuncelle(sonuc, _t("Aboneliğin geri yüklendi."));
+      else uyari(_t("Bulunamadı"), _t("Bu hesapta geri yüklenecek aktif abonelik yok."));
     } finally {
       setIslemde(null);
     }
@@ -197,7 +198,7 @@ export default function Uyelik() {
     try {
       const { sonuc, onaylandi } = await reklamGoster();
       if (sonuc === "hata") {
-        uyari("Reklam yüklenemedi", "Birazdan tekrar dene.");
+        uyari(_t("Reklam yüklenemedi"), _t("Birazdan tekrar dene."));
         return;
       }
       if (sonuc === "izlendi") {
@@ -205,7 +206,7 @@ export default function Uyelik() {
         if (!onaylandi) await new Promise((r) => setTimeout(r, 2000));
         await qc.invalidateQueries({ queryKey: ["me"] });
         olay("rewarded_ad_completed", { yer: "uyelik" });
-        uyari("Teşekkürler", "Kayıt hakkın eklendi.");
+        uyari(_t("Teşekkürler"), _t("Kayıt hakkın eklendi."));
       }
     } finally {
       setReklamIslemde(false);
@@ -232,12 +233,12 @@ export default function Uyelik() {
       <View style={{ alignItems: "center", gap: SP.sm }}>
         <PlanRozeti ben={me.data} />
         {mevcutPro && (
-          <Text style={{ color: renk.aksan, fontSize: 13, fontWeight: "700" }}>Pro üyesin 🎉</Text>
+          <Text style={{ color: renk.aksan, fontSize: 13, fontWeight: "700" }}>{_t("Pro üyesin 🎉")}</Text>
         )}
         {!mevcutPro && me.data && (
           <Text style={{ color: renk.textMuted, fontSize: 13, textAlign: "center" }}>
             {limiteYakin
-              ? "Bugünkü kayıt hakkının hepsini kullandın."
+              ? _t("Bugünkü kayıt hakkının hepsini kullandın.")
               : `${hakMetni(me.data)}.`}
           </Text>
         )}
@@ -249,7 +250,7 @@ export default function Uyelik() {
               <>
                 <Ionicons name="play-circle-outline" size={16} color={renk.aksan} />
                 <Text style={{ color: renk.aksan, fontSize: 13, fontWeight: "700" }}>
-                  Reklam izleyerek kayıt hakkı kazan
+                  {_t("Reklam izleyerek kayıt hakkı kazan")}
                 </Text>
               </>
             )}
@@ -261,13 +262,13 @@ export default function Uyelik() {
         <>
           <Sekmeli
             secenekler={["aylik", "yillik"] as const}
-            etiket={(x) => (x === "aylik" ? "Aylık" : "Yıllık · %33 indirim")}
+            etiket={(x) => (x === "aylik" ? _t("Aylık") : _t("Yıllık · %33 indirim"))}
             secili={period}
             onSec={setPeriod}
           />
 
           {yukleniyor ? (
-            <YuklemeHalkasi boyut={64} yazi="Paketler alınıyor" />
+            <YuklemeHalkasi boyut={64} yazi={_t("Paketler alınıyor")} />
           ) : (
             <PlanKart
               paket={aktifPaket()}
@@ -306,8 +307,8 @@ export default function Uyelik() {
         <View style={s.tablo}>
           <View style={s.satir}>
             <Text style={[s.hucreAd, { color: renk.textFaint }]} />
-            <Text style={[s.hucreBaslik, { color: renk.textMuted }]}>Free</Text>
-            <Text style={[s.hucreBaslik, { color: renk.aksan }]}>Pro</Text>
+            <Text style={[s.hucreBaslik, { color: renk.textMuted }]}>{_t("Free")}</Text>
+            <Text style={[s.hucreBaslik, { color: renk.aksan }]}>{_t("Pro")}</Text>
           </View>
           {OZELLIKLER.map((o) => (
             <View key={o.ad} style={s.satir}>
@@ -326,21 +327,20 @@ export default function Uyelik() {
           style={{ alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 6 }}
         >
           <Text style={{ color: renk.aksan, fontSize: 13, fontWeight: "700" }}>
-            Satın Alımları Geri Yükle
+            {_t("Satın Alımları Geri Yükle")}
           </Text>
           {islemde === "restore" && <ActivityIndicator size={13} color={renk.aksan} />}
         </Pressable>
       )}
 
       <Text style={s.kucukYazi}>
-        Ödeme, onaylandığında mağaza hesabına yansır. Abonelik dönem sonunda otomatik yenilenir;
-        yenilemeyi kapatmak için en az 24 saat önce mağaza hesabı ayarlarından iptal et.{" "}
+        {_t("Ödeme, onaylandığında mağaza hesabına yansır. Abonelik dönem sonunda otomatik yenilenir; yenilemeyi kapatmak için en az 24 saat önce mağaza hesabı ayarlarından iptal et.")}{" "}
         <Text style={{ color: renk.aksan }} onPress={() => router.push("/yasal?belge=kosullar")}>
-          Kullanım Koşulları
+          {_t("Kullanım Koşulları")}
         </Text>{" "}
         ·{" "}
         <Text style={{ color: renk.aksan }} onPress={() => router.push("/yasal?belge=gizlilik")}>
-          Gizlilik
+          {_t("Gizlilik")}
         </Text>
       </Text>
     </ScrollView>
@@ -365,18 +365,18 @@ function PlanKart({
     <View style={[s.plan, { backgroundColor: renk.card, borderColor: renk.aksan }]}>
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <Text style={{ color: renk.text, fontSize: 17, fontWeight: "800" }}>Pro</Text>
+          <Text style={{ color: renk.text, fontSize: 17, fontWeight: "800" }}>{_t("Pro")}</Text>
           <View style={[s.rozet, { backgroundColor: renk.aksanSoft }]}>
-            <Text style={{ color: renk.aksan, fontSize: 10.5, fontWeight: "800" }}>ÖNERİLEN</Text>
+            <Text style={{ color: renk.aksan, fontSize: 10.5, fontWeight: "800" }}>{_t("ÖNERİLEN")}</Text>
           </View>
         </View>
         <Text style={{ color: renk.textMuted, fontSize: 12.5, marginTop: 2 }}>
-          Sınırsız kayıt, aile paylaşımı, Excel/PDF, reklamsız
+          {_t("Sınırsız kayıt, aile paylaşımı, Excel/PDF, reklamsız")}
         </Text>
         <Text style={{ color: renk.text, fontSize: 20, fontWeight: "800", marginTop: 8 }}>
           {paket.fiyat}
           <Text style={{ color: renk.textFaint, fontSize: 13, fontWeight: "600" }}>
-            {yillikMi ? " / yıl" : " / ay"}
+            {yillikMi ? _t(" / yıl") : _t(" / ay")}
           </Text>
         </Text>
         {yillikMi && aylikKarsilik(paket.fiyat) && (
@@ -394,7 +394,7 @@ function PlanKart({
         {busy ? (
           <ActivityIndicator color={renk.aksanUstu} />
         ) : (
-          <Text style={{ color: renk.aksanUstu, fontWeight: "800", fontSize: 14 }}>Seç</Text>
+          <Text style={{ color: renk.aksanUstu, fontWeight: "800", fontSize: 14 }}>{_t("Seç")}</Text>
         )}
       </Pressable>
     </View>

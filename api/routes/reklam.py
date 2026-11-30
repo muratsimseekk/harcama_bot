@@ -29,6 +29,7 @@ from pydantic import BaseModel
 from api.deps import CurrentUser
 from core import admob_ssv, repo
 from core.config import settings
+from core.dil import t
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/v1/ads", tags=["ads"])
@@ -80,7 +81,7 @@ async def odul_talebi(istek: OdulTalebiIstek, user_id: CurrentUser) -> dict:
     aynı token'la gelirse `ad_reward_ekle`'nin unique index'i sayesinde no-op olur."""
     hedef_user_id = admob_ssv.token_dogrula(istek.token)
     if not hedef_user_id or hedef_user_id != user_id:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Geçersiz ya da süresi dolmuş token.")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=t("Geçersiz ya da süresi dolmuş token."))
     await repo.ad_reward_ekle(
         user_id=user_id,
         transaction_id=istek.token,

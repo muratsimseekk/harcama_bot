@@ -1,4 +1,4 @@
-"""Tarayıcıda açılan küçük Türkçe sayfalar (uygulama dışı).
+"""Tarayıcıda açılan küçük sayfalar (uygulama dışı). Dil: tarayıcının Accept-Language başlığı.
 
 Supabase e-posta bağlantılarının dönüş adresleri. Supabase doğrulamayı kendi sunucusunda
 yapar, sonra kullanıcıyı buraya yönlendirir. Eskiden doğrudan `paraizi:///…`'ya gidiyordu —
@@ -13,13 +13,13 @@ oturum/şifre ekranı açılır); açılmazsa düğme kalır.
 """
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Header
 from fastapi.responses import HTMLResponse
 
 router = APIRouter(tags=["sayfalar"])
 
 _SABLON = """<!doctype html>
-<html lang="tr">
+<html lang="__DIL__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -62,7 +62,7 @@ _SABLON = """<!doctype html>
     a.href = hedef;
     a.classList.remove("gizli");
     document.getElementById("metin").textContent = "__MOBIL_METIN__";
-    document.getElementById("not").textContent = "Uygulama açılmazsa düğmeye dokun.";
+    document.getElementById("not").textContent = "__MOBIL_NOT__";
     // Uygulamayı kendiliğinden açmayı dene (aynı cihazdaysa oturum/şifre ekranı açılır).
     setTimeout(function () { location.href = hedef; }, 300);
   })();
@@ -73,9 +73,12 @@ _SABLON = """<!doctype html>
 
 
 def _sayfa(*, baslik: str, isaret: str, isaret_renk: str, yol: str, buton: str,
-           masaustu_metin: str, masaustu_not: str, mobil_metin: str) -> str:
+           masaustu_metin: str, masaustu_not: str, mobil_metin: str,
+           dil: str = "tr", mobil_not: str = "Uygulama açılmazsa düğmeye dokun.") -> str:
     return (
-        _SABLON.replace("__BASLIK__", baslik)
+        _SABLON.replace("__DIL__", dil)
+        .replace("__MOBIL_NOT__", mobil_not)
+        .replace("__BASLIK__", baslik)
         .replace("__ISARET_RENK__", isaret_renk)
         .replace("__ISARET__", isaret)
         .replace("__YOL__", yol)
@@ -112,14 +115,52 @@ _SIFRE_YENILE = _sayfa(
     mobil_metin="Paraİzi açılıyor — yeni şifreni orada belirleyeceksin.",
 )
 
-_BASLIKLAR = {"Cache-Control": "no-store"}
+_DOGRULANDI_EN = _sayfa(
+    dil="en",
+    baslik="Your email is verified",
+    isaret="✓",
+    isaret_renk="#5E8C6A",
+    yol="",
+    buton="Open the app",
+    masaustu_metin="Your account is ready. Go back to the Paraİzi app and sign in with your email and password.",
+    masaustu_not="You can close this page.",
+    mobil_metin="Your account is ready. Opening Paraİzi…",
+    mobil_not="If the app doesn't open, tap the button.",
+)
+
+_SIFRE_YENILE_EN = _sayfa(
+    dil="en",
+    baslik="Reset your password",
+    isaret="🔑",
+    isaret_renk="#D97757",
+    yol="sifre-yenile",
+    buton="Open in Paraİzi",
+    masaustu_metin=(
+        "For your security, you can only set a new password in the Paraİzi app. "
+        "Open this email in the mail app on the phone where you requested the reset, "
+        "and tap the link there."
+    ),
+    masaustu_not="You can close this page.",
+    mobil_metin="Opening Paraİzi. You'll set your new password there.",
+    mobil_not="If the app doesn't open, tap the button.",
+)
+
+_BASLIKLAR = {"Cache-Control": "no-store", "Vary": "Accept-Language"}
+
+
+def _ingilizce(accept_language: str) -> bool:
+    """Türkçe öncelikli tarayıcıya Türkçe, diğer herkese İngilizce (uygulamanın yedek dili)."""
+    ilk = accept_language.split(",")[0].strip().lower()
+    return bool(ilk) and not ilk.startswith("tr")
 
 
 @router.get("/dogrulandi", response_class=HTMLResponse, include_in_schema=False)
-async def dogrulandi() -> HTMLResponse:
-    return HTMLResponse(_DOGRULANDI, headers=_BASLIKLAR)
+async def dogrulandi(accept_language: str = Header(default="")) -> HTMLResponse:
+    sayfa = _DOGRULANDI_EN if _ingilizce(accept_language) else _DOGRULANDI
+    return HTMLResponse(sayfa, headers=_BASLIKLAR)
 
 
 @router.get("/sifre-yenile", response_class=HTMLResponse, include_in_schema=False)
-async def sifre_yenile() -> HTMLResponse:
-    return HTMLResponse(_SIFRE_YENILE, headers=_BASLIKLAR)
+async def sifre_yenile(accept_language: str = Header(default="")) -> HTMLResponse:
+    sayfa = _SIFRE_YENILE_EN if _ingilizce(accept_language) else _SIFRE_YENILE
+    return HTMLResponse(sayfa, headers=_BASLIKLAR)

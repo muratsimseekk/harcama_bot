@@ -14,6 +14,7 @@ from api.schemas import (
     HaneUyeModel,
 )
 from core import repo
+from core.dil import t
 from core.models import HaneUyelik
 
 router = APIRouter(prefix="/v1/hane", tags=["hane"])
@@ -36,9 +37,9 @@ async def _model(uyelik: HaneUyelik, user_id: str) -> HaneModel:
 async def _owner_uyelik(user_id: str) -> HaneUyelik:
     uyelik = await repo.hane_uyeligi(user_id)
     if uyelik is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Bir hanede değilsin.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, t("Bir hanede değilsin."))
     if uyelik.rol != "owner":
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Bu işlem için hane kurucusu olmalısın.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, t("Bu işlem için hane kurucusu olmalısın."))
     return uyelik
 
 
@@ -53,10 +54,10 @@ async def olustur(user_id: CurrentUser, istek: HaneOlusturIstek) -> HaneModel:
     if not (await usage.plan_durum(user_id)).pro:
         raise HTTPException(
             status.HTTP_402_PAYMENT_REQUIRED,
-            "Hane oluşturmak Pro üyelik gerektirir. (Bir haneye katılmak ücretsiz.)",
+            t("Hane oluşturmak Pro üyelik gerektirir. (Bir haneye katılmak ücretsiz.)"),
         )
     if await repo.hane_uyeligi(user_id) is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Zaten bir hanedesin.")
+        raise HTTPException(status.HTTP_409_CONFLICT, t("Zaten bir hanedesin."))
     await repo.hane_olustur(user_id, istek.ad, istek.uye_adi)
     hane_cache_temizle(user_id)
     return await _model(await repo.hane_uyeligi(user_id), user_id)
@@ -65,14 +66,14 @@ async def olustur(user_id: CurrentUser, istek: HaneOlusturIstek) -> HaneModel:
 @router.post("/katil", response_model=HaneModel)
 async def katil(user_id: CurrentUser, istek: HaneKatilIstek) -> HaneModel:
     if await repo.hane_uyeligi(user_id) is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Zaten bir hanedesin.")
+        raise HTTPException(status.HTTP_409_CONFLICT, t("Zaten bir hanedesin."))
     hane = await repo.hane_kod_ile_bul(istek.kod)
     if hane is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kod bulunamadı.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, t("Kod bulunamadı."))
     try:
         await repo.hane_katil(user_id, hane.id, istek.uye_adi)
     except Exception as e:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Zaten bir hanedesin.") from e
+        raise HTTPException(status.HTTP_409_CONFLICT, t("Zaten bir hanedesin.")) from e
     hane_cache_temizle(user_id)
     return await _model(await repo.hane_uyeligi(user_id), user_id)
 
@@ -97,9 +98,9 @@ async def kod_yenile(user_id: CurrentUser) -> dict:
 async def uye_rol(user_id: CurrentUser, hedef_uid: str, istek: HaneRolIstek) -> dict:
     uyelik = await _owner_uyelik(user_id)
     if hedef_uid == user_id:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Kendi rolünü değiştiremezsin.")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, t("Kendi rolünü değiştiremezsin."))
     if istek.rol == "owner":
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Owner rolü devredilemez.")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, t("Owner rolü devredilemez."))
     await repo.hane_uye_rol(uyelik.household_id, hedef_uid, istek.rol)
     hane_cache_temizle(hedef_uid)
     return {"ok": True}
@@ -109,18 +110,18 @@ async def uye_rol(user_id: CurrentUser, hedef_uid: str, istek: HaneRolIstek) -> 
 async def uye_cikar(user_id: CurrentUser, hedef_uid: str) -> dict:
     uyelik = await repo.hane_uyeligi(user_id)
     if uyelik is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Bir hanede değilsin.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, t("Bir hanede değilsin."))
     if hedef_uid == user_id:
         if uyelik.owner_id == user_id:
             raise HTTPException(
-                status.HTTP_400_BAD_REQUEST, "Kurucu ayrılamaz — haneyi silmelisin."
+                status.HTTP_400_BAD_REQUEST, t("Kurucu ayrılamaz — haneyi silmelisin.")
             )
         await repo.hane_uye_cikar(uyelik.household_id, user_id)
     else:
         if uyelik.rol != "owner":
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "Üye çıkarmak için kurucu olmalısın.")
+            raise HTTPException(status.HTTP_403_FORBIDDEN, t("Üye çıkarmak için kurucu olmalısın."))
         if hedef_uid == uyelik.owner_id:
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Kurucu çıkarılamaz.")
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, t("Kurucu çıkarılamaz."))
         await repo.hane_uye_cikar(uyelik.household_id, hedef_uid)
     hane_cache_temizle(user_id, hedef_uid)
     return {"ok": True}

@@ -9,6 +9,7 @@ import {
 } from "./queries";
 import { olay } from "./analitik";
 import type { LimitTur, Yon } from "./types";
+import { anaPara } from "./paraBirimi";
 
 export interface MevcutLimitHedef {
   tur: LimitTur;
@@ -27,7 +28,7 @@ export interface MevcutLimitHedef {
 export function useLimitHedef(kategori: string, yon: Yon) {
   const butceler = useBudgets();
   const kategoriler = useCategories();
-  const ozet = useSummary("month", undefined, "TRY"); // limitler/hedefler TL
+  const ozet = useSummary("month", undefined, anaPara()); // limitler/hedefler ana parada (kur çevirisiz)
   const setBudget = useSetBudget();
   const delBudget = useDeleteBudget();
   const setGoal = useSetGoal();

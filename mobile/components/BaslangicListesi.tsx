@@ -10,6 +10,7 @@ import { bildirimAc, useBildirimDurumu } from "@/lib/bildirimIzni";
 import { bildirimSoruldu } from "@/lib/kayitSonrasi";
 import { useBudgets, useMe, useSummary, useTekrarlayanlar } from "@/lib/queries";
 import { R, SP, T, useRenkler } from "@/lib/theme";
+import { anaPara } from "@/lib/paraBirimi";
 
 const GIZLI_ANAHTARI = "baslangic.gizli";
 
@@ -25,7 +26,7 @@ export function BaslangicListesi() {
   const router = useRouter();
   const me = useMe();
   const butceler = useBudgets();
-  const ozet = useSummary("month", undefined, "TRY");
+  const ozet = useSummary("month", undefined, anaPara());
   const tekrarlayan = useTekrarlayanlar();
   const [bildirim, bildirimYenile] = useBildirimDurumu();
   const [gizli, setGizli] = useState<boolean | null>(null);

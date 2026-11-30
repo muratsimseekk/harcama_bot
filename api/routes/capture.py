@@ -10,6 +10,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 from api.deps import CurrentUser, capture_limiti
 from api.schemas import AdayModel, CaptureYanit
 from core import repo
+from core.dil import t
 from core.kategori_oneri import kategorileri_tamamla
 from core.llm import GroqBusy, parse_transactions, transcribe
 from core.review import inceleme_gerek
@@ -21,11 +22,13 @@ _SES_UZANTILARI = {".m4a", ".mp3", ".ogg", ".wav", ".webm", ".mp4", ".mpeg", ".m
 _MAX_SES_BAYT = 25 * 1024 * 1024
 _PARCA = 256 * 1024
 
-_MESGUL = HTTPException(
-    status.HTTP_429_TOO_MANY_REQUESTS,
-    "Yapay zeka servisi yoğun, birazdan tekrar dene.",
-    headers={"Retry-After": "20"},
-)
+
+def _mesgul() -> HTTPException:
+    return HTTPException(
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        t("Yapay zeka servisi yoğun, birazdan tekrar dene."),
+        headers={"Retry-After": "20"},
+    )
 
 
 @router.post("/capture", response_model=CaptureYanit)
@@ -51,25 +54,25 @@ async def capture(
                     boyut += len(parca)
                     if boyut > _MAX_SES_BAYT:
                         raise HTTPException(
-                            status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Ses dosyası çok büyük"
+                            status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, t("Ses dosyası çok büyük")
                         )
                     tmp.write(parca)
             try:
                 transcript = await transcribe(tmp_path)
             except GroqBusy as e:
-                raise _MESGUL from e
+                raise _mesgul() from e
         finally:
             if tmp_path and os.path.exists(tmp_path):
                 os.unlink(tmp_path)
         logger.info("capture ses: %d bayt %s → transcript=%r", boyut, uzanti, transcript)
         if not transcript:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Ses anlaşılamadı")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, t("Ses anlaşılamadı"))
         metin = transcript
         kaynak = "mobile_voice"
     elif text and text.strip():
         metin = text.strip()
     else:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bir şey yaz ya da sesli kayıt yap.")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, t("Bir şey yaz ya da sesli kayıt yap."))
 
     try:
         kategoriler = await repo.categories_list(user_id)
@@ -80,11 +83,11 @@ async def capture(
     try:
         adaylar = await parse_transactions(metin, kaynak=kaynak, kategoriler=kategoriler)
     except GroqBusy as e:
-        raise _MESGUL from e
+        raise _mesgul() from e
     except Exception as e:
         logger.error(f"capture parse hatası: {e}", exc_info=True)
         raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "Yapay zeka servisine ulaşılamıyor"
+            status.HTTP_503_SERVICE_UNAVAILABLE, t("Yapay zeka servisine ulaşılamıyor")
         ) from e
 
     if not adaylar:

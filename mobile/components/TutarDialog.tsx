@@ -4,6 +4,8 @@ import { Sekmeli } from "@/components/base";
 import { Metin as Text } from "@/components/Metin";
 import { FONT, R, SP, T, useRenkler } from "@/lib/theme";
 import type { LimitTur } from "@/lib/types";
+import { anaPara, SEMBOL } from "@/lib/paraBirimi";
+import { _t } from "@/lib/dil";
 
 const TUR_ACIKLAMA: Record<LimitTur, string> = {
   limit: "Harcama üst sınırı — yaklaşınca ve aşınca haber veririz.",
@@ -69,7 +71,7 @@ export function TutarDialog({
             autoFocus
             value={deger}
             onChangeText={setDeger}
-            placeholder="₺ tutar"
+            placeholder={_t("{0} tutar", SEMBOL[anaPara()])}
             placeholderTextColor={renk.textFaint}
           />
           <View style={{ flexDirection: "row", gap: SP.sm }}>

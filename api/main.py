@@ -27,6 +27,8 @@ from api.routes import (
     uyelik,
 )
 from core.config import settings
+from core.dates import saat_dilimi_ayarla
+from core.dil import dil_ayarla, para_ayarla, t
 
 if settings.SENTRY_DSN:
     sentry_sdk.init(dsn=settings.SENTRY_DSN, traces_sample_rate=0.1, send_default_pii=False)
@@ -40,6 +42,23 @@ logger = logging.getLogger("api")
 app = FastAPI(title="Harcama API", version="m1")
 
 
+class DilAraKatmani:
+    """`X-Dil`, `X-Para` ve `X-Saat-Dilimi` başlıklarını isteğin bağlamına yazar (bkz core/dil.py). Saf ASGI: bağlam değişkeni
+    alt katmanlara ve hata işleyicilerine aynı görev içinde ulaşır."""
+
+    def __init__(self, uygulama) -> None:
+        self.uygulama = uygulama
+
+    async def __call__(self, kapsam, al, gonder) -> None:
+        if kapsam["type"] == "http":
+            basliklar = dict(kapsam["headers"])
+            dil_ayarla(basliklar.get(b"x-dil", b"").decode("latin-1"))
+            para_ayarla(basliklar.get(b"x-para", b"").decode("latin-1"))
+            saat_dilimi_ayarla(basliklar.get(b"x-saat-dilimi", b"").decode("latin-1"))
+        await self.uygulama(kapsam, al, gonder)
+
+
+
 # Kullanıcıya asla ham teknik/İngilizce hata gitmez. Yakalanmamış her istisna: traceback
 # log'a (Render), ayrıntı Sentry'ye; istemciye yalnız Türkçe genel mesaj. Mobil 5xx'te
 # zaten kendi metnini gösterir (mobile/lib/hata.ts) — bu gövde diğer istemciler için.
@@ -50,7 +69,7 @@ async def beklenmeyen_hata(istek: Request, hata: Exception) -> JSONResponse:
         sentry_sdk.capture_exception(hata)
     return JSONResponse(
         status_code=500,
-        content={"detail": "Şu an isteğini tamamlayamadık. Lütfen biraz sonra tekrar dene."},
+        content={"detail": t("Şu an isteğini tamamlayamadık. Lütfen biraz sonra tekrar dene.")},
     )
 
 
@@ -60,7 +79,7 @@ async def dogrulama_hatasi(istek: Request, hata: RequestValidationError) -> JSON
     logger.warning("doğrulama hatası: %s %s %s", istek.method, istek.url.path, hata.errors())
     return JSONResponse(
         status_code=422,
-        content={"detail": "Gönderilen bilgiler eksik ya da hatalı."},
+        content={"detail": t("Gönderilen bilgiler eksik ya da hatalı.")},
     )
 
 _origins = [o.strip() for o in settings.API_CORS_ORIGINS.split(",") if o.strip()] or ["*"]
@@ -71,6 +90,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.add_middleware(DilAraKatmani)
 
 app.include_router(capture.router)
 app.include_router(transactions.router)

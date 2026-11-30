@@ -9,6 +9,7 @@ import { useKategoriRenk } from "@/lib/kategoriRenk";
 import { useCategories, useDeleteGoal, useSeedBolum, useSetGoal } from "@/lib/queries";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import type { YatirimIlerleme } from "@/lib/types";
+import { paraYaz } from "@/lib/paraBirimi";
 
 type Props = {
   yatirim: YatirimIlerleme | null | undefined;
@@ -111,8 +112,8 @@ export function YatirimAltHedefler({ yatirim, tutarSor, bekle, onHata }: Props) 
                         />
                       </View>
                       <Text style={{ color: renk.textMuted, fontSize: 11.5, marginTop: 3 }}>
-                        {turkceTutar(h.birikmis)} / {turkceTutar(h.hedef)} ₺
-                        {h.kalan > 0 ? `  ·  ${turkceTutar(h.kalan)} ₺ kaldı` : "  ·  hedefe ulaştın"}
+                        {paraYaz(h.birikmis)} / {paraYaz(h.hedef)}
+                        {h.kalan > 0 ? `  ·  ${paraYaz(h.kalan)} kaldı` : "  ·  hedefe ulaştın"}
                       </Text>
                     </>
                   ) : (
@@ -149,10 +150,10 @@ export function YatirimAltHedefler({ yatirim, tutarSor, bekle, onHata }: Props) 
           <View style={{ flex: 1, gap: 6 }}>
             <Text style={{ color: renk.text, fontSize: 12.5, lineHeight: 18 }}>
               {fark < 0
-                ? `Alt hedeflerin toplamı (${turkceTutar(toplam)} ₺) genel yatırım hedefinden ${
-                    genel > 0 ? `(${turkceTutar(genel)} ₺) ` : ""
+                ? `Alt hedeflerin toplamı (${paraYaz(toplam)}) genel yatırım hedefinden ${
+                    genel > 0 ? `(${paraYaz(genel)}) ` : ""
                   }fazla.`
-                : `Genel hedefinin ${turkceTutar(fark)} ₺'si henüz bir yatırım türüne dağıtılmadı (alt hedefler toplamı ${turkceTutar(toplam)} ₺).`}
+                : `Genel hedefinin ${paraYaz(fark)}'si henüz bir yatırım türüne dağıtılmadı (alt hedefler toplamı ${paraYaz(toplam)}).`}
             </Text>
             <Pressable
               onPress={() => setGoal.mutate(toplam, { onError: onHata })}
@@ -160,7 +161,7 @@ export function YatirimAltHedefler({ yatirim, tutarSor, bekle, onHata }: Props) 
               hitSlop={6}
             >
               <Text style={{ color: fark < 0 ? renk.warn : renk.aksan, fontWeight: "800", fontSize: 12.5 }}>
-                {setGoal.isPending ? "Güncelleniyor…" : `Genel hedefi ${turkceTutar(toplam)} ₺ yap`}
+                {setGoal.isPending ? "Güncelleniyor…" : `Genel hedefi ${paraYaz(toplam)} yap`}
               </Text>
             </Pressable>
           </View>

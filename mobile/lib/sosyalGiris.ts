@@ -4,6 +4,7 @@ import * as WebBrowser from "expo-web-browser";
 import { Platform } from "react-native";
 import { koduOturumaCevir, supabase } from "@/lib/supabase";
 import { hataMesaji } from "@/lib/hata";
+import { _t } from "@/lib/dil";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -42,19 +43,19 @@ async function googleNative(): Promise<{ hata: string | null }> {
     if (!isSuccessResponse(yanit)) return { hata: null }; // kullanıcı iptal etti
     const idToken = yanit.data.idToken;
     if (!idToken) {
-      return { hata: hataMesaji(new Error("Google idToken boş"), "Google ile giriş tamamlanamadı. Lütfen tekrar dene.") };
+      return { hata: hataMesaji(new Error("Google idToken boş"), _t("Google ile giriş tamamlanamadı. Lütfen tekrar dene.")) };
     }
     const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token: idToken });
-    return { hata: error ? hataMesaji(error, "Google ile giriş tamamlanamadı. Lütfen tekrar dene.") : null };
+    return { hata: error ? hataMesaji(error, _t("Google ile giriş tamamlanamadı. Lütfen tekrar dene.")) : null };
   } catch (e) {
     if (isErrorWithCode(e)) {
       if (e.code === statusCodes.IN_PROGRESS) return { hata: null };
       if (e.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
-        return { hata: "Bu cihazda Google Play Hizmetleri yok ya da güncel değil. E-posta ile giriş yapabilirsin." };
+        return { hata: _t("Bu cihazda Google Play Hizmetleri yok ya da güncel değil. E-posta ile giriş yapabilirsin.") };
       }
     }
     return {
-      hata: hataMesaji(e, "Google ile giriş yapılamadı. Lütfen tekrar dene.", { tur: "google_native" }),
+      hata: hataMesaji(e, _t("Google ile giriş yapılamadı. Lütfen tekrar dene."), { tur: "google_native" }),
     };
   }
 }
@@ -70,14 +71,14 @@ async function tarayiciIleGiris(saglayici: SosyalSaglayici): Promise<{ hata: str
     provider: saglayici,
     options: { redirectTo, skipBrowserRedirect: true },
   });
-  if (error || !data?.url) return { hata: hataMesaji(error ?? new Error("OAuth url yok"), "Giriş başlatılamadı. Lütfen tekrar dene.") };
+  if (error || !data?.url) return { hata: hataMesaji(error ?? new Error("OAuth url yok"), _t("Giriş başlatılamadı. Lütfen tekrar dene.")) };
 
   const sonuc = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
   if (sonuc.type !== "success" || !("url" in sonuc)) return { hata: null }; // kullanıcı iptal etti
 
   const parcalar = Linking.parse(sonuc.url);
   const code = parcalar.queryParams?.code as string | undefined;
-  if (!code) return { hata: "Giriş tamamlanamadı. Lütfen tekrar dene." };
+  if (!code) return { hata: _t("Giriş tamamlanamadı. Lütfen tekrar dene.") };
 
   return koduOturumaCevir(code);
 }

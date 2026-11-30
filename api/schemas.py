@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from core.dil import aktif_para, harf_buyut
 from core.models import Budget, Candidate, Category, Goal, Transaction
 from core.summary import HedefIlerleme, Ozet
 
@@ -22,7 +23,7 @@ def bas_harf_buyuk(metin: str | None) -> str | None:
     # "iPhone", "eBay" gibi marka yazımları bozulmasın
     if not metin or (len(metin) > 1 and metin[1].isupper()):
         return metin
-    ilk = {"i": "İ", "ı": "I"}.get(metin[0], metin[0].upper())
+    ilk = harf_buyut(metin[0])
     return ilk + metin[1:]
 
 
@@ -54,7 +55,8 @@ class AdayModel(BaseModel):
     def to_candidate(self, kaynak: str | None = None) -> Candidate:
         return Candidate(
             aciklama=self.aciklama, tutar=self.tutar, kategori=self.kategori, tip=self.tip,
-            direction=self.direction, tarih=self.tarih, para_birimi=self.para_birimi,
+            # Kayıt her zaman kullanıcının parasıyla tutulur (X-Para); istemcinin gönderdiği değer değil.
+            direction=self.direction, tarih=self.tarih, para_birimi=aktif_para(),
             emin=self.emin, neden=self.neden, kaynak=kaynak or self.kaynak,
             inceleme_sebepleri=list(self.inceleme_sebepleri),
         )

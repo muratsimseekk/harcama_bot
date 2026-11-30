@@ -9,6 +9,8 @@ import { kategoriIkon } from "@/lib/kategoriIkon";
 import { DIGER_ADI, useDagilimRenkleri, useDigerRenk } from "@/lib/kategoriRenk";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import { useGizli } from "@/lib/tutarGizle";
+import { _t, yerelKod } from "@/lib/dil";
+import { kategoriAdi } from "@/lib/kategoriAdi";
 
 export interface Dilim {
   ad: string;
@@ -21,7 +23,7 @@ export interface Dilim {
 export function PastaGrafik<D extends Dilim>({
   dilimler,
   onDilimSec,
-  bosMesaj = "Bu dönemde gider yok.",
+  bosMesaj = _t("Bu dönemde gider yok."),
 }: {
   dilimler: D[];
   /** Verilirse satırlar dokunulabilir olur (kategori detayına gider). */
@@ -94,7 +96,7 @@ export function PastaGrafik<D extends Dilim>({
           centerLabelComponent={() => (
             <View style={{ alignItems: "center" }}>
               <Text style={{ color: renk.textFaint, fontSize: 10, fontWeight: "700", letterSpacing: 0.3 }}>
-                TOPLAM
+                {_t("TOPLAM")}
               </Text>
               <Text style={{ color: renk.text, fontSize: 17, fontWeight: "800", letterSpacing: -0.3 }}>
                 {tutarKisa(toplam)} {SEMBOL[para]}
@@ -128,14 +130,14 @@ export function PastaGrafik<D extends Dilim>({
                 disabled={!onDilimSec}
                 onPress={() => onDilimSec?.(d)}
                 accessibilityRole={onDilimSec ? "button" : undefined}
-                accessibilityLabel={onDilimSec ? `${d.ad} detayını gör` : undefined}
+                accessibilityLabel={onDilimSec ? _t("{0} detayını gör", kategoriAdi(d.ad)) : undefined}
                 style={({ pressed }) => [s.satir, pressed ? { opacity: 0.6 } : null]}
               >
                 <View style={[s.ikonKutu, { backgroundColor: d.c + "22" }]}>
                   <Ionicons name={kategoriIkon(d.ad)} size={15} color={d.c} />
                 </View>
                 <Text style={[s.ad, { color: renk.text }]} numberOfLines={1}>
-                  {d.ad}
+                  {kategoriAdi(d.ad)}
                 </Text>
                 <Text style={[s.oran, { color: renk.textFaint }]}>{yuzde(d.oran)}</Text>
                 <Text style={[s.tutar, { color: renk.text }]} numberOfLines={1}>
@@ -162,8 +164,8 @@ function yuvarlakAdim(enBuyuk: number, bolme: number): number {
 
 /** Eksen etiketi: 20.000 → "20 B", 1.500.000 → "1,5 Mn" (dar eksene sığsın). */
 function eksenEtiketi(x: number): string {
-  if (x >= 1_000_000) return `${(x / 1_000_000).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} Mn`;
-  if (x >= 1_000) return `${(x / 1_000).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} B`;
+  if (x >= 1_000_000) return _t("{0} Mn", (x / 1_000_000).toLocaleString(yerelKod(), { maximumFractionDigits: 1 }));
+  if (x >= 1_000) return _t("{0} B", (x / 1_000).toLocaleString(yerelKod(), { maximumFractionDigits: 1 }));
   return tutarKisa(x);
 }
 
@@ -189,7 +191,7 @@ export function IkiliCubukGrafik({
   if (hepsi.length === 0 || hepsi.every((v) => v === 0)) {
     return (
       <Text style={[T.body, { color: renk.textMuted, textAlign: "center", paddingVertical: SP.lg }]}>
-        Bu dönemde veri yok.
+        {_t("Bu dönemde veri yok.")}
       </Text>
     );
   }

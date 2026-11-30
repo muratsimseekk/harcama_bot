@@ -10,6 +10,7 @@ import { hataMesaji } from "@/lib/hata";
 import { useLimitHedef } from "@/lib/limitHedef";
 import { R, SP, useRenkler } from "@/lib/theme";
 import type { LimitTur, Yon } from "@/lib/types";
+import { paraYaz } from "@/lib/paraBirimi";
 
 /**
  * Bir kategorinin aylık limiti (üst sınır) ya da hedefi (ulaşılacak tutar) — hangisi
@@ -62,7 +63,7 @@ export function LimitHedefKarti({
                   {hedefMi ? "🎯 Aylık hedef" : "Aylık limit"}
                 </Text>
                 <Text style={{ color: renk.text, fontSize: 16, fontWeight: "800", marginTop: 1 }}>
-                  {turkceTutar(m.harcanan)} / {turkceTutar(m.tutar)} ₺
+                  {paraYaz(m.harcanan)} / {paraYaz(m.tutar)}
                 </Text>
               </View>
               <Pressable onPress={ac} hitSlop={8} style={[s.miniBtn, { backgroundColor: renk.cardAlt }]}>
@@ -112,10 +113,10 @@ export function LimitHedefKarti({
               {ulasti
                 ? "Bu ay hedefe ulaştın 🎉"
                 : hedefMi
-                  ? `Bu ay %${Math.round(m.oran)} tamamlandı · hedefe ${turkceTutar(kalan)} ₺ kaldı`
+                  ? `Bu ay %${Math.round(m.oran)} tamamlandı · hedefe ${paraYaz(kalan)} kaldı`
                   : kalan >= 0
-                    ? `Bu ay %${Math.round(m.oran)} kullanıldı · ${turkceTutar(kalan)} ₺ kaldı`
-                    : `Limit ${turkceTutar(-kalan)} ₺ aşıldı`}
+                    ? `Bu ay %${Math.round(m.oran)} kullanıldı · ${paraYaz(kalan)} kaldı`
+                    : `Limit ${paraYaz(-kalan)} aşıldı`}
             </Text>
           </View>
         ) : (
@@ -141,7 +142,7 @@ export function LimitHedefKarti({
       <TutarDialog
         acik={acik}
         baslik={`${kategori} — aylık ${tur === "hedef" ? "hedef" : "limit"}`}
-        aciklama={ortalama3 > 0 ? `Son 3 ayın ortalaması: ${turkceTutar(ortalama3)} ₺` : undefined}
+        aciklama={ortalama3 > 0 ? `Son 3 ayın ortalaması: ${paraYaz(ortalama3)}` : undefined}
         baslangic={m?.tutar ?? (ortalama3 > 0 ? Math.round(ortalama3) : undefined)}
         tur={lh.turSecilebilir ? tur : undefined}
         onTur={setTur}

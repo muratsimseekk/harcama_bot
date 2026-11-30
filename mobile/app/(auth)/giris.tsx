@@ -10,6 +10,7 @@ import { useUyari } from "@/components/Uyari";
 import { supabase } from "@/lib/supabase";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import { hataMesaji } from "@/lib/hata";
+import { _t } from "@/lib/dil";
 
 export default function Giris() {
   const renk = useRenkler();
@@ -23,13 +24,13 @@ export default function Giris() {
     setYukleniyor(true);
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: sifre });
     setYukleniyor(false);
-    if (error) uyari("Giriş başarısız", hataMesaji(error));
+    if (error) uyari(_t("Giriş başarısız"), hataMesaji(error));
   }
 
   return (
     <View style={[s.kok, { backgroundColor: renk.bg }]}>
       <SafeAreaView edges={["top"]} style={s.ust}>
-        <Text style={[T.display, { color: renk.text, textAlign: "center" }]}>Hoş Geldin</Text>
+        <Text style={[T.display, { color: renk.text, textAlign: "center" }]}>{_t("Hoş Geldin")}</Text>
       </SafeAreaView>
 
       <KeyboardAvoidingView
@@ -38,29 +39,29 @@ export default function Giris() {
       >
         <View style={s.form}>
           <Alan
-            etiket="E-posta"
-            placeholder="ornek@eposta.com"
+            etiket={_t("E-posta")}
+            placeholder={_t("ornek@eposta.com")}
             keyboardType="email-address"
             autoCapitalize="none"
             value={email}
             onChangeText={setEmail}
           />
-          <Alan etiket="Şifre" sifre placeholder="••••••••" value={sifre} onChangeText={setSifre} />
+          <Alan etiket={_t("Şifre")} sifre placeholder="••••••••" value={sifre} onChangeText={setSifre} />
 
           <Buton
-            yazi="Giriş Yap"
+            yazi={_t("Giriş Yap")}
             onPress={girisYap}
             yukleniyor={yukleniyor}
             pasif={!email.trim() || sifre.length < 6}
             style={{ marginTop: SP.md }}
           />
           <Pressable onPress={() => router.push("/(auth)/sifre-sifirla")}>
-            <Text style={[s.link, { color: renk.text }]}>Şifremi unuttum?</Text>
+            <Text style={[s.link, { color: renk.text }]}>{_t("Şifremi unuttum?")}</Text>
           </Pressable>
 
-          <Buton yazi="Kayıt Ol" varyant="ikincil" onPress={() => router.push("/(auth)/kayit")} />
+          <Buton yazi={_t("Kayıt Ol")} varyant="ikincil" onPress={() => router.push("/(auth)/kayit")} />
 
-          <SosyalGirisSatiri onHata={(mesaj) => uyari("Giriş başarısız", mesaj)} />
+          <SosyalGirisSatiri onHata={(mesaj) => uyari(_t("Giriş başarısız"), mesaj)} />
         </View>
       </KeyboardAvoidingView>
     </View>

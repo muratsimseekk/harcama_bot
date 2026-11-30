@@ -5,18 +5,18 @@ import { Pressable, StyleSheet, View } from "react-native";
 import ReanimatedSwipeable, { type SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import { Metin as Text } from "@/components/Metin";
 import { turkceTutar } from "@/lib/format";
-import { islemTutari, SEMBOL, usePara } from "@/lib/paraBirimi";
+import { islemTutari, SEMBOL, usePara, anaPara, paraYaz } from "@/lib/paraBirimi";
 import { kategoriIkon } from "@/lib/kategoriIkon";
 import { useKategoriRenk } from "@/lib/kategoriRenk";
 import { R, SP, useRenkler } from "@/lib/theme";
 import type { Islem } from "@/lib/types";
 import { IkonDaire } from "@/components/base";
-
-const AY_KISA = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+import { tarihKisa } from "@/lib/format";
+import { kategoriAdi } from "@/lib/kategoriAdi";
 
 function tarihEt(iso: string): string {
   const [, m, d] = iso.split("-").map(Number);
-  return `${d} ${AY_KISA[m - 1]}`;
+  return tarihKisa(m - 1, d);
 }
 
 /**
@@ -97,7 +97,7 @@ function SatirIcerik({ islem, onPress }: { islem: Islem; onPress?: () => void })
   const gelir = islem.direction === "gelir";
   const para = usePara();
   const g = islemTutari(islem, para);
-  const doviz = g.para !== "TRY";
+  const doviz = g.para !== anaPara();
   return (
     <Pressable
       onPress={onPress}
@@ -115,7 +115,7 @@ function SatirIcerik({ islem, onPress }: { islem: Islem; onPress?: () => void })
       </View>
       <View style={[s.ayrac, { backgroundColor: renk.hairline }]} />
       <Text style={[s.kategori, { color: renk.text }]} numberOfLines={1}>
-        {islem.kategori}
+        {kategoriAdi(islem.kategori)}
       </Text>
       <View style={[s.ayrac, { backgroundColor: renk.hairline }]} />
       <View style={s.tutarKutu}>
@@ -127,7 +127,7 @@ function SatirIcerik({ islem, onPress }: { islem: Islem; onPress?: () => void })
         {doviz && (
           // O günün kuruyla çevrildiği görünsün: asıl TL tutarı altta
           <Text style={[s.tutarAlt, { color: renk.textFaint }]} numberOfLines={1}>
-            {turkceTutar(islem.tutar)} ₺
+            {paraYaz(islem.tutar)}
           </Text>
         )}
       </View>

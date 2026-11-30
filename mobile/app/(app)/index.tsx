@@ -11,26 +11,27 @@ import { PastaGrafik } from "@/components/charts";
 import { EkranBasligi } from "@/components/EkranBasligi";
 import { IslemSatiri } from "@/components/IslemSatiri";
 import { Metin as Text } from "@/components/Metin";
-import { AY_UZUN, katlaKategori, selamlama, turkceTutar } from "@/lib/format";
+import { ayAdi, katlaKategori, selamlama, turkceTutar } from "@/lib/format";
 import { useHane, useMe, useMevcut, useSummary, useTransactions } from "@/lib/queries";
 import { SP, T, useRenkler } from "@/lib/theme";
 import { useIslemSil } from "@/lib/islemSil";
 import { useTutarGizle } from "@/lib/tutarGizle";
-import { kurMetni, SEMBOL, usePara } from "@/lib/paraBirimi";
+import { kurMetni, paraMetni, SEMBOL, usePara, anaPara } from "@/lib/paraBirimi";
 import type { Granularity, Yon } from "@/lib/types";
+import { _t } from "@/lib/dil";
 
 const GRAN: Granularity[] = ["week", "month", "year"];
-const ETIKET: Record<Granularity, string> = { week: "Haftalık", month: "Aylık", year: "Yıllık" };
+const ETIKET = (): Record<Granularity, string> => ({ week: _t("Haftalık"), month: _t("Aylık"), year: _t("Yıllık") });
 const MEVCUT_DONEMLER = ["1", "3", "6", "12"] as const;
 type MevcutDonem = (typeof MEVCUT_DONEMLER)[number];
-const MEVCUT_ETIKET: Record<MevcutDonem, string> = { "1": "Bu ay", "3": "Son 3 ay", "6": "Son 6 ay", "12": "Son 1 yıl" };
+const MEVCUT_ETIKET = (): Record<MevcutDonem, string> => ({ "1": _t("Bu ay"), "3": _t("Son 3 ay"), "6": _t("Son 6 ay"), "12": _t("Son 1 yıl") });
 
 /** "2026-09-01".."2026-11-30" → "Eylül – Kasım 2026"; yıl değişiyorsa ikisi de yazılır. */
 function aralikEtiket(bas: string, bit: string): string {
   const [y1, m1] = bas.split("-").map(Number);
   const [y2, m2] = bit.split("-").map(Number);
-  if (y1 === y2 && m1 === m2) return `${AY_UZUN[m2 - 1]} ${y2}`;
-  return `${AY_UZUN[m1 - 1]}${y1 === y2 ? "" : ` ${y1}`} – ${AY_UZUN[m2 - 1]} ${y2}`;
+  if (y1 === y2 && m1 === m2) return `${ayAdi(m2 - 1)} ${y2}`;
+  return `${ayAdi(m1 - 1)}${y1 === y2 ? "" : ` ${y1}`} – ${ayAdi(m2 - 1)} ${y2}`;
 }
 
 /**
@@ -40,10 +41,12 @@ function aralikEtiket(bas: string, bit: string): string {
  */
 function dagilimBaslik(gran: Granularity, yon: Yon, baslangic?: string): string {
   const d = baslangic ? new Date(`${baslangic}T00:00:00`) : new Date();
-  const ad = yon === "gelir" ? "gelirleri" : "harcamaları";
-  if (gran === "month") return `${AY_UZUN[d.getMonth()]} ayı ${ad}`;
-  if (gran === "year") return `${d.getFullYear()} yılı ${ad}`;
-  return yon === "gelir" ? "Haftalık gelirlerim" : "Haftalık harcamalarım";
+  const gelir = yon === "gelir";
+  if (gran === "month") {
+    return _t(gelir ? "{0} ayı gelirleri" : "{0} ayı harcamaları", ayAdi(d.getMonth()));
+  }
+  if (gran === "year") return _t(gelir ? "{0} yılı gelirleri" : "{0} yılı harcamaları", d.getFullYear());
+  return yon === "gelir" ? _t("Haftalık gelirlerim") : _t("Haftalık harcamalarım");
 }
 
 export default function AnaSayfa() {
@@ -96,10 +99,10 @@ export default function AnaSayfa() {
           <Text style={[T.title, { color: renk.text }]}>{selamlama()}</Text>
           <Text style={[s.selamAlt, { color: renk.textMuted }]}>
             {hane.data
-              ? `${hane.data.ad} · ${hane.data.uyeler.length} kişi · ortak görünüm`
+              ? _t("{0} · {1} kişi · ortak görünüm", hane.data.ad, hane.data.uyeler.length)
               : yeniHesap
-                ? "Hoş geldin"
-                : "Tekrar hoş geldin"}
+                ? _t("Hoş geldin")
+                : _t("Tekrar hoş geldin")}
           </Text>
         </View>
       }
@@ -107,12 +110,12 @@ export default function AnaSayfa() {
       {yeniHesap && <IlkKayitKarti />}
       <Kart style={{ backgroundColor: renk.aksan }}>
         <View style={s.hcUst}>
-          <Text style={[s.hcEtiket, { color: renk.aksanUstu }]}>Bu ay toplam harcama</Text>
+          <Text style={[s.hcEtiket, { color: renk.aksanUstu }]}>{_t("Bu ay toplam harcama")}</Text>
           <Pressable
             onPress={gizliDegistir}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel={gizli ? "Tutarları göster" : "Tutarları gizle"}
+            accessibilityLabel={gizli ? _t("Tutarları göster") : _t("Tutarları gizle")}
             style={s.gozBtn}
           >
             <Ionicons name={gizli ? "eye-off-outline" : "eye-outline"} size={20} color={renk.aksanUstu} />
@@ -121,7 +124,7 @@ export default function AnaSayfa() {
         <Text style={[s.hcDeger, { color: renk.aksanUstu }]}>
           {goster(turkceTutar(ay?.toplam_gider ?? 0))} {sb}
         </Text>
-        {para !== "TRY" && kur && (
+        {para !== anaPara() && kur && (
           <Text style={[s.kurSatir, { color: renk.aksanUstu }]} gizlenmez>
             Her kayıt kendi gününün kuruyla · bugün 1 {sb} = {kurMetni(kur.deger)} ₺
           </Text>
@@ -129,57 +132,57 @@ export default function AnaSayfa() {
         <View style={[s.hcAyrac, { backgroundColor: "rgba(255,255,255,0.25)" }]} />
         <View style={s.hcAlt}>
           <View>
-            <Text style={[s.miniEtiket, { color: renk.aksanUstu }]}>İşlem</Text>
+            <Text style={[s.miniEtiket, { color: renk.aksanUstu }]}>{_t("İşlem")}</Text>
             <Text style={[s.miniDeger, { color: renk.aksanUstu }]}>{ay?.adet ?? 0}</Text>
           </View>
           <View>
-            <Text style={[s.miniEtiket, { color: renk.aksanUstu }]}>Günlük ortalama</Text>
-            <Text style={[s.miniDeger, { color: renk.aksanUstu }]}>{goster(turkceTutar(gunlukOrt))} {sb}</Text>
+            <Text style={[s.miniEtiket, { color: renk.aksanUstu }]}>{_t("Günlük ortalama")}</Text>
+            <Text style={[s.miniDeger, { color: renk.aksanUstu }]}>{goster(paraMetni(gunlukOrt, para))}</Text>
           </View>
         </View>
       </Kart>
       <BaslangicListesi />
 
       <Kart>
-        <Text style={[T.heading, { color: renk.text }]}>Mevcut durum</Text>
+        <Text style={[T.heading, { color: renk.text }]}>{_t("Mevcut durum")}</Text>
         <Text style={[s.mevcutDonem, { color: renk.textFaint }]}>
-          {mevcut.data ? `${aralikEtiket(mevcut.data.baslangic, mevcut.data.bitis)} · ` : ""}gelir − gider
+          {mevcut.data ? `${aralikEtiket(mevcut.data.baslangic, mevcut.data.bitis)} · ` : ""}{_t("gelir − gider")}
         </Text>
         <Sekmeli
           secenekler={MEVCUT_DONEMLER}
-          etiket={(x) => MEVCUT_ETIKET[x]}
+          etiket={(x) => MEVCUT_ETIKET()[x]}
           secili={mevcutDonem}
           onSec={setMevcutDonem}
           kucuk
         />
         <View style={[s.mevcutSatir, { marginTop: SP.md }]}>
-          <Text style={[s.mevcutEtiket, { color: renk.textMuted }]}>Gelir</Text>
-          <Text style={[s.mevcutTutar, { color: renk.success }]}>{gizli ? "" : "+"}{goster(turkceTutar(mevcut.data?.gelir ?? 0))} {sb}</Text>
+          <Text style={[s.mevcutEtiket, { color: renk.textMuted }]}>{_t("Gelir")}</Text>
+          <Text style={[s.mevcutTutar, { color: renk.success }]}>{gizli ? "" : "+"}{goster(paraMetni(mevcut.data?.gelir ?? 0, para))}</Text>
         </View>
         <View style={s.mevcutSatir}>
-          <Text style={[s.mevcutEtiket, { color: renk.textMuted }]}>Gider</Text>
-          <Text style={[s.mevcutTutar, { color: renk.blue }]}>{gizli ? "" : "−"}{goster(turkceTutar(mevcut.data?.gider ?? 0))} {sb}</Text>
+          <Text style={[s.mevcutEtiket, { color: renk.textMuted }]}>{_t("Gider")}</Text>
+          <Text style={[s.mevcutTutar, { color: renk.blue }]}>{gizli ? "" : "−"}{goster(paraMetni(mevcut.data?.gider ?? 0, para))}</Text>
         </View>
         <View style={[s.mevcutAyrac, { backgroundColor: renk.hairline }]} />
         <View style={s.mevcutSatir}>
-          <Text style={[s.mevcutEtiket, { color: renk.text, fontWeight: "700" }]}>Mevcut</Text>
+          <Text style={[s.mevcutEtiket, { color: renk.text, fontWeight: "700" }]}>{_t("Mevcut")}</Text>
           <Text style={[s.mevcutNet, { color: gizli ? renk.text : net < 0 ? renk.danger : renk.success }]}>
             {net < 0 && !gizli ? "−" : ""}
-            {goster(turkceTutar(Math.abs(net)))} {sb}
+            {goster(paraMetni(Math.abs(net), para))}
           </Text>
         </View>
       </Kart>
 
       <IcgoruKarti />
 
-      <Sekmeli secenekler={GRAN} etiket={(x) => ETIKET[x]} secili={gran} onSec={setGran} />
+      <Sekmeli secenekler={GRAN} etiket={(x) => ETIKET()[x]} secili={gran} onSec={setGran} />
 
       <Kart>
         <Text style={[T.heading, { color: renk.text }]}>
           {dagilimBaslik(gran, "gider", ozet.data?.baslangic)}
         </Text>
         <Text style={[s.detayIpucu, { color: renk.textFaint }]}>
-          {dilimler.length > 0 ? "Detayını görmek için kategoriye dokun" : " "}
+          {dilimler.length > 0 ? _t("Detayını görmek için kategoriye dokun") : " "}
         </Text>
         {ozet.isLoading ? (
           <YuklemeHalkasi boyut={64} yukseklik={190} />
@@ -197,7 +200,7 @@ export default function AnaSayfa() {
         </Kart>
       )}
 
-      <Text style={[T.heading, { color: renk.text, marginTop: SP.xs }]}>Son işlemler</Text>
+      <Text style={[T.heading, { color: renk.text, marginTop: SP.xs }]}>{_t("Son işlemler")}</Text>
 
       {sonlar.isLoading ? (
         <Yukleniyor yukseklik={120} />
@@ -213,7 +216,7 @@ export default function AnaSayfa() {
           ))}
           {(sonlar.data ?? []).length === 0 && (
             <Text style={{ color: renk.textFaint, textAlign: "center", paddingVertical: SP.xl }}>
-              Kayıtların burada görünecek. Yukarıdaki mikrofona dokunup "kahve 90" demen yeter.
+              {_t('Kayıtların burada görünecek. Yukarıdaki mikrofona dokunup "kahve 90" demen yeter.')}
             </Text>
           )}
         </View>

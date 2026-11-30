@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import asyncio
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Header
 
 from api import deps, usage
 from api.deps import CurrentUser
 from api.schemas import BenModel
 from core import repo
 from core.config import settings
+from core.dil import aktif_dil, aktif_para
 
 router = APIRouter(prefix="/v1", tags=["me"])
 
@@ -38,6 +39,15 @@ async def me(user_id: CurrentUser) -> BenModel:
         toplam_kayit=toplam,
         hane_rol=uyelik.rol if uyelik else None,
     )
+
+
+@router.put("/me/dil")
+async def dil_kaydet(user_id: CurrentUser, x_saat_dilimi: str = Header(default="")) -> dict:
+    """İsteğin dilini, parasını ve saat dilimini (X-Dil, X-Para, X-Saat-Dilimi) profile yazar;
+    planlı bildirimler bunlarla gider."""
+    await usage.profil_garanti(user_id)
+    saat_dilimi = x_saat_dilimi.strip()[:64] or None
+    return {"ok": await repo.profil_dil_yaz(user_id, aktif_dil(), aktif_para(), saat_dilimi)}
 
 
 @router.delete("/me")

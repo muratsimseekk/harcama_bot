@@ -9,6 +9,8 @@ import { useCreateCategory } from "@/lib/queries";
 import { FONT, R, useRenkler } from "@/lib/theme";
 import type { Kategori, KategoriTip } from "@/lib/types";
 import { hataMesaji } from "@/lib/hata";
+import { _t } from "@/lib/dil";
+import { kategoriAdi } from "@/lib/kategoriAdi";
 
 export function KategoriSecici({
   kategoriler,
@@ -59,7 +61,7 @@ export function KategoriSecici({
           onSec(k.name);
           kapat();
         },
-        onError: (e) => uyari("Eklenemedi", hataMesaji(e)),
+        onError: (e) => uyari(_t("Eklenemedi"), hataMesaji(e)),
       },
     );
   }
@@ -67,7 +69,7 @@ export function KategoriSecici({
   return (
     <View style={{ gap: 6 }}>
       {!secili.trim() && (
-        <Text style={{ color: renk.textFaint, fontSize: 13 }}>bir kategori seç →</Text>
+        <Text style={{ color: renk.textFaint, fontSize: 13 }}>{_t("bir kategori seç →")}</Text>
       )}
       <ScrollView
         ref={serit}
@@ -127,7 +129,7 @@ export function KategoriSecici({
                   fontWeight: "600",
                 }}
               >
-                {k.name}
+                {kategoriAdi(k.name)}
               </Text>
             </Pressable>
           );
@@ -135,7 +137,7 @@ export function KategoriSecici({
         {!yeniAcik && (
           <Pressable onPress={() => setYeniAcik(true)} style={[s.cip, { borderColor: renk.border }]}>
             <Ionicons name="add" size={13} color={renk.textMuted} />
-            <Text style={{ color: renk.textMuted, fontSize: 14, fontWeight: "600" }}>Yeni</Text>
+            <Text style={{ color: renk.textMuted, fontSize: 14, fontWeight: "600" }}>{_t("Yeni")}</Text>
           </Pressable>
         )}
       </ScrollView>
@@ -147,7 +149,7 @@ export function KategoriSecici({
             value={yeniAd}
             onChangeText={setYeniAd}
             autoFocus
-            placeholder="yeni kategori adı"
+            placeholder={_t("yeni kategori adı")}
             placeholderTextColor={renk.textFaint}
             onSubmitEditing={() => kaydet(yeniAd)}
             returnKeyType="done"

@@ -19,6 +19,8 @@ import { reklamAktif } from "@/lib/reklam";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import type { Islem, Tip, Yon } from "@/lib/types";
 import { hataMesaji } from "@/lib/hata";
+import { _t } from "@/lib/dil";
+import { anaPara } from "@/lib/paraBirimi";
 
 function bugun(): string {
   const d = new Date();
@@ -63,16 +65,16 @@ export default function IslemForm() {
   const guncelle = (yama: Partial<IslemAlanlari>) => setAlan((e) => ({ ...e, ...yama }));
 
   async function kaydet() {
-    if (!(alan.tutar > 0)) return uyari("Geçersiz tutar", "Tutar 0'dan büyük olmalı.");
-    if (!alan.aciklama.trim()) return uyari("Başlık gerekli");
+    if (!(alan.tutar > 0)) return uyari(_t("Geçersiz tutar"), _t("Tutar 0'dan büyük olmalı."));
+    if (!alan.aciklama.trim()) return uyari(_t("Başlık gerekli"));
     const oncekiToplam = me.data?.toplam_kayit;
     try {
       await katman.calistir({
-        bekleyen: mevcut ? "Güncelleniyor" : "Kaydediliyor",
-        basarili: mevcut ? "Güncellendi" : "Kaydedildi",
+        bekleyen: mevcut ? _t("Güncelleniyor") : _t("Kaydediliyor"),
+        basarili: mevcut ? _t("Güncellendi") : _t("Kaydedildi"),
         is: async () => {
           if (mevcut) return patch.mutateAsync({ id: mevcut.id, alanlar: alan });
-          await kaydetYeni.mutateAsync([{ ...alan, para_birimi: "TRY", emin: true, inceleme_sebepleri: [] }]);
+          await kaydetYeni.mutateAsync([{ ...alan, para_birimi: anaPara(), emin: true, inceleme_sebepleri: [] }]);
           tekrarHata.current = null;
           if (tekrar) {
             // Kayıt zaten eklendi: kural bu ayı "eklendi" sayar, bir sonraki ay aynı gün ekler.
@@ -100,12 +102,12 @@ export default function IslemForm() {
           const e = tekrarHata.current;
           if (!e) return;
           if (e instanceof ApiError && e.status === 402) {
-            uyari("Kayıt eklendi, tekrar kurulmadı", "Free planda en çok 3 tekrarlayan kayıt olabilir. Pro'da sınır yok.", [
-              { yazi: "Tamam", stil: "vazgec" },
-              { yazi: "Pro'ya bak", onPress: () => router.push({ pathname: "/uyelik", params: { neden: "tekrarlayan" } }) },
+            uyari(_t("Kayıt eklendi, tekrar kurulmadı"), _t("Free planda en çok 3 tekrarlayan kayıt olabilir. Pro'da sınır yok."), [
+              { yazi: _t("Tamam"), stil: "vazgec" },
+              { yazi: _t("Pro'ya bak"), onPress: () => router.push({ pathname: "/uyelik", params: { neden: "tekrarlayan" } }) },
             ]);
           } else {
-            uyari("Kayıt eklendi, tekrar kurulmadı", hataMesaji(e, undefined, { ekran: "islem-form" }));
+            uyari(_t("Kayıt eklendi, tekrar kurulmadı"), hataMesaji(e, undefined, { ekran: "islem-form" }));
           }
         },
       });
@@ -117,7 +119,7 @@ export default function IslemForm() {
         setSheetAcik(true);
         return;
       }
-      uyari("Kaydedilemedi", hataMesaji(e, undefined, { ekran: "islem-form" }));
+      uyari(_t("Kaydedilemedi"), hataMesaji(e, undefined, { ekran: "islem-form" }));
     }
   }
 
@@ -135,10 +137,10 @@ export default function IslemForm() {
 
   function silSor() {
     if (!mevcut) return;
-    uyari(mevcut.aciklama, "Bu kayıt silinsin mi?", [
-      { yazi: "Vazgeç", stil: "vazgec" },
+    uyari(mevcut.aciklama, _t("Bu kayıt silinsin mi?"), [
+      { yazi: _t("Vazgeç"), stil: "vazgec" },
       {
-        yazi: "Sil",
+        yazi: _t("Sil"),
         stil: "tehlike",
         // Altta "Geri al" çıkar (bkz lib/islemSil) — önceki ekranda görünür
         onPress: async () => {
@@ -152,12 +154,12 @@ export default function IslemForm() {
     <SafeAreaView style={[s.safe, { backgroundColor: renk.bg }]} edges={["top", "bottom"]}>
       <View style={s.baslikSatir}>
         <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Text style={{ color: renk.textMuted, fontSize: 15, fontWeight: "600" }}>Vazgeç</Text>
+          <Text style={{ color: renk.textMuted, fontSize: 15, fontWeight: "600" }}>{_t("Vazgeç")}</Text>
         </Pressable>
-        <Text style={[T.heading, { color: renk.text }]}>{mevcut ? "İşlemi düzenle" : "Elle ekle"}</Text>
+        <Text style={[T.heading, { color: renk.text }]}>{mevcut ? _t("İşlemi düzenle") : _t("Elle ekle")}</Text>
         {mevcut ? (
           <Pressable onPress={silSor} hitSlop={12}>
-            <Text style={{ color: renk.danger, fontSize: 15, fontWeight: "600" }}>Sil</Text>
+            <Text style={{ color: renk.danger, fontSize: 15, fontWeight: "600" }}>{_t("Sil")}</Text>
           </Pressable>
         ) : (
           <View style={{ width: 44 }} />
@@ -204,7 +206,7 @@ export default function IslemForm() {
             </Pressable>
           )}
           <Buton
-            yazi={mevcut ? "Kaydet" : "Ekle"}
+            yazi={mevcut ? _t("Kaydet") : _t("Ekle")}
             onPress={kaydet}
             yukleniyor={mesgul}
             style={{ marginTop: SP.md }}

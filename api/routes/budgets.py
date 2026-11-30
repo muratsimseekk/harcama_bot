@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, status
 from api.deps import CurrentUser
 from api.schemas import ButceIstek, ButceModel, HedefIstek, HedefModel
 from core import repo
+from core.dil import t
 from core.summary import ALT_HEDEF_ON, alt_hedefler, genel_hedef_senkron
 
 router = APIRouter(prefix="/v1", tags=["budgets"])
@@ -23,9 +24,9 @@ async def butce_listele(user_id: CurrentUser) -> list[ButceModel]:
 @router.put("/budgets", response_model=ButceModel)
 async def butce_ayarla(user_id: CurrentUser, istek: ButceIstek) -> ButceModel:
     if istek.kapsam != "genel" and not istek.kapsam_deger:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bütçe için bir kategori ya da tür seçmelisin.")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, t("Bütçe için bir kategori ya da tür seçmelisin."))
     if istek.tur == "hedef" and istek.kapsam != "kategori":
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Hedef yalnız bir kategoriye konabilir.")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, t("Hedef yalnız bir kategoriye konabilir."))
     deger = None if istek.kapsam == "genel" else istek.kapsam_deger
     b = await repo.budget_upsert(user_id, istek.kapsam, deger, istek.limit_amount, tur=istek.tur)
     return ButceModel.from_b(b)
@@ -35,7 +36,7 @@ async def butce_ayarla(user_id: CurrentUser, istek: ButceIstek) -> ButceModel:
 async def butce_sil(user_id: CurrentUser, bid: str) -> dict:
     b = await repo.budget_get(bid)
     if not b or b.user_id != user_id:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Bütçe bulunamadı")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, t("Bütçe bulunamadı"))
     await repo.budget_delete(bid)
     return {"silindi": True}
 

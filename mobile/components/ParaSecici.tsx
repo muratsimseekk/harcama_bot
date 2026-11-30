@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { Metin as Text } from "@/components/Metin";
 import { tarihEtiket } from "@/lib/format";
-import { kurMetni, PARA_AD, PARALAR, paraSec, SEMBOL, usePara } from "@/lib/paraBirimi";
+import { kurCevirisiVar, kurMetni, paraAdi, PARALAR, paraSec, SEMBOL, usePara } from "@/lib/paraBirimi";
 import { useKur } from "@/lib/queries";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 
@@ -16,6 +16,8 @@ export function ParaSecici() {
   const para = usePara();
   const kur = useKur();
   const [acik, setAcik] = useState(false);
+  // Kur çevirisi yalnız TL hesaplarda (kayıtlar TL, sunucu TCMB kuruyla çevirir)
+  if (!kurCevirisiVar()) return null;
 
   return (
     <>
@@ -43,7 +45,7 @@ export function ParaSecici() {
             <View style={{ gap: SP.sm, marginTop: SP.xs }}>
               {PARALAR.map((p) => {
                 const secili = p === para;
-                const deger = p === "TRY" ? null : kur.data?.[p];
+                const deger = p === "USD" || p === "EUR" ? kur.data?.[p] : null;
                 return (
                   <Pressable
                     key={p}
@@ -62,7 +64,7 @@ export function ParaSecici() {
                       </Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: renk.text, fontWeight: "700", fontSize: 15 }}>{PARA_AD[p]}</Text>
+                      <Text style={{ color: renk.text, fontWeight: "700", fontSize: 15 }}>{paraAdi(p)}</Text>
                       {deger ? (
                         <Text style={{ color: renk.textMuted, fontSize: 12.5, marginTop: 1 }} gizlenmez>
                           1 {SEMBOL[p]} = {kurMetni(deger)} ₺

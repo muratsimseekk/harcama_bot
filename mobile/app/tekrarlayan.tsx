@@ -14,6 +14,7 @@ import { useKategoriRenk } from "@/lib/kategoriRenk";
 import { useTekrarlayanlar, useTekrarlayanMutasyon } from "@/lib/queries";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import type { Tekrarlayan } from "@/lib/types";
+import { paraYaz } from "@/lib/paraBirimi";
 
 /** Her ay otomatik eklenen kayıtlar: aç/kapat, sil, yenisini ekle. */
 export default function TekrarlayanEkrani() {
@@ -66,12 +67,12 @@ export default function TekrarlayanEkrani() {
           <View style={[s.toplamSatir, { borderTopColor: renk.hairline }]}>
             {aylikGider > 0 && (
               <Text style={{ color: renk.textMuted, fontSize: 13 }}>
-                Aylık sabit gider: <Text style={{ color: renk.text, fontWeight: "800" }}>{turkceTutar(aylikGider)} ₺</Text>
+                Aylık sabit gider: <Text style={{ color: renk.text, fontWeight: "800" }}>{paraYaz(aylikGider)}</Text>
               </Text>
             )}
             {aylikGelir > 0 && (
               <Text style={{ color: renk.textMuted, fontSize: 13 }}>
-                Aylık sabit gelir: <Text style={{ color: renk.success, fontWeight: "800" }}>{turkceTutar(aylikGelir)} ₺</Text>
+                Aylık sabit gelir: <Text style={{ color: renk.success, fontWeight: "800" }}>{paraYaz(aylikGelir)}</Text>
               </Text>
             )}
           </View>
@@ -111,7 +112,7 @@ export default function TekrarlayanEkrani() {
                       style={{ color: k.direction === "gelir" ? renk.success : renk.text, fontSize: 15, fontWeight: "800" }}
                     >
                       {k.direction === "gelir" ? "+" : "-"}
-                      {turkceTutar(k.tutar)} ₺
+                      {paraYaz(k.tutar)}
                     </Text>
                     {bekliyor ? (
                       <ActivityIndicator size="small" color={renk.aksan} />
