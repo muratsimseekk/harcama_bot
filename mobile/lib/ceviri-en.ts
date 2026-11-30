@@ -450,6 +450,7 @@ export const CEVIRI_EN: Record<string, string> = {
   "Profil güncellendi.": "Profile updated.",
   "Profili Düzenle": "Edit Profile",
   "Reklam": "Ads",
+  "Reklam gizlilik seçenekleri": "Ad privacy options",
   "Reklam hazırlanıyor{0}": "Preparing ad{0}",
   "Reklam izle, hak kazan": "Watch an ad, earn entries",
   "Reklam izleyerek hemen ek hak kazanabilir ya da Pro'ya geçip sınırı tamamen kaldırabilirsin.": "Watch an ad to earn more entries right away, or go Pro to remove the limit entirely.",

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { Linking, ScrollView, StyleSheet, View } from "react-native";
 import { AyarGrup, AyarSatir } from "@/components/base";
@@ -15,6 +16,7 @@ import { hataMesaji } from "@/lib/hata";
 import { DESTEK_EPOSTA } from "@/lib/yasal";
 import { _t, aktifDil } from "@/lib/dil";
 import { anaPara, paraAdi } from "@/lib/paraBirimi";
+import { reklamGizlilikGerekli, reklamGizlilikSecenekleri } from "@/lib/reklam";
 
 const TEMA = () => ({ system: _t("Sistem"), light: _t("Açık§tema"), dark: _t("Koyu") });
 const BILDIRIM = () => ({ granted: _t("Açık"), denied: _t("Kapalı"), undetermined: _t("Kapalı"), yok: _t("Desteklenmiyor") });
@@ -28,6 +30,10 @@ export default function Ayarlar() {
   const katman = useIslemKatmani();
   const [bildirim, bildirimYenile] = useBildirimDurumu();
   const analitikAcik = useAnalitikAcik();
+  const [reklamGizlilik, setReklamGizlilik] = useState(false);
+  useEffect(() => {
+    reklamGizlilikGerekli().then(setReklamGizlilik, () => {});
+  }, []);
 
   async function bildirimDokun() {
     if (bildirim === "undetermined") {
@@ -167,9 +173,17 @@ export default function Ayarlar() {
           <AyarSatir
             ikon="document-text-outline"
             baslik={_t("Kullanım Koşulları")}
-            son
+            son={!reklamGizlilik}
             onPress={() => router.navigate("/yasal?belge=kosullar")}
           />
+          {reklamGizlilik && (
+            <AyarSatir
+              ikon="options-outline"
+              baslik={_t("Reklam gizlilik seçenekleri")}
+              son
+              onPress={() => void reklamGizlilikSecenekleri()}
+            />
+          )}
         </AyarGrup>
 
         {!DEV_NOAUTH && (
