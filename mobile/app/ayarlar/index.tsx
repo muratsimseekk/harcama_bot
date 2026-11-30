@@ -41,7 +41,7 @@ export default function Ayarlar() {
     uyari(
       bildirim === "granted" ? _t("Bildirimler açık") : _t("Bildirimler kapalı"),
       bildirim === "granted"
-        ? _t("Günlük özet, bütçe uyarıları ve hatırlatmalar geliyor. Kapatmak için telefon ayarlarına git.")
+        ? _t("Her akşam 21:00'de günün özeti ve hatırlatmalar geliyor. Kapatmak için telefon ayarlarına git.")
         : _t("Günlük özet ve bütçe uyarıları için telefon ayarlarından Paraİzi'ye bildirim izni ver."),
       [
         { yazi: _t("Vazgeç"), stil: "vazgec" },

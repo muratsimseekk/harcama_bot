@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Metin as Text } from "@/components/Metin";
 import { olay } from "@/lib/analitik";
-import { ayAdi, gunKisa, yuzdeEki, tarihEtiket } from "@/lib/format";
+import { ayAdi, gunKisa, yuzdeEki, tarihEtiket, yuzde } from "@/lib/format";
 import { anaPara, paraYaz, paraMetni } from "@/lib/paraBirimi";
 import { golge, PALET, R, SP, T, useRenkler } from "@/lib/theme";
 import { _t } from "@/lib/dil";
@@ -670,7 +670,7 @@ function SahneAnaliz({ aktif }: { aktif: boolean }) {
           <View style={s.satirUst}>
             <Text style={{ color: renk.text, fontSize: 15, fontWeight: "700" }}>{_t("Bu hafta")}</Text>
             <Text style={{ color: renk.success, fontSize: 12.5, fontWeight: "800" }}>
-              {_t("Geçen haftadan %12 az 👏")}
+              {_t("Geçen haftadan {0} daha az 👏", yuzde(12))}
             </Text>
           </View>
           <View style={s.grafik}>
