@@ -1,5 +1,6 @@
+import { Platform } from "react-native";
 import { durumMesaji, hataRaporla } from "./hata";
-import type { Para } from "./paraBirimi";
+import { anaPara, type Para } from "./paraBirimi";
 import { supabase } from "./supabase";
 import type {
   Aday,
@@ -25,6 +26,7 @@ import type {
   Tekrarlayan,
   TekrarlayanIstek,
 } from "./types";
+import { aktifDil } from "./dil";
 
 /** Dışa aktarmayı tek kategori(ler)e / yöne daraltır. */
 export interface DisaAktarFiltre {
@@ -67,10 +69,21 @@ export class ApiError extends Error {
   }
 }
 
+/** Dil, hesap para birimi ve cihazın saat dilimi: sunucu metinleri, tutarları ve "bugün"ü buna göre üretir. */
+function baglamBasliklari(): Record<string, string> {
+  let saatDilimi = "";
+  try {
+    saatDilimi = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+  } catch {
+    /* Intl yoksa sunucu İstanbul saatini kullanır */
+  }
+  return { "X-Dil": aktifDil(), "X-Para": anaPara(), ...(saatDilimi ? { "X-Saat-Dilimi": saatDilimi } : {}) };
+}
+
 async function authHeader(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return { ...baglamBasliklari(), ...(token ? { Authorization: `Bearer ${token}` } : {}) };
 }
 
 /** fetch'i sarar: ağ hatası (sunucuya hiç ulaşılamadı) → Türkçe ApiError(0). */
@@ -143,12 +156,18 @@ export const api = {
 
   async captureAudio(uri: string): Promise<CaptureYanit> {
     const form = new FormData();
-    // React Native FormData dosya biçimi
-    form.append("audio", {
-      uri,
-      name: "ses.m4a",
-      type: "audio/m4a",
-    } as unknown as Blob);
+    if (Platform.OS === "web") {
+      // Tarayıcı (yalnız ekran kaydı sürümü): kayıt bir blob: adresi → gerçek Blob gönder
+      const blob = await (await fetch(uri)).blob();
+      form.append("audio", blob, "ses.webm");
+    } else {
+      // React Native FormData dosya biçimi
+      form.append("audio", {
+        uri,
+        name: "ses.m4a",
+        type: "audio/m4a",
+      } as unknown as Blob);
+    }
     const res = await istek("/v1/capture", {
       method: "POST",
       headers: { ...(await authHeader()) },
@@ -161,9 +180,9 @@ export const api = {
     return jsonReq<Islem[]>("/v1/transactions", "POST", { candidates });
   },
 
-  listTransactions(f: IslemFiltre = {}, para: Para = "TRY"): Promise<Islem[]> {
+  listTransactions(f: IslemFiltre = {}, para: Para = anaPara()): Promise<Islem[]> {
     const q = new URLSearchParams();
-    if (para !== "TRY") q.set("para", para);
+    if (para !== anaPara()) q.set("para", para);
     if (f.limit) q.set("limit", String(f.limit));
     if (f.from) q.set("from", f.from);
     if (f.to) q.set("to", f.to);
@@ -221,6 +240,11 @@ export const api = {
     return res.text();
   },
 
+  /** Uygulama dilini, para birimini ve saat dilimini profile yazar (planlı bildirimler bunlarla gider). */
+  dilKaydet(): Promise<{ ok: boolean }> {
+    return jsonReq("/v1/me/dil", "PUT");
+  },
+
   me(): Promise<Ben> {
     return jsonReq<Ben>("/v1/me", "GET");
   },
@@ -264,26 +288,26 @@ export const api = {
     return jsonReq("/v1/hane", "DELETE");
   },
 
-  summary(period: Granularity, ref?: string, para: Para = "TRY"): Promise<Ozet> {
+  summary(period: Granularity, ref?: string, para: Para = anaPara()): Promise<Ozet> {
     const q = new URLSearchParams({ period });
     if (ref) q.set("ref", ref);
-    if (para !== "TRY") q.set("para", para);
+    if (para !== anaPara()) q.set("para", para);
     return jsonReq<Ozet>(`/v1/summary?${q.toString()}`, "GET");
   },
 
-  mevcut(aylar: number, para: Para = "TRY"): Promise<Mevcut> {
-    return jsonReq<Mevcut>(`/v1/summary/mevcut?aylar=${aylar}${para !== "TRY" ? `&para=${para}` : ""}`, "GET");
+  mevcut(aylar: number, para: Para = anaPara()): Promise<Mevcut> {
+    return jsonReq<Mevcut>(`/v1/summary/mevcut?aylar=${aylar}${para !== anaPara() ? `&para=${para}` : ""}`, "GET");
   },
 
   /** Tarih aralığında kategori toplamları + önceki eşdeğer döneme göre % değişim. */
   kategoriKiyas(
     bas: string,
     bit: string,
-    para: Para = "TRY",
+    para: Para = anaPara(),
     kiyas?: { obas: string; obit: string },
   ): Promise<KategoriKiyasYanit> {
     const q = new URLSearchParams({ bas, bit });
-    if (para !== "TRY") q.set("para", para);
+    if (para !== anaPara()) q.set("para", para);
     if (kiyas) {
       q.set("obas", kiyas.obas);
       q.set("obit", kiyas.obit);
@@ -292,10 +316,10 @@ export const api = {
   },
 
   /** Kategori(ler)in son `aylar` aylık toplamı + aydan aya % değişim. */
-  kategoriTrend(kategoriler: string[], yon: string, aylar = 6, para: Para = "TRY"): Promise<KategoriTrend> {
+  kategoriTrend(kategoriler: string[], yon: string, aylar = 6, para: Para = anaPara()): Promise<KategoriTrend> {
     const q = new URLSearchParams({ yon, aylar: String(aylar) });
     for (const k of kategoriler) q.append("kategori", k);
-    if (para !== "TRY") q.set("para", para);
+    if (para !== anaPara()) q.set("para", para);
     return jsonReq<KategoriTrend>(`/v1/summary/kategori-trend?${q.toString()}`, "GET");
   },
 

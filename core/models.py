@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Literal
 
+from core.dil import aktif_para
+
 Direction = Literal["gider", "gelir"]
 TxType = Literal["kisisel", "isletme", "yatirim"]
 # Kategoriler işlemlerden bir tür fazlasına sahip: gelir kategorileri bölümden bağımsızdır.
@@ -32,7 +34,7 @@ class Candidate:
     tip: TxType = "kisisel"
     direction: Direction = "gider"
     tarih: date = field(default_factory=date.today)
-    para_birimi: str = "TRY"
+    para_birimi: str = field(default_factory=aktif_para)  # isteği yapan kullanıcının parası (X-Para)
     emin: bool = True
     neden: str = ""  # AI'ın kategori/tip gerekçesi (kalıcı değil, onay ekranında gösterilir)
     # Kategori boşken AI'ın önerdiği YENİ kategori adı (kalıcı değil; kullanıcı onaylarsa oluşur)

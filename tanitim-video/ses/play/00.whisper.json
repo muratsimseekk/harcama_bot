@@ -1,0 +1,55 @@
+{
+ "imza": "84b0e3c2c496bb07a7f5b0179aa1a961ee4e63d7",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 4.080562688,
+  "text": " Of ay sonu geldi. Peki paran nereye gitti?",
+  "words": [
+   {
+    "word": "Of",
+    "start": 0.24,
+    "end": 0.5
+   },
+   {
+    "word": "ay",
+    "start": 0.5,
+    "end": 0.98
+   },
+   {
+    "word": "sonu",
+    "start": 0.98,
+    "end": 1.34
+   },
+   {
+    "word": "geldi.",
+    "start": 1.34,
+    "end": 2.24
+   },
+   {
+    "word": "Peki",
+    "start": 2.24,
+    "end": 2.34
+   },
+   {
+    "word": "paran",
+    "start": 2.34,
+    "end": 2.8
+   },
+   {
+    "word": "nereye",
+    "start": 2.8,
+    "end": 3.14
+   },
+   {
+    "word": "gitti?",
+    "start": 3.14,
+    "end": 4
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t4f3ace5xaj79k1vtpc8pk"
+  }
+ }
+}

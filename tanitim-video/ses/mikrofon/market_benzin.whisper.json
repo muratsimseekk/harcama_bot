@@ -1,0 +1,65 @@
+{
+ "imza": "062755d362c20f676fd51775d0619cf3c22bf76e",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 7.900562432,
+  "text": " Dün markete 850 lira, pazartesi de benzine 1500 lira verdim.",
+  "words": [
+   {
+    "word": "Dün",
+    "start": 1,
+    "end": 1.24
+   },
+   {
+    "word": "markete",
+    "start": 1.24,
+    "end": 1.92
+   },
+   {
+    "word": "850",
+    "start": 1.92,
+    "end": 2.94
+   },
+   {
+    "word": "lira,",
+    "start": 2.94,
+    "end": 3.68
+   },
+   {
+    "word": "pazartesi",
+    "start": 3.68,
+    "end": 4.08
+   },
+   {
+    "word": "de",
+    "start": 4.08,
+    "end": 4.22
+   },
+   {
+    "word": "benzine",
+    "start": 4.22,
+    "end": 4.58
+   },
+   {
+    "word": "1500",
+    "start": 4.58,
+    "end": 5.02
+   },
+   {
+    "word": "lira",
+    "start": 5.02,
+    "end": 5.32
+   },
+   {
+    "word": "verdim.",
+    "start": 5.32,
+    "end": 5.68
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t29xdfeava4eaa4zncmsw0"
+  }
+ }
+}

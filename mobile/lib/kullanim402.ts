@@ -7,6 +7,7 @@ import type { UyariGoster } from "@/components/Uyari";
 import { olay } from "@/lib/analitik";
 import { api } from "@/lib/api";
 import { reklamGoster } from "@/lib/reklam";
+import { _t } from "@/lib/dil";
 
 const BASARI_GOSTERIM_MS = 1000;
 
@@ -26,19 +27,19 @@ async function reklamIzleVeBekle(
   // Art arda birden çok reklamda ara "kazandın" ekranı gösterilmez — tek akış gibi görünür.
   const coklu = !!sira && sira.toplam > 1;
   const etiket = coklu ? ` (${sira!.no}/${sira!.toplam})` : "";
-  beklet({ tip: "yukleniyor", yazi: `Reklam hazırlanıyor${etiket}` });
+  beklet({ tip: "yukleniyor", yazi: _t("Reklam hazırlanıyor{0}", etiket) });
   const onceP = api.me().catch(() => null);
 
   const { sonuc, onaylandi } = await reklamGoster();
   if (sonuc !== "izlendi") {
     beklet(null);
-    if (sonuc === "hata") uyari("Reklam yüklenemedi", "Birazdan tekrar dene.");
+    if (sonuc === "hata") uyari(_t("Reklam yüklenemedi"), _t("Birazdan tekrar dene."));
     return false;
   }
   olay("rewarded_ad_completed", { yer: "enerji", onaylandi });
   const once = await onceP;
   if (!onaylandi) {
-    beklet({ tip: "yukleniyor", yazi: "Kayıt hakkın ekleniyor" });
+    beklet({ tip: "yukleniyor", yazi: _t("Kayıt hakkın ekleniyor") });
     const baslangic = once?.gun_reklam_kredisi ?? 0;
     let geldi = false;
     for (let deneme = 0; deneme < 8 && !geldi; deneme++) {
@@ -48,12 +49,12 @@ async function reklamIzleVeBekle(
     }
     if (!geldi) {
       beklet(null);
-      uyari("Kayıt hakkı henüz gelmedi", "Reklam ödülün birkaç dakika içinde hesabına eklenecek.");
+      uyari(_t("Kayıt hakkı henüz gelmedi"), _t("Reklam ödülün birkaç dakika içinde hesabına eklenecek."));
       return false;
     }
   }
   if (coklu) return true;
-  beklet({ tip: "basarili", yazi: `+${once?.reklam_kredi_adet ?? 1} kayıt hakkı kazandın!` });
+  beklet({ tip: "basarili", yazi: _t("+{0} kayıt hakkı kazandın!", once?.reklam_kredi_adet ?? 1) });
   await new Promise((r) => setTimeout(r, BASARI_GOSTERIM_MS));
   // Başarı durumunu burada SIFIRLAMA: sıfırlanırsa panel, kayıt yapılana kadar eski
   // "Kayıt hakkın bitti" içeriğine dönüp kullanıcıyı yanıltıyordu. Çağıran taraf
@@ -89,8 +90,8 @@ export async function reklamIzleVeTekrarDene(
       if (!kazandi) {
         if (no > 1) {
           uyari(
-            "Kayıtların henüz eklenmedi",
-            `${no - 1} reklamın hakkı hesabına eklendi. Kalan reklamı izleyince kayıtların kaydedilecek.`,
+            _t("Kayıtların henüz eklenmedi"),
+            _t("{0} reklamın hakkı hesabına eklendi. Kalan reklamı izleyince kayıtların kaydedilecek.", no - 1),
           );
         }
         return;

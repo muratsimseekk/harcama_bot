@@ -1,12 +1,13 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Metin as Text } from "@/components/Metin";
-import { turkceTutar } from "@/lib/format";
+import { yuzde } from "@/lib/format";
 import { kategoriIkon } from "@/lib/kategoriIkon";
 import { useDagilimRenkleri } from "@/lib/kategoriRenk";
-import { type Para, SEMBOL } from "@/lib/paraBirimi";
+import { type Para, paraMetni } from "@/lib/paraBirimi";
 import { R, SP, useRenkler } from "@/lib/theme";
 import type { KategoriKiyas, Tip, Yon, YonKiyas } from "@/lib/types";
+import { _t, _tn } from "@/lib/dil";
 
 /**
  * Artış olumlu mu? Gelir ve yatırım artınca iyi (yeşil); harcama artınca kötü (kırmızı).
@@ -36,7 +37,7 @@ export function DegisimRozeti({
   if (degisim == null) {
     return (
       <View style={[s.rozet, { backgroundColor: renk.blueSoft }]}>
-        <Text style={{ color: renk.textMuted, fontSize: boyut, fontWeight: "700" }}>Yeni</Text>
+        <Text style={{ color: renk.textMuted, fontSize: boyut, fontWeight: "700" }}>{_t("Yeni")}</Text>
       </View>
     );
   }
@@ -78,7 +79,7 @@ export function KategoriKiyasListesi({
   if (veri.kategoriler.length === 0) {
     return (
       <Text style={{ color: renk.textFaint, textAlign: "center", paddingVertical: SP.lg }}>
-        Bu aralıkta {yon === "gelir" ? "gelir" : "harcama"} yok.
+        {yon === "gelir" ? _t("Bu aralıkta gelir yok.") : _t("Bu aralıkta harcama yok.")}
       </Text>
     );
   }
@@ -100,7 +101,7 @@ export function KategoriKiyasListesi({
                 {k.kategori}
               </Text>
               <Text style={{ color: renk.text, fontSize: 14.5, fontWeight: "800" }}>
-                {turkceTutar(k.tutar)} {SEMBOL[para]}
+                {paraMetni(k.tutar, para)}
               </Text>
             </View>
             {/* üst ray: bu dönem, alt ince ray: önceki dönem → göz kararı kıyas */}
@@ -112,7 +113,7 @@ export function KategoriKiyasListesi({
             </View>
             <View style={s.alt}>
               <Text style={{ color: renk.textFaint, fontSize: 12 }} numberOfLines={1}>
-                {k.adet} kayıt · %{Math.round(k.oran)} pay · önceki {turkceTutar(k.onceki_tutar)} {SEMBOL[para]}
+                {_tn(k.adet, "{0} kayıt · {1} pay · önceki {2}", yuzde(k.oran), paraMetni(k.onceki_tutar, para))}
               </Text>
               <DegisimRozeti degisim={k.degisim} yon={yon} tip={k.tip} />
             </View>

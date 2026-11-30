@@ -6,6 +6,7 @@ import { Buton } from "@/components/Buton";
 import { Metin as Text } from "@/components/Metin";
 import { api } from "@/lib/api";
 import { golge, R, SP, T, useRenkler } from "@/lib/theme";
+import { _t } from "@/lib/dil";
 
 const PAKET = "com.paraizi.app";
 // Arka planda bu kadar kalıp dönen uygulama "yeniden açılmış" sayılır → bir kez daha sorulur.
@@ -64,15 +65,14 @@ export function GuncellemePenceresi() {
             <View style={[s.ikon, { backgroundColor: renk.aksanSoft }]}>
               <Ionicons name="rocket-outline" size={56} color={renk.aksan} />
             </View>
-            <Text style={[T.title, { color: renk.text, textAlign: "center" }]}>Yeni güncelleme var</Text>
+            <Text style={[T.title, { color: renk.text, textAlign: "center" }]}>{_t("Yeni güncelleme var")}</Text>
             <Text style={[T.body, { color: renk.textMuted, textAlign: "center", lineHeight: 22 }]}>
-              Paraİzi'nin yeni sürümü hazır. Yeni özellikler ve düzeltmeler için uygulamayı
-              güncellemeni öneririz.
+              {_t("Paraİzi'nin yeni sürümü hazır. Yeni özellikler ve düzeltmeler için uygulamayı güncellemeni öneririz.")}
             </Text>
           </View>
           <View style={s.butonlar}>
-            <Buton yazi="Güncelle" onPress={guncelle} />
-            <Buton yazi="Daha sonra" varyant="hayalet" onPress={() => setAcik(false)} />
+            <Buton yazi={_t("Güncelle")} onPress={guncelle} />
+            <Buton yazi={_t("Daha sonra")} varyant="hayalet" onPress={() => setAcik(false)} />
           </View>
         </View>
       </View>

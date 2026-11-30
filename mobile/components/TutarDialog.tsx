@@ -4,11 +4,13 @@ import { Sekmeli } from "@/components/base";
 import { Metin as Text } from "@/components/Metin";
 import { FONT, R, SP, T, useRenkler } from "@/lib/theme";
 import type { LimitTur } from "@/lib/types";
+import { anaPara, SEMBOL } from "@/lib/paraBirimi";
+import { _t } from "@/lib/dil";
 
-const TUR_ACIKLAMA: Record<LimitTur, string> = {
-  limit: "Harcama üst sınırı — yaklaşınca ve aşınca haber veririz.",
-  hedef: "Ulaşmak istediğin tutar — ulaşınca kutlarız 🎉",
-};
+const TUR_ACIKLAMA = (): Record<LimitTur, string> => ({
+  limit: _t("Harcama üst sınırı — yaklaşınca ve aşınca haber veririz."),
+  hedef: _t("Ulaşmak istediğin tutar — ulaşınca kutlarız 🎉"),
+});
 
 /**
  * Tutar soran pencere (limit/hedef). Alert.prompt Android'de yok, iOS'ta temaya uymuyor —
@@ -54,12 +56,12 @@ export function TutarDialog({
             <View style={{ gap: 6 }}>
               <Sekmeli
                 secenekler={["limit", "hedef"] as const}
-                etiket={(x) => (x === "limit" ? "Limit" : "Hedef")}
+                etiket={(x) => (x === "limit" ? _t("Limit") : _t("Hedef"))}
                 secili={tur}
                 onSec={onTur}
                 kucuk
               />
-              <Text style={{ color: renk.textMuted, fontSize: 12.5, lineHeight: 17 }}>{TUR_ACIKLAMA[tur]}</Text>
+              <Text style={{ color: renk.textMuted, fontSize: 12.5, lineHeight: 17 }}>{TUR_ACIKLAMA()[tur]}</Text>
             </View>
           ) : null}
           {aciklama ? <Text style={{ color: renk.textMuted, fontSize: 13, lineHeight: 18 }}>{aciklama}</Text> : null}
@@ -69,12 +71,12 @@ export function TutarDialog({
             autoFocus
             value={deger}
             onChangeText={setDeger}
-            placeholder="₺ tutar"
+            placeholder={_t("{0} tutar", SEMBOL[anaPara()])}
             placeholderTextColor={renk.textFaint}
           />
           <View style={{ flexDirection: "row", gap: SP.sm }}>
             <Pressable style={[s.dugme, { borderColor: renk.border }]} onPress={kapat}>
-              <Text style={{ color: renk.textMuted, fontWeight: "700" }}>Vazgeç</Text>
+              <Text style={{ color: renk.textMuted, fontWeight: "700" }}>{_t("Vazgeç")}</Text>
             </Pressable>
             <Pressable
               style={[s.dugme, { backgroundColor: renk.aksan, borderColor: renk.aksan, opacity: sayi > 0 ? 1 : 0.5 }]}
@@ -92,7 +94,7 @@ export function TutarDialog({
               {bekliyor ? (
                 <ActivityIndicator size="small" color={renk.aksanUstu} />
               ) : (
-                <Text style={{ color: renk.aksanUstu, fontWeight: "700" }}>Kaydet</Text>
+                <Text style={{ color: renk.aksanUstu, fontWeight: "700" }}>{_t("Kaydet")}</Text>
               )}
             </Pressable>
           </View>

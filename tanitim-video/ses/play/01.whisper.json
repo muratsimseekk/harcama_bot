@@ -1,0 +1,40 @@
+{
+ "imza": "46d45c89c685af000f8b644dc47a3e12d76ed632",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 2.800562432,
+  "text": " Para izinde harcamanı söylemen yeterli.",
+  "words": [
+   {
+    "word": "Para",
+    "start": 0.38,
+    "end": 0.56
+   },
+   {
+    "word": "izinde",
+    "start": 0.56,
+    "end": 0.94
+   },
+   {
+    "word": "harcamanı",
+    "start": 0.94,
+    "end": 1.46
+   },
+   {
+    "word": "söylemen",
+    "start": 1.46,
+    "end": 1.86
+   },
+   {
+    "word": "yeterli.",
+    "start": 1.86,
+    "end": 2.84
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t4f6nverrs2gm1t43frnjh"
+  }
+ }
+}

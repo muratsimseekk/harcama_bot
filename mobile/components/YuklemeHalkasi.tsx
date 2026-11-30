@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 import { Metin as Text } from "@/components/Metin";
 import { SP, useRenkler } from "@/lib/theme";
+import { _t } from "@/lib/dil";
 
 /**
  * Tam ekran / boş alan yüklenme göstergesi: iç içe dönen halkalar + yörünge noktası.
@@ -11,8 +12,8 @@ import { SP, useRenkler } from "@/lib/theme";
  * boşken (ilk açılış, hane, bildirimler, paywall) kullanılır.
  */
 
-const DONGU = ["Yükleniyor", "Veriler alınıyor", "Eşitleniyor", "İşleniyor", "Hazırlanıyor"];
-const ILK_YAZI = "Başlatılıyor";
+const DONGU = () => ([_t("Yükleniyor"), _t("Veriler alınıyor"), _t("Eşitleniyor"), _t("İşleniyor"), _t("Hazırlanıyor")]);
+const ILK_YAZI = () => (_t("Başlatılıyor"));
 
 /** Sonsuz dönüş — native driver ile, JS thread'i meşgul etmez. */
 function useDonus(sure: number, ters = false) {
@@ -70,15 +71,15 @@ export function YuklemeHalkasi({
   yukseklik?: number;
 }) {
   const renk = useRenkler();
-  const [donguYazi, setDonguYazi] = useState(ILK_YAZI);
+  const [donguYazi, setDonguYazi] = useState(ILK_YAZI());
 
   const sabitYazi = yazi !== undefined;
   useEffect(() => {
     if (sabitYazi) return;
     let i = -1;
     const t = setInterval(() => {
-      i = (i + 1) % DONGU.length;
-      setDonguYazi(DONGU[i]);
+      i = (i + 1) % DONGU().length;
+      setDonguYazi(DONGU()[i]);
     }, 1100);
     return () => clearInterval(t);
   }, [sabitYazi]);

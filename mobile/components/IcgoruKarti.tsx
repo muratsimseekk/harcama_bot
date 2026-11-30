@@ -6,11 +6,13 @@ import { Kart } from "@/components/base";
 import { DegisimRozeti } from "@/components/KategoriKiyas";
 import { Metin as Text } from "@/components/Metin";
 import { dateToIso } from "@/components/TarihAraligi";
-import { turkceTutar } from "@/lib/format";
-import { SEMBOL, usePara } from "@/lib/paraBirimi";
+import { yuzde as yuzdeYaz } from "@/lib/format";
+import { usePara, paraMetni } from "@/lib/paraBirimi";
 import { useKategoriKiyas } from "@/lib/queries";
 import { R, SP, useRenkler } from "@/lib/theme";
 import type { KategoriKiyas } from "@/lib/types";
+import { _t } from "@/lib/dil";
+import { kategoriAdi } from "@/lib/kategoriAdi";
 
 /** Bu ayın 1'i–bugün ↔ geçen ayın 1'i–aynı gün (ay sonu kısaysa son günü). */
 function araliklar(bugun = new Date()) {
@@ -59,8 +61,10 @@ export function IcgoruKarti() {
   const yuzde = Math.round(Math.abs(degisim));
   const ozet =
     yuzde === 0
-      ? "Bu ay geçen ayın aynı dönemiyle neredeyse aynı harcadın."
-      : `Bu ay geçen ayın aynı dönemine göre %${yuzde} ${degisim > 0 ? "daha fazla" : "daha az"} harcadın.`;
+      ? _t("Bu ay geçen ayın aynı dönemiyle neredeyse aynı harcadın.")
+      : degisim > 0
+        ? _t("Bu ay geçen ayın aynı dönemine göre {0} daha fazla harcadın.", yuzdeYaz(yuzde))
+        : _t("Bu ay geçen ayın aynı dönemine göre {0} daha az harcadın.", yuzdeYaz(yuzde));
 
   const ac = (k: KategoriKiyas) =>
     router.push({
@@ -72,14 +76,14 @@ export function IcgoruKarti() {
     <Pressable onPress={() => ac(x.k)} style={({ pressed }) => [s.satir, { backgroundColor: renk.cardAlt }, pressed && { opacity: 0.6 }]}>
       <Ionicons name={ikon} size={16} color={ikon === "trending-up" ? renk.danger : renk.success} />
       <Text style={{ color: renk.textMuted, fontSize: 12.5, fontWeight: "600" }}>
-        {ikon === "trending-up" ? "En çok artan" : "En çok azalan"}
+        {ikon === "trending-up" ? _t("En çok artan") : _t("En çok azalan")}
       </Text>
       <Text style={{ color: renk.text, fontSize: 13.5, fontWeight: "700", flex: 1 }} numberOfLines={1}>
-        {x.k.kategori}
+        {kategoriAdi(x.k.kategori)}
       </Text>
       <Text style={{ color: renk.textMuted, fontSize: 12.5, fontWeight: "700" }}>
         {x.fark > 0 ? "+" : "−"}
-        {turkceTutar(Math.abs(x.fark))} {SEMBOL[para]}
+        {paraMetni(Math.abs(x.fark), para)}
       </Text>
       <DegisimRozeti degisim={x.k.degisim} yon="gider" />
     </Pressable>
@@ -100,7 +104,7 @@ export function IcgoruKarti() {
         </View>
       )}
       <Text style={{ color: renk.textFaint, fontSize: 11.5, marginTop: SP.sm }}>
-        {a.gun} günlük kıyas · ayın 1–{a.gun}. günleri
+        {_t("{0} günlük kıyas · ayın 1–{0}. günleri", a.gun)}
       </Text>
     </Kart>
   );

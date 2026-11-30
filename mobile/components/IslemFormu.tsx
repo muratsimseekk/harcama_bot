@@ -6,6 +6,8 @@ import { TarihSecici } from "@/components/TarihSecici";
 import { useCategories } from "@/lib/queries";
 import { FONT, R, SP, T, useRenkler } from "@/lib/theme";
 import { TIP_ETIKET, type Tip, type Yon } from "@/lib/types";
+import { _t } from "@/lib/dil";
+import { anaPara, SEMBOL } from "@/lib/paraBirimi";
 
 export interface IslemAlanlari {
   aciklama: string;
@@ -33,19 +35,19 @@ export function IslemFormu({
   return (
     <View style={{ gap: SP.md }}>
       <View>
-        <Text style={[T.label, { color: renk.text, marginBottom: 6 }]}>Başlık</Text>
+        <Text style={[T.label, { color: renk.text, marginBottom: 6 }]}>{_t("Başlık")}</Text>
         <TextInput
           style={[s.girdi, { color: renk.text, backgroundColor: renk.cardAlt }]}
           value={deger.aciklama}
           onChangeText={(v) => guncelle({ aciklama: v })}
-          placeholder="ne aldın / ne için"
+          placeholder={_t("ne aldın / ne için")}
           placeholderTextColor={renk.textFaint}
         />
       </View>
 
       <View style={s.ikili}>
         <View style={{ flex: 1 }}>
-          <Text style={[T.label, { color: renk.text, marginBottom: 6 }]}>Tutar</Text>
+          <Text style={[T.label, { color: renk.text, marginBottom: 6 }]}>{_t("Tutar")}</Text>
           <View style={[s.tutarKutu, { backgroundColor: renk.cardAlt }]}>
             <TextInput
               style={[s.tutar, { color: renk.text }]}
@@ -55,14 +57,14 @@ export function IslemFormu({
               placeholder="0"
               placeholderTextColor={renk.textFaint}
             />
-            <Text style={{ color: renk.textMuted, fontSize: 16 }}>₺</Text>
+            <Text style={{ color: renk.textMuted, fontSize: 16 }}>{SEMBOL[anaPara()]}</Text>
           </View>
         </View>
       </View>
 
       <Sekmeli
         secenekler={YONLER}
-        etiket={(y) => (y === "gelir" ? "Gelir" : "Gider")}
+        etiket={(y) => (y === "gelir" ? _t("Gelir") : _t("Gider"))}
         secili={deger.direction}
         // Gider ve gelir kategorileri ayrı listeler: eski seçim yeni yönde geçersiz kalır.
         onSec={(y) => {
@@ -71,12 +73,12 @@ export function IslemFormu({
         kucuk
       />
       {!gelir && (
-        <Sekmeli secenekler={TIPLER} etiket={(t) => TIP_ETIKET[t]} secili={deger.tip} onSec={(t) => guncelle({ tip: t })} kucuk />
+        <Sekmeli secenekler={TIPLER} etiket={(t) => TIP_ETIKET()[t]} secili={deger.tip} onSec={(t) => guncelle({ tip: t })} kucuk />
       )}
 
       <View>
         <Text style={[T.label, { color: renk.text, marginBottom: 6 }]}>
-          {gelir ? "Gelir kategorisi" : "Kategori"}
+          {gelir ? _t("Gelir kategorisi") : _t("Kategori")}
         </Text>
         <KategoriSecici
           kategoriler={kategoriler.data ?? []}
@@ -87,7 +89,7 @@ export function IslemFormu({
       </View>
 
       <View>
-        <Text style={[T.label, { color: renk.text, marginBottom: 6 }]}>Tarih</Text>
+        <Text style={[T.label, { color: renk.text, marginBottom: 6 }]}>{_t("Tarih")}</Text>
         <TarihSecici deger={deger.tarih} onChange={(iso) => guncelle({ tarih: iso })} />
       </View>
     </View>

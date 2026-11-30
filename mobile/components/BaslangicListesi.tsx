@@ -10,6 +10,8 @@ import { bildirimAc, useBildirimDurumu } from "@/lib/bildirimIzni";
 import { bildirimSoruldu } from "@/lib/kayitSonrasi";
 import { useBudgets, useMe, useSummary, useTekrarlayanlar } from "@/lib/queries";
 import { R, SP, T, useRenkler } from "@/lib/theme";
+import { anaPara } from "@/lib/paraBirimi";
+import { _t } from "@/lib/dil";
 
 const GIZLI_ANAHTARI = "baslangic.gizli";
 
@@ -25,7 +27,7 @@ export function BaslangicListesi() {
   const router = useRouter();
   const me = useMe();
   const butceler = useBudgets();
-  const ozet = useSummary("month", undefined, "TRY");
+  const ozet = useSummary("month", undefined, anaPara());
   const tekrarlayan = useTekrarlayanlar();
   const [bildirim, bildirimYenile] = useBildirimDurumu();
   const [gizli, setGizli] = useState<boolean | null>(null);
@@ -47,19 +49,19 @@ export function BaslangicListesi() {
     (ozet.data?.yatirim?.kategoriler ?? []).length > 0;
 
   const maddeler: Madde[] = [
-    { id: "hesap", ad: "Hesabını aç", alt: "", tamam: true },
-    { id: "kayit", ad: "İlk harcamanı kaydet", alt: "", tamam: true },
+    { id: "hesap", ad: _t("Hesabını aç"), alt: "", tamam: true },
+    { id: "kayit", ad: _t("İlk harcamanı kaydet"), alt: "", tamam: true },
     {
       id: "limit",
-      ad: "Bir kategoriye limit ya da hedef koy",
-      alt: "Market için üst sınır ya da birikim için hedef",
+      ad: _t("Bir kategoriye limit ya da hedef koy"),
+      alt: _t("Market için üst sınır ya da birikim için hedef"),
       tamam: limitHedef,
       onPress: () => router.navigate("/(app)/hedefler"),
     },
     {
       id: "tekrar",
-      ad: "Kira, fatura gibi sabit bir gideri tekrarlat",
-      alt: "Her ay aynı gün kendiliğinden eklenir",
+      ad: _t("Kira, fatura gibi sabit bir gideri tekrarlat"),
+      alt: _t("Her ay aynı gün kendiliğinden eklenir"),
       tamam: (tekrarlayan.data ?? []).length > 0,
       onPress: () => router.push("/tekrarlayan"),
     },
@@ -68,8 +70,8 @@ export function BaslangicListesi() {
   if (bildirim !== "yok") {
     maddeler.push({
       id: "bildirim",
-      ad: "Günlük özeti aç",
-      alt: bildirim === "denied" ? "İzin kapalı — telefon ayarlarından açabilirsin" : "Her akşam günün özeti, bütçe uyarıları",
+      ad: _t("Günlük özeti aç"),
+      alt: bildirim === "denied" ? _t("İzin kapalı — telefon ayarlarından açabilirsin") : _t("Her akşam günün özeti, bütçe uyarıları"),
       tamam: bildirim === "granted",
       onPress: async () => {
         setAciliyor(true);
@@ -94,12 +96,12 @@ export function BaslangicListesi() {
     <Kart>
       <View style={s.ust}>
         <View style={{ flex: 1 }}>
-          <Text style={[T.heading, { color: renk.text }]}>Başlangıç</Text>
+          <Text style={[T.heading, { color: renk.text }]}>{_t("Başlangıç")}</Text>
           <Text style={{ color: renk.textFaint, fontSize: 12.5, marginTop: 2 }}>
-            {biten}/{maddeler.length} tamam · Paraİzi'nden en iyi şekilde yararlan
+            {_t("{0}/{1} tamam · Paraİzi'nden en iyi şekilde yararlan", biten, maddeler.length)}
           </Text>
         </View>
-        <Pressable onPress={kapat} hitSlop={10} accessibilityLabel="Başlangıç listesini gizle">
+        <Pressable onPress={kapat} hitSlop={10} accessibilityLabel={_t("Başlangıç listesini gizle")}>
           <Ionicons name="close" size={20} color={renk.textFaint} />
         </Pressable>
       </View>

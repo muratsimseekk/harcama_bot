@@ -9,6 +9,7 @@ import { useUyari } from "@/components/Uyari";
 import { supabase } from "@/lib/supabase";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import { hataMesaji } from "@/lib/hata";
+import { _t } from "@/lib/dil";
 
 export default function SifreYenile() {
   const renk = useRenkler();
@@ -24,16 +25,16 @@ export default function SifreYenile() {
     setYukleniyor(true);
     const { error } = await supabase.auth.updateUser({ password: sifre });
     setYukleniyor(false);
-    if (error) return uyari("Şifre güncellenemedi", hataMesaji(error));
-    uyari("Şifren güncellendi", "Yeni şifrenle giriş yapabilirsin.", [
-      { yazi: "Tamam", onPress: () => router.replace("/(auth)/giris") },
+    if (error) return uyari(_t("Şifre güncellenemedi"), hataMesaji(error));
+    uyari(_t("Şifren güncellendi"), _t("Yeni şifrenle giriş yapabilirsin."), [
+      { yazi: _t("Tamam"), onPress: () => router.replace("/(auth)/giris") },
     ]);
   }
 
   return (
     <View style={[s.kok, { backgroundColor: renk.bg }]}>
       <SafeAreaView edges={["top"]} style={s.ust}>
-        <Text style={[T.display, { color: renk.text, textAlign: "center" }]}>Yeni Şifre</Text>
+        <Text style={[T.display, { color: renk.text, textAlign: "center" }]}>{_t("Yeni Şifre")}</Text>
       </SafeAreaView>
       <KeyboardAvoidingView
         style={[s.mint, { backgroundColor: renk.bg }]}
@@ -41,12 +42,12 @@ export default function SifreYenile() {
       >
         <View style={s.form}>
           <Text style={[s.aciklama, { color: renk.textMuted }]}>
-            Hesabın için yeni bir şifre belirle.
+            {_t("Hesabın için yeni bir şifre belirle.")}
           </Text>
-          <Alan etiket="Yeni şifre" sifre placeholder="en az 6 karakter" value={sifre} onChangeText={setSifre} />
-          <Alan etiket="Şifre (tekrar)" sifre placeholder="••••••••" value={sifre2} onChangeText={setSifre2} />
+          <Alan etiket={_t("Yeni şifre")} sifre placeholder={_t("en az 6 karakter")} value={sifre} onChangeText={setSifre} />
+          <Alan etiket={_t("Şifre (tekrar)")} sifre placeholder="••••••••" value={sifre2} onChangeText={setSifre2} />
           <Buton
-            yazi="Kaydet"
+            yazi={_t("Kaydet")}
             onPress={kaydet}
             yukleniyor={yukleniyor}
             pasif={!gecerli}

@@ -173,7 +173,7 @@ def test_gunluk_kayit_yoksa_hatirlatir(client, monkeypatch):
     sali = date(2026, 11, 10)
     g = _gunluk_kur(monkeypatch, [_tx(date(2026, 11, 8))], sali)
     r = client.post("/v1/push/run", json={"tur": "gunluk"}, headers={"X-Cron-Secret": "gizli"})
-    assert r.json()["tur"] == "gunluk" and g == [rota.HATIRLATMA]
+    assert r.json()["tur"] == "gunluk" and g == [rota.hatirlatma()]
 
 
 def test_gunluk_uzun_suredir_pasif_kullaniciya_gitmez(client, monkeypatch):

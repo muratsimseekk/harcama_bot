@@ -18,6 +18,7 @@ import { useUyari } from "@/components/Uyari";
 import { supabase } from "@/lib/supabase";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import { hataMesaji } from "@/lib/hata";
+import { _t, aktifDil } from "@/lib/dil";
 
 export default function Kayit() {
   const renk = useRenkler();
@@ -50,13 +51,13 @@ export default function Kayit() {
       },
     });
     setYukleniyor(false);
-    if (error) return uyari("Kayıt başarısız", hataMesaji(error));
+    if (error) return uyari(_t("Kayıt başarısız"), hataMesaji(error));
 
     // Supabase, e-posta zaten kayıtlıysa (enumeration koruması) user döndürür
     // ama identities boş olur ve hiçbir e-posta gitmez.
     if (data.user && (data.user.identities?.length ?? 0) === 0) {
-      return uyari("Bu e-posta zaten kayıtlı", "Giriş ekranından şifrenle devam et.", [
-        { yazi: "Giriş Yap", onPress: () => router.replace("/(auth)/giris") },
+      return uyari(_t("Bu e-posta zaten kayıtlı"), _t("Giriş ekranından şifrenle devam et."), [
+        { yazi: _t("Giriş Yap"), onPress: () => router.replace("/(auth)/giris") },
       ]);
     }
 
@@ -65,15 +66,15 @@ export default function Kayit() {
       return;
     }
 
-    uyari("Neredeyse tamam", "E-postana gönderilen bağlantıyla hesabını onayla, sonra giriş yap.", [
-      { yazi: "Tamam", onPress: () => router.replace("/(auth)/giris") },
+    uyari(_t("Neredeyse tamam"), _t("E-postana gönderilen bağlantıyla hesabını onayla, sonra giriş yap."), [
+      { yazi: _t("Tamam"), onPress: () => router.replace("/(auth)/giris") },
     ]);
   }
 
   return (
     <View style={[s.kok, { backgroundColor: renk.bg }]}>
       <SafeAreaView edges={["top"]} style={s.ust}>
-        <Text style={[T.display, { color: renk.text, textAlign: "center" }]}>Hesap Oluştur</Text>
+        <Text style={[T.display, { color: renk.text, textAlign: "center" }]}>{_t("Hesap Oluştur")}</Text>
       </SafeAreaView>
 
       <KeyboardAvoidingView
@@ -81,17 +82,17 @@ export default function Kayit() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView contentContainerStyle={s.form} keyboardShouldPersistTaps="handled">
-          <Alan etiket="Ad" placeholder="Adın" value={ad} onChangeText={setAd} />
+          <Alan etiket={_t("Ad")} placeholder={_t("Adın")} value={ad} onChangeText={setAd} />
           <Alan
-            etiket="E-posta"
-            placeholder="ornek@eposta.com"
+            etiket={_t("E-posta")}
+            placeholder={_t("ornek@eposta.com")}
             keyboardType="email-address"
             autoCapitalize="none"
             value={email}
             onChangeText={setEmail}
           />
-          <Alan etiket="Şifre" sifre placeholder="en az 6 karakter" value={sifre} onChangeText={setSifre} />
-          <Alan etiket="Şifre (tekrar)" sifre placeholder="••••••••" value={sifre2} onChangeText={setSifre2} />
+          <Alan etiket={_t("Şifre")} sifre placeholder={_t("en az 6 karakter")} value={sifre} onChangeText={setSifre} />
+          <Alan etiket={_t("Şifre (tekrar)")} sifre placeholder="••••••••" value={sifre2} onChangeText={setSifre2} />
 
           <Pressable style={s.onaySatir} onPress={() => setOnay((v) => !v)}>
             <Ionicons
@@ -100,30 +101,29 @@ export default function Kayit() {
               color={onay ? renk.aksan : renk.textFaint}
             />
             <Text style={[s.sart, { color: renk.textMuted }]}>
+              {aktifDil() === "en" ? "I have read and accept the " : ""}
               <Text
                 style={{ color: renk.aksan, fontWeight: "700" }}
                 onPress={() => router.push("/yasal?belge=gizlilik")}
               >
-                Gizlilik Politikası
+                {_t("Gizlilik Politikası")}
               </Text>
-              {" ve "}
+              {_t(" ve ")}
               <Text
                 style={{ color: renk.aksan, fontWeight: "700" }}
                 onPress={() => router.push("/yasal?belge=kosullar")}
               >
-                Kullanım Koşulları
+                {_t("Kullanım Koşulları")}
               </Text>
-              'nı okudum, kabul ediyorum. Hizmetin sunulabilmesi için verilerimin,
-              uygulamanın kullandığı güvenli bulut altyapısında (yurt dışı sunucular) işlenmesine
-              onay veriyorum.
+              {_t("'nı okudum, kabul ediyorum. Hizmetin sunulabilmesi için verilerimin, uygulamanın kullandığı güvenli bulut altyapısında (yurt dışı sunucular) işlenmesine onay veriyorum.")}
             </Text>
           </Pressable>
-          <Buton yazi="Kayıt Ol" onPress={kayitOl} yukleniyor={yukleniyor} pasif={!gecerli} />
+          <Buton yazi={_t("Kayıt Ol")} onPress={kayitOl} yukleniyor={yukleniyor} pasif={!gecerli} />
           <Pressable onPress={() => router.replace("/(auth)/giris")}>
-            <Text style={[s.link, { color: renk.text }]}>Zaten hesabın var mı? Giriş Yap</Text>
+            <Text style={[s.link, { color: renk.text }]}>{_t("Zaten hesabın var mı? Giriş Yap")}</Text>
           </Pressable>
 
-          <SosyalGirisSatiri onHata={(mesaj) => uyari("Kayıt başarısız", mesaj)} />
+          <SosyalGirisSatiri onHata={(mesaj) => uyari(_t("Kayıt başarısız"), mesaj)} />
         </ScrollView>
       </KeyboardAvoidingView>
     </View>

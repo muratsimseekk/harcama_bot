@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse, Response
 
 from api import deps, usage
 from api.deps import CurrentUser
+from core.dil import t
 from core import disa_aktar, repo
 
 router = APIRouter(prefix="/v1", tags=["disa-aktar"])
@@ -34,13 +35,13 @@ async def disa_aktar_ucu(
 ) -> Response:
     """Tüm kayıtlar ya da yalnız seçilen kategori(ler)/yön — örn. "Faturalar, 1 Haz–31 Ağu"."""
     if bit < bas:
-        raise HTTPException(422, "Bitiş tarihi başlangıçtan önce olamaz")
+        raise HTTPException(422, t("Bitiş tarihi başlangıçtan önce olamaz"))
     if (bit - bas).days + 1 > EN_COK_GUN:
-        raise HTTPException(422, "Tarih aralığı en çok 3 yıl olabilir")
+        raise HTTPException(422, t("Tarih aralığı en çok 3 yıl olabilir"))
     if not (await usage.plan_durum(user_id)).pro:
         raise HTTPException(
             status.HTTP_402_PAYMENT_REQUIRED,
-            detail={"kod": "pro_gerekli", "mesaj": "Excel ve PDF dışa aktarma Pro üyelikte."},
+            detail={"kod": "pro_gerekli", "mesaj": t("Excel ve PDF dışa aktarma Pro üyelikte.")},
         )
     ids = await deps.kapsam(user_id)
     # Özet kategorisiz kayıtları "Diğer" gösterir; o kategorinin dökümü bunları da kapsamalı

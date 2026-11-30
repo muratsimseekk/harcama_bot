@@ -26,12 +26,13 @@ from groq import (
 )
 
 from core.config import settings
-from core.dates import tarih_parse, tarih_str, today
+from core.dates import gun_adi, tarih_parse, tarih_str, today
+from core.dil import aktif_dil, harf_buyut
 from core.models import Candidate, tip_normalize
 from core.varsayilan_kategoriler import (
-    VARSAYILAN_KATEGORILER,
     digermi,
     kucuk_tr,
+    varsayilan_kategoriler,
 )
 from core.varsayilan_kategoriler import kategori_bolumu as _kategori_bolumu_kur
 from core.varsayilan_kategoriler import varsayilan_bolum as _varsayilan_bolum
@@ -127,13 +128,13 @@ def _kullanim_logla(kaynak: str, kullanim: dict) -> None:
         )
 
 
-def _transcribe_raw(dosya_yolu: str) -> str:
-    """Ses dosyasını metne çevirir. Senkron."""
+def _transcribe_raw(dosya_yolu: str, dil: str = "tr") -> str:
+    """Ses dosyasını metne çevirir. `dil`: Whisper'a verilen konuşma dili. Senkron."""
     with open(dosya_yolu, "rb") as f:
         sonuc = _c().audio.transcriptions.create(
             file=(os.path.basename(dosya_yolu), f),
             model=settings.TRANSCRIBE_MODEL,
-            language="tr",
+            language=dil,
             response_format="text",
         )
     return str(sonuc).strip()
@@ -142,10 +143,13 @@ def _transcribe_raw(dosya_yolu: str) -> str:
 # --------------------------------------------------------------------------- #
 # Ses → metin
 # --------------------------------------------------------------------------- #
-async def transcribe(dosya_yolu: str) -> str:
-    """Sesi metne çevirir. Groq meşgulse GroqBusy fırlatır; gerçekten anlaşılamazsa "" döner."""
+async def transcribe(dosya_yolu: str, dil: str | None = None) -> str:
+    """Sesi metne çevirir. Groq meşgulse GroqBusy fırlatır; gerçekten anlaşılamazsa "" döner.
+
+    `dil` verilmezse isteğin dili kullanılır.
+    """
     try:
-        return await _isle(_transcribe_raw, dosya_yolu)
+        return await _isle(_transcribe_raw, dosya_yolu, dil or aktif_dil())
     except GroqBusy:
         raise
     except Exception as e:
@@ -156,8 +160,19 @@ async def transcribe(dosya_yolu: str) -> str:
 # --------------------------------------------------------------------------- #
 # Metin → işlem adayları
 # --------------------------------------------------------------------------- #
+def _son_gunler(bugun, dil: str = "tr") -> str:
+    """Modelin gün adını yanlış hesaplamaması için son 7 günün tarih ↔ gün adı tablosu."""
+    from datetime import timedelta
+    satirlar = []
+    for i in range(1, 8):
+        d = bugun - timedelta(days=i)
+        ek = ("" if i != 1 else " (yesterday)" if dil == "en" else " (dün)")
+        satirlar.append(f"  {gun_adi(d, dil)}: {tarih_str(d)}{ek}")
+    return "\n".join(satirlar)
+
+
 _PARSE_SISTEM = """Sen Paraİzi uygulamasının harcama/gelir takip asistanısın. Kullanıcının
-kişisel, işletme (kendi işi/dükkânı varsa) ve yatırım işlemlerini kaydediyorsun. Bugünün tarihi: {bugun}
+kişisel, işletme (kendi işi/dükkânı varsa) ve yatırım işlemlerini kaydediyorsun. Bugünün tarihi: {bugun} ({bugun_gun})
 
 Kullanıcının mesajında bir veya birden fazla işlem olabilir; virgülle, satır satır ya da
 karışık yazılmış olabilir. Her işlemi ayrı ayrı, şu sırayla analiz et:
@@ -217,6 +232,9 @@ KATEGORİ KURALLARI:
 TARİH KURALLARI:
 - Tarih belirtildiyse onu kullan (örn: "2 Mayıs" → 02.05.{yil}).
 - "dün" → dünün tarihi, "bugün" → {bugun}, "geçen hafta" → 7 gün önce.
+- Gün adı ("pazartesi", "geçen çarşamba", "cuma günü") → aşağıdaki tablodan o gün adının bugünden
+  ÖNCEKİ en yakın tarihi. Gün adlarını kendin hesaplama, YALNIZ bu tabloyu kullan:
+{son_gunler}
 - Tarih belirtilmemişse → {bugun}. Format: DD.MM.YYYY.
 
 TUTAR KURALLARI:
@@ -239,11 +257,101 @@ Girdi: "kedi maması 300" (listede uygun kategori yoksa)
 
 Eğer metin hiç işlem içermiyorsa: {{"kayitlar": []}}"""
 
+# İngilizce konuşan kullanıcı için. JSON alan adları ve `tip`/`yon` değerleri kod tarafından
+# okunduğu için Türkçe kalır; kullanıcının göreceği metinler (aciklama, neden, öneri) İngilizcedir.
+_PARSE_SISTEM_EN = """You are the income and expense tracking assistant of the Paraİzi app. You record the
+user's personal, business (if they run their own business) and investment transactions. Today's date: {bugun} ({bugun_gun})
 
-def _kategori_bolumu(kategoriler) -> str:
+The user's message may contain one or more transactions, separated by commas, written line by line
+or mixed together. It may come from speech-to-text. Analyse each transaction in this order:
+  1) Find the AMOUNT and convert it to a number.
+  2) DIRECTION: is money coming in (gelir) or going out (gider)?
+  3) TYPE: yatirim / isletme / kisisel (using the priority below).
+  4) CATEGORY: choose the category from the list below that MATCHES its keywords.
+  5) Are you SURE? If not, leave the category empty and suggest a new category name.
+
+ALWAYS answer in exactly this JSON format (nothing else, only JSON). Keep the field names and the
+values of "tip" and "yon" exactly as shown. Write "aciklama", "neden" and "kategori_onerisi" in English:
+{{
+  "kayitlar": [
+    {{
+      "aciklama": "short, clear description (what was bought / what it was for)",
+      "tutar": 123.45,
+      "kategori": "a category name from the list OR an empty string",
+      "kategori_onerisi": "if category is empty, the NEW category name you suggest; otherwise an empty string",
+      "neden": "justify the category/type choice in at most 8 words",
+      "tip": "kisisel | isletme | yatirim",
+      "yon": "gider | gelir",
+      "tarih": "DD.MM.YYYY",
+      "emin": true
+    }}
+  ]
+}}
+
+DIRECTION RULES:
+- "got my salary", "got paid", "payment received", "made a sale", "sold", "money came in", "invoiced",
+  "got rent", "rent came in", "tenant paid", "got paid for labor", "cashed a check", "note was paid",
+  "interest came in" → yon: "gelir"
+- Everything else (bought, paid, spent, got a bill, paid the rent, paid a check/note) → yon: "gider"
+
+TYPE RULES, IN PRIORITY ORDER (the first match wins):
+1. INVESTMENT: pension, retirement fund, stocks, shares, dividends, crypto, bitcoin, buying gold,
+   buying dollars/euros/foreign currency, mutual funds, bonds → tip: "yatirim"
+2. BUSINESS: shop/office rent, staff or worker wages, social security for staff, raw materials,
+   stock/inventory purchases, production, shipping, machinery, equipment, business bills,
+   accounting, business taxes, payment from a customer → tip: "isletme"
+3. PERSONAL: home, groceries, personal bills, health, food, transport, clothing, etc. → tip: "kisisel"
+
+CATEGORY RULES:
+- Choose the category ONLY from the list below. Match it using the keywords next to each category
+  and use the closest meaning. Category names may be written in another language (for example
+  Turkish): match by meaning and return the name EXACTLY as written in the list, without translating it.
+- All bill-type expenses (electricity, water, gas, internet, phone bill, subscriptions) → the
+  personal bills category in the list if personal, the business bills category if work-related.
+- For income (yon: "gelir") choose ONLY from the INCOME heading; for expenses ONLY from the other headings.
+- If no category clearly fits: leave "kategori" as an EMPTY string ("") and set "emin": false.
+  NEVER invent a category in the "kategori" field, NEVER write "Other", never write a name not in the list.
+- If the category is empty and it is clear what the entry is, write a general 1-2 word category name in
+  "kategori_onerisi" (not a product name; e.g. "Pets", "Stationery").
+  If the entry is unclear ("stuff", "expense") or the category is filled, leave "kategori_onerisi" empty.
+  Never suggest "Other".
+{kategori_bolumu}
+
+DATE RULES:
+- If a date is given, use it (e.g. "May 2" or "2nd of May" → 02.05.{yil}).
+- "yesterday" → yesterday's date, "today" → {bugun}, "last week" → 7 days ago.
+- A weekday name ("monday", "last wednesday", "on friday") → the most recent date BEFORE today with that
+  weekday, taken from this table. Do not work out weekdays yourself, use ONLY this table:
+{son_gunler}
+- If no date is given → {bugun}. Format: DD.MM.YYYY.
+
+AMOUNT RULES:
+- Convert to a number: "two hundred fifty" → 250.00, "1,500" → 1500.00, "1.5" → 1.5, "2k" → 2000,
+  "a hundred" → 100, "twenty five fifty" → 25.50, "five bucks" → 5.
+- A comma followed by three digits separates thousands; a dot is the decimal separator.
+- Return only the number, whatever currency is mentioned. Always a positive float.
+
+THE "emin" FIELD:
+- Set "emin": false if the category doesn't clearly fit the list, the amount or type is unclear,
+  the description is too general ("expense", "payment", "stuff") or the amount can't be read.
+- Otherwise "emin": true.
+
+EXAMPLES (category names are illustrative; choose ONLY from the list above):
+Input: "electricity bill 85, internet 40"
+→ [{{"aciklama":"Electricity bill","tutar":85,"kategori":"Bills","neden":"bill","tip":"kisisel","yon":"gider","emin":true}},
+   {{"aciklama":"Internet bill","tutar":40,"kategori":"Bills","neden":"internet subscription","tip":"kisisel","yon":"gider","emin":true}}]
+Input: "spent 20 on stuff"
+→ [{{"aciklama":"Unclear expense","tutar":20,"kategori":"","kategori_onerisi":"","neden":"category unclear","tip":"kisisel","yon":"gider","emin":false}}]
+Input: "cat food 30" (if no suitable category is in the list)
+→ [{{"aciklama":"Cat food","tutar":30,"kategori":"","kategori_onerisi":"Pets","neden":"no suitable category in list","tip":"kisisel","yon":"gider","emin":false}}]
+
+If the text contains no transactions at all: {{"kayitlar": []}}"""
+
+
+def _kategori_bolumu(kategoriler, dil: str = "tr") -> str:
     """Kategori listesini tip'e göre gruplu, anahtar kelimeli prompt bölümüne çevirir."""
     if not kategoriler:
-        return _varsayilan_bolum()
+        return _varsayilan_bolum(dil)
     gruplar: dict[str, list[tuple[str, list[str]]]] = {
         "kisisel": [], "isletme": [], "yatirim": [], "gelir": [],
     }
@@ -254,18 +362,18 @@ def _kategori_bolumu(kategoriler) -> str:
             gruplar[k.tip].append((k.name, list(getattr(k, "keywords", []) or [])))
     # Gelir kategorileri henüz yüklenmemiş kullanıcıda da gelir kayıtları kategorilensin.
     if not gruplar["gelir"]:
-        gruplar["gelir"] = _varsayilan_gelirler()
-    return _kategori_bolumu_kur(gruplar) or _varsayilan_bolum()
+        gruplar["gelir"] = _varsayilan_gelirler(dil)
+    return _kategori_bolumu_kur(gruplar, dil=dil) or _varsayilan_bolum(dil)
 
 
-def _varsayilan_gelirler() -> list[tuple[str, list[str]]]:
+def _varsayilan_gelirler(dil: str = "tr") -> list[tuple[str, list[str]]]:
     return [
         (o["name"], o["keywords"])
-        for o in VARSAYILAN_KATEGORILER["gelir"] if not digermi(o["name"])
+        for o in varsayilan_kategoriler(dil)["gelir"] if not digermi(o["name"])
     ]
 
 
-def _gecerli_kategori_adlari(kategoriler) -> dict[str, dict[str, str]]:
+def _gecerli_kategori_adlari(kategoriler, dil: str = "tr") -> dict[str, dict[str, str]]:
     """Modelin yöne göre seçebileceği adlar: {yön: {küçük ad: asıl ad}}. Liste dışı isim reddedilir."""
     gider: dict[str, str] = {}
     gelir: dict[str, str] = {}
@@ -274,11 +382,11 @@ def _gecerli_kategori_adlari(kategoriler) -> dict[str, dict[str, str]]:
             if not digermi(k.name):
                 (gelir if k.tip == "gelir" else gider)[kucuk_tr(k.name)] = k.name
     else:
-        for tip, ogeler in VARSAYILAN_KATEGORILER.items():
+        for tip, ogeler in varsayilan_kategoriler(dil).items():
             if tip != "gelir":
                 gider |= {kucuk_tr(o["name"]): o["name"] for o in ogeler}
     if not gelir:
-        gelir = {kucuk_tr(ad): ad for ad, _ in _varsayilan_gelirler()}
+        gelir = {kucuk_tr(ad): ad for ad, _ in _varsayilan_gelirler(dil)}
     return {"gider": gider, "gelir": gelir}
 
 
@@ -290,21 +398,24 @@ def _oneri_temizle(ham) -> str:
     ad = " ".join(str(ham or "").split())
     if not ad or len(ad) > _ONERI_MAX or digermi(ad) or kucuk_tr(ad).startswith(("diğer", "diger")):
         return ""
-    ilk = {"i": "İ", "ı": "I"}.get(ad[0], ad[0].upper())
-    return ilk + ad[1:]
+    return harf_buyut(ad[0]) + ad[1:]
 
 
 async def parse_transactions(
-    metin: str, *, kaynak: str = "telegram_text", kategoriler=None,
+    metin: str, *, kaynak: str = "telegram_text", kategoriler=None, dil: str | None = None,
 ) -> list[Candidate]:
     """Metni işlem adaylarına çevirir. Groq'a ulaşılamazsa exception fırlatır.
 
     `kategoriler` verilirse (list[core.models.Category]) KATEGORİ bölümü bundan kurulur.
+    `dil` verilmezse isteğin dili kullanılır; kuralları ve örnekleri ona göre seçilir.
     """
+    dil = dil or aktif_dil()
     bugun = today()
-    sistem = _PARSE_SISTEM.format(
-        bugun=tarih_str(bugun), yil=bugun.year,
-        kategori_bolumu=_kategori_bolumu(kategoriler),
+    sablon = _PARSE_SISTEM_EN if dil == "en" else _PARSE_SISTEM
+    sistem = sablon.format(
+        bugun=tarih_str(bugun), yil=bugun.year, bugun_gun=gun_adi(bugun, dil),
+        son_gunler=_son_gunler(bugun, dil),
+        kategori_bolumu=_kategori_bolumu(kategoriler, dil),
     )
 
     try:
@@ -329,7 +440,7 @@ async def parse_transactions(
         logger.error(f"parse_transactions JSON değil: {e} | {ham[:400]}")
         return []
 
-    gecerli_adlar = _gecerli_kategori_adlari(kategoriler)
+    gecerli_adlar = _gecerli_kategori_adlari(kategoriler, dil)
     kayitlar = veri.get("kayitlar", []) if isinstance(veri, dict) else []
     adaylar: list[Candidate] = []
     for h in kayitlar if isinstance(kayitlar, list) else []:

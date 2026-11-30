@@ -7,39 +7,31 @@ import { IkiliCubukGrafik } from "@/components/charts";
 import { DisaAktarButonu } from "@/components/DisaAktarButonu";
 import { DegisimRozeti, KategoriKiyasListesi } from "@/components/KategoriKiyas";
 import { type Aralik, kisaTarih, TarihAraligi, varsayilanAralik } from "@/components/TarihAraligi";
-import { islemTutari, SEMBOL, usePara } from "@/lib/paraBirimi";
+import { islemTutari, paraMetni, usePara } from "@/lib/paraBirimi";
 import { EkranBasligi } from "@/components/EkranBasligi";
 import { IlerlemeCubugu } from "@/components/IlerlemeCubugu";
 import { IslemSatiri } from "@/components/IslemSatiri";
 import { Metin as Text } from "@/components/Metin";
 import { YuklemeHalkasi } from "@/components/YuklemeHalkasi";
-import { turkceTutar } from "@/lib/format";
+import { ayKisa, gunKisa, tarihEtiket } from "@/lib/format";
 import { useDisaAktar } from "@/lib/disaAktar";
 import { useIslemSil } from "@/lib/islemSil";
 import { useKategoriKiyas, useSummary, useTransactions } from "@/lib/queries";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import type { Granularity, Islem, Yon } from "@/lib/types";
+import { _t, _tn } from "@/lib/dil";
 
 type Sekme = "day" | "week" | "month" | "year" | "ozel";
-const ETIKET: Record<Sekme, string> = { day: "Günlük", week: "Haftalık", month: "Aylık", year: "Yıllık", ozel: "Özel" };
-const AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
-const AY_UZUN = [
-  "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
-  "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
-];
-
-const GUNLER = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+const ETIKET = (): Record<Sekme, string> => ({
+  day: _t("Günlük"), week: _t("Haftalık"), month: _t("Aylık"), year: _t("Yıllık"), ozel: _t("Özel"),
+});
 const SAYFA = 50; // işlem listesi parça büyüklüğü
 
-function tarihUzun(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${d} ${AY_UZUN[m - 1]} ${y}`;
-}
 
 /** "2026-09-08" → "Pzt" */
 function gunAdi(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
-  return GUNLER[new Date(y, m - 1, d).getDay()];
+  return gunKisa(new Date(y, m - 1, d).getDay());
 }
 
 function granOf(s: Sekme): Granularity {
@@ -110,7 +102,7 @@ export default function Analiz() {
         else gider[i] += v;
       }
       const etiketler = aylik
-        ? kovalar.map((k) => AYLAR[Number(k.slice(5, 7)) - 1])
+        ? kovalar.map((k) => ayKisa(Number(k.slice(5, 7)) - 1))
         : kovalar.map((k, i) => {
             const gun = Number(k.slice(8, 10));
             if (kovalar.length <= 7) return gunAdi(k);
@@ -127,7 +119,7 @@ export default function Analiz() {
         gg[m] += gn.gelir;
         ge[m] += gn.gider;
       }
-      return { etiketler: AYLAR, gelir: gg, gider: ge };
+      return { etiketler: Array.from({ length: 12 }, (_, i) => ayKisa(i)), gelir: gg, gider: ge };
     }
     // API yalnız kaydı olan günleri döndürür → dönemin TÜM günlerini üret, boşları 0 yap
     // (yoksa haftalıkta kayıtsız Salı düşüyor, aylıkta tek çubuk kalıyordu).
@@ -181,7 +173,7 @@ export default function Analiz() {
 
   return (
     <EkranBasligi
-      baslik="Analiz"
+      baslik={_t("Analiz")}
       paraSecici
       onRefresh={() => Promise.all([ozet.refetch(), txQ.refetch(), kiyas.refetch()])}
       ustAlan={
@@ -189,13 +181,13 @@ export default function Analiz() {
           <View style={{ gap: SP.md }}>
             <View style={s.ggSatir}>
               <View>
-                <Text style={[s.ggEtiket, { color: renk.textMuted }]}>↗ Gelir</Text>
-                <Text style={[s.ggDeger, { color: renk.success }]}>{turkceTutar(toplamGelir)} {SEMBOL[para]}</Text>
+                <Text style={[s.ggEtiket, { color: renk.textMuted }]}>{_t("↗ Gelir")}</Text>
+                <Text style={[s.ggDeger, { color: renk.success }]}>{paraMetni(toplamGelir, para)}</Text>
               </View>
               <View style={[s.ggAyrac, { backgroundColor: renk.hairline }]} />
               <View>
-                <Text style={[s.ggEtiket, { color: renk.textMuted }]}>↘ Harcama</Text>
-                <Text style={[s.ggDeger, { color: renk.blue }]}>-{turkceTutar(toplamGider)} {SEMBOL[para]}</Text>
+                <Text style={[s.ggEtiket, { color: renk.textMuted }]}>{_t("↘ Harcama")}</Text>
+                <Text style={[s.ggDeger, { color: renk.blue }]}>-{paraMetni(toplamGider, para)}</Text>
               </View>
             </View>
             {!ozel && genelHedef && <IlerlemeCubugu oran={genelHedef.oran} hedef={genelHedef.limit} />}
@@ -205,7 +197,7 @@ export default function Analiz() {
     >
       <Sekmeli
         secenekler={["day", "week", "month", "year", "ozel"] as const}
-        etiket={(x) => ETIKET[x]}
+        etiket={(x) => ETIKET()[x]}
         secili={sekme}
         onSec={setSekme}
         kucuk
@@ -218,8 +210,8 @@ export default function Analiz() {
       )}
 
       <DisaAktarButonu
-        yazi="Excel / PDF olarak dışa aktar"
-        aralik={bas && bit ? `${kisaTarih(bas)} – ${kisaTarih(bit)} · tüm kayıtlar` : ""}
+        yazi={_t("Excel / PDF olarak dışa aktar")}
+        aralik={bas && bit ? _t("{0} – {1} · tüm kayıtlar", kisaTarih(bas), kisaTarih(bit)) : ""}
         aktariliyor={aktariliyor}
         onPress={disaAktarAc}
       />
@@ -227,7 +219,7 @@ export default function Analiz() {
       <Kart style={{ backgroundColor: renk.aksanSoft }}>
         <View style={s.grafikBaslik}>
           <View style={s.baslikSol}>
-            <Text style={[T.heading, { color: renk.text }]}>Gelir & Gider</Text>
+            <Text style={[T.heading, { color: renk.text }]}>{_t("Gelir & Gider")}</Text>
             {(ozetYenileniyor || (ozel && txYenileniyor)) && <ActivityIndicator size="small" color={renk.aksan} />}
           </View>
           <Pressable
@@ -243,17 +235,17 @@ export default function Analiz() {
       <Kart>
         <View style={s.grafikBaslik}>
           <View style={{ flex: 1 }}>
-            <Text style={[T.heading, { color: renk.text }]}>Kategoriler</Text>
+            <Text style={[T.heading, { color: renk.text }]}>{_t("Kategoriler")}</Text>
             {kiyas.data && (
               <Text style={{ color: renk.textFaint, fontSize: 12, marginTop: 2 }}>
-                Kıyas: {kisaTarih(kiyas.data.onceki_baslangic)} – {kisaTarih(kiyas.data.onceki_bitis)}
+                {_t("Kıyas: {0} – {1}", kisaTarih(kiyas.data.onceki_baslangic), kisaTarih(kiyas.data.onceki_bitis))}
               </Text>
             )}
           </View>
           <View style={{ width: 140 }}>
             <Sekmeli
               secenekler={["gider", "gelir"] as const}
-              etiket={(x) => (x === "gider" ? "Gider" : "Gelir")}
+              etiket={(x) => (x === "gider" ? _t("Gider") : _t("Gelir"))}
               secili={katYon}
               onSec={setKatYon}
               kucuk
@@ -263,23 +255,23 @@ export default function Analiz() {
         {kiyasYenileniyor ? (
           kiyas.isError ? (
             <Text style={{ color: renk.textFaint, textAlign: "center", paddingVertical: SP.lg }}>
-              Kategoriler yüklenemedi. Yenilemek için aşağı çek.
+              {_t("Kategoriler yüklenemedi. Yenilemek için aşağı çek.")}
             </Text>
           ) : (
-            <YuklemeHalkasi boyut={40} yukseklik={100} yazi="Kategoriler hesaplanıyor" />
+            <YuklemeHalkasi boyut={40} yukseklik={100} yazi={_t("Kategoriler hesaplanıyor")} />
           )
         ) : (
           <View style={{ gap: SP.sm }}>
             <View style={[s.kiyasOzet, { backgroundColor: renk.cardAlt }]}>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: renk.textMuted, fontSize: 12, fontWeight: "600" }}>
-                  Toplam {katYon === "gider" ? "harcama" : "gelir"} / önceki dönem
+                  {katYon === "gider" ? _t("Toplam harcama / önceki dönem") : _t("Toplam gelir / önceki dönem")}
                 </Text>
                 <Text style={{ color: renk.text, fontSize: 15, fontWeight: "800", marginTop: 2 }}>
-                  {turkceTutar(kiyas.data![katYon].toplam)} {SEMBOL[para]}
+                  {paraMetni(kiyas.data![katYon].toplam, para)}
                   <Text style={{ color: renk.textFaint, fontSize: 13, fontWeight: "600" }}>
                     {"  / "}
-                    {turkceTutar(kiyas.data![katYon].onceki_toplam)} {SEMBOL[para]}
+                    {paraMetni(kiyas.data![katYon].onceki_toplam, para)}
                   </Text>
                 </Text>
               </View>
@@ -308,13 +300,13 @@ export default function Analiz() {
 
       {islemlerYukleniyor ? (
         <Kart>
-          <YuklemeHalkasi boyut={48} yukseklik={120} yazi="İşlemler yükleniyor" />
+          <YuklemeHalkasi boyut={48} yukseklik={120} yazi={_t("İşlemler yükleniyor")} />
         </Kart>
       ) : (
         <View>
           {bolumler.map(([tarih, list]) => (
             <View key={tarih}>
-              <Text style={[s.gunBaslik, { color: renk.textMuted }]}>{tarihUzun(tarih)}</Text>
+              <Text style={[s.gunBaslik, { color: renk.textMuted }]}>{tarihEtiket(tarih)}</Text>
               {list.map((t) => (
                 <IslemSatiri key={t.id} islem={t} onPress={() => islemAc(t)} onSil={() => islemSil(t, "analiz")} />
               ))}
@@ -326,15 +318,15 @@ export default function Analiz() {
               style={[s.dahaFazla, { borderColor: renk.border, backgroundColor: renk.card }]}
             >
               <Text style={{ color: renk.text, fontWeight: "700" }}>
-                Daha fazla göster ({tumIslemler.length - gosterilen} kayıt daha)
+                {_tn(tumIslemler.length - gosterilen, "Daha fazla göster ({0} kayıt daha)")}
               </Text>
             </Pressable>
           )}
           {bolumler.length === 0 && (
             <Text style={{ color: renk.textFaint, textAlign: "center", paddingVertical: SP.xl }}>
               {ozet.isError || txQ.isError
-                ? "İşlemler yüklenemedi. Yenilemek için aşağı çek."
-                : "Bu dönemde işlem yok."}
+                ? _t("İşlemler yüklenemedi. Yenilemek için aşağı çek.")
+                : _t("Bu dönemde işlem yok.")}
             </Text>
           )}
         </View>

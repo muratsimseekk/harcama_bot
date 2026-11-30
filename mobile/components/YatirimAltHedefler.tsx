@@ -3,12 +3,14 @@ import { useRouter } from "expo-router";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { Kart } from "@/components/base";
 import { Metin as Text } from "@/components/Metin";
-import { turkceTutar } from "@/lib/format";
 import { kategoriIkon } from "@/lib/kategoriIkon";
 import { useKategoriRenk } from "@/lib/kategoriRenk";
 import { useCategories, useDeleteGoal, useSeedBolum, useSetGoal } from "@/lib/queries";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import type { YatirimIlerleme } from "@/lib/types";
+import { paraYaz } from "@/lib/paraBirimi";
+import { _t } from "@/lib/dil";
+import { kategoriAdi } from "@/lib/kategoriAdi";
 
 type Props = {
   yatirim: YatirimIlerleme | null | undefined;
@@ -41,13 +43,13 @@ export function YatirimAltHedefler({ yatirim, tutarSor, bekle, onHata }: Props) 
   return (
     <Kart>
       <View style={s.ust}>
-        <Text style={[T.heading, { color: renk.text }]}>Yatırım hedeflerin</Text>
+        <Text style={[T.heading, { color: renk.text }]}>{_t("Yatırım hedeflerin")}</Text>
         <Pressable onPress={() => router.navigate("/kategori-yonet")} hitSlop={8}>
-          <Text style={{ color: renk.aksan, fontWeight: "700", fontSize: 13 }}>Kategorileri düzenle</Text>
+          <Text style={{ color: renk.aksan, fontWeight: "700", fontSize: 13 }}>{_t("Kategorileri düzenle")}</Text>
         </Pressable>
       </View>
       <Text style={{ color: renk.textFaint, fontSize: 12.5, marginBottom: SP.md }}>
-        Her yatırım türüne ayrı aylık hedef koy; toplamları genel yatırım hedefini günceller.
+        {_t("Her yatırım türüne ayrı aylık hedef koy; toplamları genel yatırım hedefini günceller.")}
       </Text>
 
       {kategoriler.isLoading ? (
@@ -55,7 +57,7 @@ export function YatirimAltHedefler({ yatirim, tutarSor, bekle, onHata }: Props) 
       ) : yatirimKat.length === 0 ? (
         <View style={{ alignItems: "center", gap: SP.sm, paddingVertical: SP.sm }}>
           <Text style={{ color: renk.textMuted, fontSize: 13, textAlign: "center" }}>
-            Henüz yatırım kategorin yok. Altın, borsa, kripto, fon gibi hazır kategorileri ekleyebilirsin.
+            {_t("Henüz yatırım kategorin yok. Altın, borsa, kripto, fon gibi hazır kategorileri ekleyebilirsin.")}
           </Text>
           <Pressable
             onPress={() => bolumEkle.mutate("yatirim", { onError: onHata })}
@@ -65,7 +67,7 @@ export function YatirimAltHedefler({ yatirim, tutarSor, bekle, onHata }: Props) 
             {bolumEkle.isPending ? (
               <ActivityIndicator size="small" color={renk.aksanUstu} />
             ) : (
-              <Text style={{ color: renk.aksanUstu, fontWeight: "700" }}>Yatırım kategorilerini ekle</Text>
+              <Text style={{ color: renk.aksanUstu, fontWeight: "700" }}>{_t("Yatırım kategorilerini ekle")}</Text>
             )}
           </Pressable>
         </View>
@@ -80,7 +82,7 @@ export function YatirimAltHedefler({ yatirim, tutarSor, bekle, onHata }: Props) 
               <Pressable
                 key={k.id}
                 onPress={() =>
-                  tutarSor(`${k.name} — aylık hedef`, h?.hedef, (n) =>
+                  tutarSor(_t("{0} — aylık hedef", kategoriAdi(k.name)), h?.hedef, (n) =>
                     bekle(setGoal.mutateAsync({ tutar: n, kategori: k.name })),
                   )
                 }
@@ -111,12 +113,12 @@ export function YatirimAltHedefler({ yatirim, tutarSor, bekle, onHata }: Props) 
                         />
                       </View>
                       <Text style={{ color: renk.textMuted, fontSize: 11.5, marginTop: 3 }}>
-                        {turkceTutar(h.birikmis)} / {turkceTutar(h.hedef)} ₺
-                        {h.kalan > 0 ? `  ·  ${turkceTutar(h.kalan)} ₺ kaldı` : "  ·  hedefe ulaştın"}
+                        {paraYaz(h.birikmis)} / {paraYaz(h.hedef)}
+                        {h.kalan > 0 ? _t("  ·  {0} kaldı", paraYaz(h.kalan)) : _t("  ·  hedefe ulaştın")}
                       </Text>
                     </>
                   ) : (
-                    <Text style={{ color: renk.textFaint, fontSize: 12, marginTop: 2 }}>Hedef yok — dokunup ekle</Text>
+                    <Text style={{ color: renk.textFaint, fontSize: 12, marginTop: 2 }}>{_t("Hedef yok — dokunup ekle")}</Text>
                   )}
                 </View>
                 {h && (
@@ -149,10 +151,10 @@ export function YatirimAltHedefler({ yatirim, tutarSor, bekle, onHata }: Props) 
           <View style={{ flex: 1, gap: 6 }}>
             <Text style={{ color: renk.text, fontSize: 12.5, lineHeight: 18 }}>
               {fark < 0
-                ? `Alt hedeflerin toplamı (${turkceTutar(toplam)} ₺) genel yatırım hedefinden ${
-                    genel > 0 ? `(${turkceTutar(genel)} ₺) ` : ""
-                  }fazla.`
-                : `Genel hedefinin ${turkceTutar(fark)} ₺'si henüz bir yatırım türüne dağıtılmadı (alt hedefler toplamı ${turkceTutar(toplam)} ₺).`}
+                ? genel > 0
+                  ? _t("Alt hedeflerin toplamı ({0}) genel yatırım hedefinden ({1}) fazla.", paraYaz(toplam), paraYaz(genel))
+                  : _t("Alt hedeflerin toplamı ({0}) genel yatırım hedefinden fazla.", paraYaz(toplam))
+                : _t("Genel hedefinin {0} kadarı henüz bir yatırım türüne dağıtılmadı (alt hedefler toplamı {1}).", paraYaz(fark), paraYaz(toplam))}
             </Text>
             <Pressable
               onPress={() => setGoal.mutate(toplam, { onError: onHata })}
@@ -160,7 +162,7 @@ export function YatirimAltHedefler({ yatirim, tutarSor, bekle, onHata }: Props) 
               hitSlop={6}
             >
               <Text style={{ color: fark < 0 ? renk.warn : renk.aksan, fontWeight: "800", fontSize: 12.5 }}>
-                {setGoal.isPending ? "Güncelleniyor…" : `Genel hedefi ${turkceTutar(toplam)} ₺ yap`}
+                {setGoal.isPending ? _t("Güncelleniyor…") : _t("Genel hedefi {0} yap", paraYaz(toplam))}
               </Text>
             </Pressable>
           </View>

@@ -1,0 +1,55 @@
+{
+ "imza": "72139dd292589317bade50b38eabd3184cac61fa",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 4.600562688,
+  "text": " Yatırımların da burada. Çeyrek altını söyle, hedefin tamamlansın.",
+  "words": [
+   {
+    "word": "Yatırımların",
+    "start": 0.26,
+    "end": 0.9
+   },
+   {
+    "word": "da",
+    "start": 0.9,
+    "end": 0.98
+   },
+   {
+    "word": "burada.",
+    "start": 0.98,
+    "end": 1.7
+   },
+   {
+    "word": "Çeyrek",
+    "start": 1.7,
+    "end": 1.96
+   },
+   {
+    "word": "altını",
+    "start": 1.96,
+    "end": 2.36
+   },
+   {
+    "word": "söyle,",
+    "start": 2.36,
+    "end": 3.08
+   },
+   {
+    "word": "hedefin",
+    "start": 3.08,
+    "end": 3.34
+   },
+   {
+    "word": "tamamlansın.",
+    "start": 3.34,
+    "end": 4.58
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t4fhcte4jv6qs9fs7pqhp1"
+  }
+ }
+}

@@ -24,12 +24,13 @@ import { useMe } from "@/lib/queries";
 import { golge, R, SP, T, useRenkler } from "@/lib/theme";
 import type { HaneRol } from "@/lib/types";
 import { hataMesaji as hataMetni } from "@/lib/hata";
+import { _t, _tn } from "@/lib/dil";
 
-const ROL_ETIKET: Record<HaneRol, string> = {
-  owner: "Kurucu",
-  editor: "Düzenleyici",
-  viewer: "Görüntüleyici",
-};
+const ROL_ETIKET = (): Record<HaneRol, string> => ({
+  owner: _t("Kurucu"),
+  editor: _t("Düzenleyici"),
+  viewer: _t("Görüntüleyici"),
+});
 const ROL_SIRA: HaneRol[] = ["viewer", "editor"];
 
 function hataMesaji(e: unknown): string {
@@ -45,7 +46,7 @@ export default function HaneEkrani() {
   const uyeAdi =
     (session?.user?.user_metadata?.ad as string | undefined)?.trim() ||
     session?.user?.email?.split("@")[0] ||
-    "Üye";
+    _t("Üye");
   const pro = me.data?.plan === "pro";
 
   if (hane.isLoading) return <YuklemeHalkasi yukseklik={300} />;
@@ -75,28 +76,28 @@ function Hanesiz({ pro, uyeAdi }: { pro: boolean; uyeAdi: string }) {
   return (
     <>
       <Kart>
-        <Text style={[T.heading, { color: renk.text }]}>Hane Oluştur</Text>
+        <Text style={[T.heading, { color: renk.text }]}>{_t("Hane Oluştur")}</Text>
         <Text style={{ color: renk.textMuted, fontSize: 13, marginTop: 4, marginBottom: SP.md }}>
-          Aile üyeleri bir kodla katılır; harcamalar tek yerde birleşir.
+          {_t("Aile üyeleri bir kodla katılır; harcamalar tek yerde birleşir.")}
         </Text>
         {pro ? (
           <>
             <Alan
-              etiket="Hane adı"
+              etiket={_t("Hane adı")}
               value={ad}
               onChangeText={setAd}
-              placeholder="ör. Evimiz"
+              placeholder={_t("ör. Evimiz")}
               maxLength={40}
             />
             <View style={{ height: SP.md }} />
             <Buton
-              yazi="Oluştur"
+              yazi={_t("Oluştur")}
               yukleniyor={olustur.isPending}
               onPress={() =>
                 ad.trim() &&
                 olustur.mutate(
                   { ad: ad.trim(), uyeAdi },
-                  { onError: (e) => uyari("Oluşturulamadı", hataMesaji(e)) },
+                  { onError: (e) => uyari(_t("Oluşturulamadı"), hataMesaji(e)) },
                 )
               }
             />
@@ -106,22 +107,22 @@ function Hanesiz({ pro, uyeAdi }: { pro: boolean; uyeAdi: string }) {
             <View style={[s.proKutu, { backgroundColor: renk.aksanSoft }]}>
               <Ionicons name="lock-closed" size={16} color={renk.aksan} />
               <Text style={{ color: renk.aksan, fontSize: 13, flex: 1, fontWeight: "600" }}>
-                Hane oluşturmak Pro üyelik gerektirir. Bir haneye katılmak ücretsiz.
+                {_t("Hane oluşturmak Pro üyelik gerektirir. Bir haneye katılmak ücretsiz.")}
               </Text>
             </View>
             <View style={{ height: SP.sm }} />
-            <Buton yazi="Pro'ya Geç" onPress={() => router.push({ pathname: "/uyelik", params: { neden: "hane" } })} />
+            <Buton yazi={_t("Pro'ya Geç")} onPress={() => router.push({ pathname: "/uyelik", params: { neden: "hane" } })} />
           </>
         )}
       </Kart>
 
       <Kart>
-        <Text style={[T.heading, { color: renk.text }]}>Bir Haneye Katıl</Text>
+        <Text style={[T.heading, { color: renk.text }]}>{_t("Bir Haneye Katıl")}</Text>
         <Text style={{ color: renk.textMuted, fontSize: 13, marginTop: 4, marginBottom: SP.md }}>
-          Hane kurucusundan aldığın 6 haneli kodu gir.
+          {_t("Hane kurucusundan aldığın 6 haneli kodu gir.")}
         </Text>
         <Alan
-          etiket="Katılım kodu"
+          etiket={_t("Katılım kodu")}
           value={kod}
           onChangeText={(v) => setKod(v.toUpperCase())}
           placeholder="ABC234"
@@ -130,14 +131,14 @@ function Hanesiz({ pro, uyeAdi }: { pro: boolean; uyeAdi: string }) {
         />
         <View style={{ height: SP.md }} />
         <Buton
-          yazi="Katıl"
+          yazi={_t("Katıl")}
           varyant="ikincil"
           yukleniyor={katil.isPending}
           onPress={() =>
             kod.trim().length >= 4 &&
             katil.mutate(
               { kod: kod.trim(), uyeAdi },
-              { onError: (e) => uyari("Katılınamadı", hataMesaji(e)) },
+              { onError: (e) => uyari(_t("Katılınamadı"), hataMesaji(e)) },
             )
           }
         />
@@ -167,25 +168,25 @@ function Hanede({
 
   const kodKopyala = async () => {
     await Clipboard.setStringAsync(hane.kod);
-    uyari("Kopyalandı", `Katılım kodu: ${hane.kod}`);
+    uyari(_t("Kopyalandı"), _t("Katılım kodu: {0}", hane.kod));
   };
 
   const ayril = () => {
     const ben = hane.uyeler.find((u) => u.ben);
-    uyari("Haneden Ayrıl", "Kendi harcamaların artık paylaşılmayacak.", [
-      { yazi: "Vazgeç", stil: "vazgec" },
+    uyari(_t("Haneden Ayrıl"), _t("Kendi harcamaların artık paylaşılmayacak."), [
+      { yazi: _t("Vazgeç"), stil: "vazgec" },
       {
-        yazi: "Ayrıl",
+        yazi: _t("Ayrıl"),
         stil: "tehlike",
-        onPress: () => ben && cikarM.mutate(ben.user_id, { onError: (e) => uyari("Hata", hataMesaji(e)) }),
+        onPress: () => ben && cikarM.mutate(ben.user_id, { onError: (e) => uyari(_t("Hata"), hataMesaji(e)) }),
       },
     ]);
   };
 
   const sil = () =>
-    uyari("Haneyi Sil", "Hane silinecek, üyeler çıkarılacak. Kayıtlar silinmez.", [
-      { yazi: "Vazgeç", stil: "vazgec" },
-      { yazi: "Sil", stil: "tehlike", onPress: () => silM.mutate(undefined, { onError: (e) => uyari("Hata", hataMesaji(e)) }) },
+    uyari(_t("Haneyi Sil"), _t("Hane silinecek, üyeler çıkarılacak. Kayıtlar silinmez."), [
+      { yazi: _t("Vazgeç"), stil: "vazgec" },
+      { yazi: _t("Sil"), stil: "tehlike", onPress: () => silM.mutate(undefined, { onError: (e) => uyari(_t("Hata"), hataMesaji(e)) }) },
     ]);
 
   return (
@@ -193,19 +194,19 @@ function Hanede({
       <Kart>
         {adDuzenle && hane.owner ? (
           <>
-            <Alan etiket="Hane adı" value={yeniAd} onChangeText={setYeniAd} maxLength={40} />
+            <Alan etiket={_t("Hane adı")} value={yeniAd} onChangeText={setYeniAd} maxLength={40} />
             <View style={{ height: SP.sm }} />
             <View style={{ flexDirection: "row", gap: SP.sm }}>
               <View style={{ flex: 1 }}>
                 <Buton
-                  yazi="Kaydet"
+                  yazi={_t("Kaydet")}
                   yukleniyor={adM.isPending}
                   onPress={() =>
                     adM.mutate(yeniAd.trim(), { onSuccess: () => setAdDuzenle(false) })
                   }
                 />
               </View>
-              <Buton yazi="Vazgeç" varyant="hayalet" onPress={() => setAdDuzenle(false)} />
+              <Buton yazi={_t("Vazgeç")} varyant="hayalet" onPress={() => setAdDuzenle(false)} />
             </View>
           </>
         ) : (
@@ -219,38 +220,38 @@ function Hanede({
           </Pressable>
         )}
         <Text style={{ color: renk.textMuted, fontSize: 13, marginTop: 4 }}>
-          {hane.uyeler.length} kişi · ortak harcama görünümü
+          {_tn(hane.uyeler.length, "{0} kişi · ortak harcama görünümü")}
         </Text>
       </Kart>
 
       <Kart>
-        <Text style={[T.label, { color: renk.textMuted }]}>Katılım kodu</Text>
+        <Text style={[T.label, { color: renk.textMuted }]}>{_t("Katılım kodu")}</Text>
         <View style={s.kodSatir}>
           <Text style={[s.kod, { color: renk.text }]}>{hane.kod}</Text>
           <Pressable onPress={kodKopyala} style={[s.kodBtn, { backgroundColor: renk.aksan }]}>
             <Ionicons name="copy-outline" size={16} color={renk.aksanUstu} />
-            <Text style={{ color: renk.aksanUstu, fontWeight: "700", fontSize: 13 }}>Kopyala</Text>
+            <Text style={{ color: renk.aksanUstu, fontWeight: "700", fontSize: 13 }}>{_t("Kopyala")}</Text>
           </Pressable>
         </View>
         {hane.owner && (
           <Pressable
             onPress={() =>
-              uyari("Kodu Yenile", "Eski kod geçersiz olur.", [
-                { yazi: "Vazgeç", stil: "vazgec" },
-                { yazi: "Yenile", onPress: () => kodM.mutate(undefined) },
+              uyari(_t("Kodu Yenile"), _t("Eski kod geçersiz olur."), [
+                { yazi: _t("Vazgeç"), stil: "vazgec" },
+                { yazi: _t("Yenile"), onPress: () => kodM.mutate(undefined) },
               ])
             }
             disabled={kodM.isPending}
             style={{ marginTop: SP.sm, flexDirection: "row", alignItems: "center", gap: 6 }}
           >
-            <Text style={{ color: renk.aksan, fontSize: 13, fontWeight: "600" }}>Kodu yenile</Text>
+            <Text style={{ color: renk.aksan, fontSize: 13, fontWeight: "600" }}>{_t("Kodu yenile")}</Text>
             {kodM.isPending && <ActivityIndicator size={13} color={renk.aksan} />}
           </Pressable>
         )}
       </Kart>
 
       <View style={{ gap: SP.sm }}>
-        <Text style={[T.overline, { color: renk.textFaint, marginLeft: SP.xs }]}>ÜYELER</Text>
+        <Text style={[T.overline, { color: renk.textFaint, marginLeft: SP.xs }]}>{_t("ÜYELER")}</Text>
         {hane.uyeler.map((u) => (
           <View key={u.user_id} style={[s.uye, { backgroundColor: renk.card }, golge(1)]}>
             <View style={[s.uyeDaire, { backgroundColor: renk.aksanSoft }]}>
@@ -259,9 +260,9 @@ function Hanede({
             <View style={{ flex: 1 }}>
               <Text style={{ color: renk.text, fontWeight: "600", fontSize: 14.5 }}>
                 {u.ad}
-                {u.ben ? "  (sen)" : ""}
+                {u.ben ? _t("  (sen)") : ""}
               </Text>
-              <Text style={{ color: renk.textFaint, fontSize: 12 }}>{ROL_ETIKET[u.rol]}</Text>
+              <Text style={{ color: renk.textFaint, fontSize: 12 }}>{ROL_ETIKET()[u.rol]}</Text>
             </View>
             {hane.owner && !u.ben && (
               <View style={{ flexDirection: "row", gap: SP.sm, alignItems: "center" }}>
@@ -281,9 +282,9 @@ function Hanede({
                 </Pressable>
                 <Pressable
                   onPress={() =>
-                    uyari("Üyeyi Çıkar", `${u.ad} haneden çıkarılsın mı?`, [
-                      { yazi: "Vazgeç", stil: "vazgec" },
-                      { yazi: "Çıkar", stil: "tehlike", onPress: () => cikarM.mutate(u.user_id) },
+                    uyari(_t("Üyeyi Çıkar"), _t("{0} haneden çıkarılsın mı?", u.ad), [
+                      { yazi: _t("Vazgeç"), stil: "vazgec" },
+                      { yazi: _t("Çıkar"), stil: "tehlike", onPress: () => cikarM.mutate(u.user_id) },
                     ])
                   }
                   disabled={cikarM.isPending}
@@ -303,9 +304,9 @@ function Hanede({
 
       <View style={{ marginTop: SP.md }}>
         {hane.owner ? (
-          <Buton yazi="Haneyi Sil" varyant="hayalet" onPress={sil} yukleniyor={silM.isPending} />
+          <Buton yazi={_t("Haneyi Sil")} varyant="hayalet" onPress={sil} yukleniyor={silM.isPending} />
         ) : (
-          <Buton yazi="Haneden Ayrıl" varyant="hayalet" onPress={ayril} yukleniyor={cikarM.isPending} />
+          <Buton yazi={_t("Haneden Ayrıl")} varyant="hayalet" onPress={ayril} yukleniyor={cikarM.isPending} />
         )}
       </View>
     </>

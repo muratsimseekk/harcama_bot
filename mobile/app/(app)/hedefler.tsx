@@ -12,7 +12,6 @@ import { YatirimAltHedefler } from "@/components/YatirimAltHedefler";
 import { YuklemeHalkasi } from "@/components/YuklemeHalkasi";
 import { kategoriIkon } from "@/lib/kategoriIkon";
 import { useKategoriRenk } from "@/lib/kategoriRenk";
-import { turkceTutar } from "@/lib/format";
 import { useLimitHedef } from "@/lib/limitHedef";
 import {
   useBudgets,
@@ -24,6 +23,8 @@ import {
 import { FONT, R, SP, T, useRenkler } from "@/lib/theme";
 import { type LimitTur, TIP_ETIKET, type Tip } from "@/lib/types";
 import { hataMesaji } from "@/lib/hata";
+import { _t } from "@/lib/dil";
+import { anaPara, paraYaz, SEMBOL } from "@/lib/paraBirimi";
 
 // Yatırım kategorileri üst sınır (limit) değil hedef alır → "Yatırım hedeflerin" kartında.
 const TIPLER: Tip[] = ["kisisel", "isletme"];
@@ -32,7 +33,7 @@ export default function Hedefler() {
   const renk = useRenkler();
   const uyari = useUyari();
   const router = useRouter();
-  const ozet = useSummary("month", undefined, "TRY"); // limitler/hedefler TL
+  const ozet = useSummary("month", undefined, anaPara()); // limitler/hedefler ana parada (kur çevirisiz)
   const butceler = useBudgets();
   const kategoriler = useCategories();
   const setBudget = useSetBudget();
@@ -40,7 +41,7 @@ export default function Hedefler() {
 
   const hataGoster = {
     onError: (e: unknown) =>
-      uyari("Kaydedilemedi", hataMesaji(e, undefined, { ekran: "hedefler" })),
+      uyari(_t("Kaydedilemedi"), hataMesaji(e, undefined, { ekran: "hedefler" })),
   };
   // Tutar penceresi işlem bitene kadar açık kalır (Kaydet'te dönen daire) — hata
   // uyarısı burada gösterildiği için promise reddedilmez.
@@ -67,7 +68,7 @@ export default function Hedefler() {
 
   return (
     <EkranBasligi
-      baslik="Hedefler"
+      baslik={_t("Hedefler")}
       onRefresh={() => Promise.all([ozet.refetch(), butceler.refetch()])}
     >
       {/* Yatırım hedefi */}
@@ -75,20 +76,20 @@ export default function Hedefler() {
         <View style={s.yatirimSatir}>
           <HedefHalkasi oran={yatirim?.oran ?? 0} ikon="trending-up-outline" boyut={92} />
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={[s.kEtiket, { color: renk.aksanUstu }]}>Aylık yatırım hedefi</Text>
+            <Text style={[s.kEtiket, { color: renk.aksanUstu }]}>{_t("Aylık yatırım hedefi")}</Text>
             <Text style={[s.kDeger, { color: renk.aksanUstu }]}>
-              {yatirim && yatirim.hedef > 0 ? `${turkceTutar(yatirim.hedef)} ₺` : "belirlenmedi"}
+              {yatirim && yatirim.hedef > 0 ? `${paraYaz(yatirim.hedef)}` : _t("belirlenmedi")}
             </Text>
             <Text style={[s.kAlt, { color: renk.aksanUstu }]}>
-              Bu ay biriken: {turkceTutar(yatirim?.birikmis ?? 0)} ₺
-              {yatirim && yatirim.hedef > 0 ? ` · kalan ${turkceTutar(yatirim.kalan)} ₺` : ""}
+              {_t("Bu ay biriken: {0}", paraYaz(yatirim?.birikmis ?? 0))}
+              {yatirim && yatirim.hedef > 0 ? _t(" · kalan {0}", paraYaz(yatirim.kalan)) : ""}
             </Text>
             <Pressable
-              onPress={() => tutarSor("Yatırım hedefi", yatirim?.hedef, (n) => bekle(setGoal.mutateAsync(n)))}
+              onPress={() => tutarSor(_t("Yatırım hedefi"), yatirim?.hedef, (n) => bekle(setGoal.mutateAsync(n)))}
               style={[s.miniBtn, { backgroundColor: renk.aksanSoft }]}
             >
               <Text style={{ color: renk.text, fontSize: 12.5, fontWeight: "700" }}>
-                {yatirim && yatirim.hedef > 0 ? "Değiştir" : "Belirle"}
+                {yatirim && yatirim.hedef > 0 ? _t("Değiştir") : _t("Belirle")}
               </Text>
             </Pressable>
           </View>
@@ -100,16 +101,16 @@ export default function Hedefler() {
       {/* Genel aylık harcama hedefi */}
       <Kart>
         <View style={s.genelUst}>
-          <Text style={[T.heading, { color: renk.text }]}>Aylık harcama sınırı</Text>
+          <Text style={[T.heading, { color: renk.text }]}>{_t("Aylık harcama sınırı")}</Text>
           <Pressable
             onPress={() =>
-              tutarSor("Aylık harcama sınırı", genel?.limit_amount, (n) =>
+              tutarSor(_t("Aylık harcama sınırı"), genel?.limit_amount, (n) =>
                 bekle(setBudget.mutateAsync({ kapsam: "genel", limit_amount: n })),
               )
             }
           >
             <Text style={{ color: renk.aksan, fontWeight: "700", fontSize: 13 }}>
-              {genel ? "Değiştir" : "Belirle"}
+              {genel ? _t("Değiştir") : _t("Belirle")}
             </Text>
           </Pressable>
         </View>
@@ -126,27 +127,27 @@ export default function Hedefler() {
               />
             </View>
             <Text style={{ color: renk.textMuted, fontSize: 12.5, marginTop: 6 }}>
-              {turkceTutar(genelH.harcanan)} / {turkceTutar(genelH.limit)} ₺ · %{Math.round(genelH.oran)}
+              {paraYaz(genelH.harcanan)} / {paraYaz(genelH.limit)} · %{Math.round(genelH.oran)}
             </Text>
           </>
         ) : (
           <Text style={{ color: renk.textFaint, fontSize: 13, marginTop: 4 }}>
-            Ay boyunca toplam harcama üst sınırı koy; sınıra yaklaşınca bildirim gelsin.
+            {_t("Ay boyunca toplam harcama üst sınırı koy; sınıra yaklaşınca bildirim gelsin.")}
           </Text>
         )}
       </Kart>
 
       {/* Kategori limitleri */}
       <View style={s.katBaslikSatir}>
-        <Text style={[T.heading, { color: renk.text }]}>Kategori limit ve hedefleri</Text>
+        <Text style={[T.heading, { color: renk.text }]}>{_t("Kategori limit ve hedefleri")}</Text>
         <Pressable onPress={() => router.navigate("/kategori-yonet")}>
-          <Text style={{ color: renk.aksan, fontWeight: "700", fontSize: 13 }}>Kategorileri düzenle</Text>
+          <Text style={{ color: renk.aksan, fontWeight: "700", fontSize: 13 }}>{_t("Kategorileri düzenle")}</Text>
         </Pressable>
       </View>
 
       <Sekmeli
         secenekler={TIPLER}
-        etiket={(t) => TIP_ETIKET[t]}
+        etiket={(t) => TIP_ETIKET()[t]}
         secili={katTip}
         onSec={setKatTip}
         kucuk
@@ -157,7 +158,7 @@ export default function Hedefler() {
         {!katYukleniyor &&
           (kategoriler.data ?? []).filter((k) => k.tip === katTip).length === 0 && (
             <Text style={{ color: renk.textFaint, fontSize: 13, paddingVertical: SP.md, textAlign: "center" }}>
-              Bu türde kategori yok.
+              {_t("Bu türde kategori yok.")}
             </Text>
           )}
         {!katYukleniyor &&
@@ -176,12 +177,12 @@ export default function Hedefler() {
               autoFocus
               defaultValue={dialog?.deger}
               onChangeText={(v) => dialog && setDialog({ ...dialog, deger: v })}
-              placeholder="₺ tutar"
+              placeholder={_t("{0} tutar", SEMBOL[anaPara()])}
               placeholderTextColor={renk.textFaint}
             />
             <View style={{ flexDirection: "row", gap: SP.sm }}>
               <Pressable style={[s.dialogBtn, { borderColor: renk.border }]} onPress={dialogKapat}>
-                <Text style={{ color: renk.textMuted, fontWeight: "700" }}>Vazgeç</Text>
+                <Text style={{ color: renk.textMuted, fontWeight: "700" }}>{_t("Vazgeç")}</Text>
               </Pressable>
               <Pressable
                 style={[s.dialogBtn, { backgroundColor: renk.aksan }]}
@@ -199,7 +200,7 @@ export default function Hedefler() {
                 {kaydediliyor ? (
                   <ActivityIndicator size="small" color={renk.aksanUstu} />
                 ) : (
-                  <Text style={{ color: renk.aksanUstu, fontWeight: "700" }}>Kaydet</Text>
+                  <Text style={{ color: renk.aksanUstu, fontWeight: "700" }}>{_t("Kaydet")}</Text>
                 )}
               </Pressable>
             </View>
@@ -224,7 +225,7 @@ function KategoriKuralSatiri({ ad }: { ad: string }) {
   const oran = m?.oran ?? 0;
   const kalan = m ? m.tutar - m.harcanan : 0;
   const barRenk = hedefMi ? renk.success : oran >= 100 ? renk.danger : oran >= 80 ? renk.warn : renk.aksan;
-  const hata = (e: unknown) => uyari("Kaydedilemedi", hataMesaji(e, undefined, { ekran: "hedefler" }));
+  const hata = (e: unknown) => uyari(_t("Kaydedilemedi"), hataMesaji(e, undefined, { ekran: "hedefler" }));
 
   return (
     <>
@@ -247,7 +248,7 @@ function KategoriKuralSatiri({ ad }: { ad: string }) {
               {m && (
                 <View style={[s.turEtiket, { backgroundColor: hedefMi ? renk.success + "22" : renk.cardAlt }]}>
                   <Text style={{ color: hedefMi ? renk.success : renk.textMuted, fontSize: 10.5, fontWeight: "800" }}>
-                    {hedefMi ? "HEDEF" : "LİMİT"}
+                    {hedefMi ? _t("HEDEF") : _t("LİMİT")}
                   </Text>
                 </View>
               )}
@@ -267,22 +268,22 @@ function KategoriKuralSatiri({ ad }: { ad: string }) {
                 />
               </View>
               <Text style={{ color: renk.textMuted, fontSize: 11.5, marginTop: 3 }}>
-                {turkceTutar(m.harcanan)} / {turkceTutar(m.tutar)} ₺
+                {paraYaz(m.harcanan)} / {paraYaz(m.tutar)}
                 <Text style={{ color: !hedefMi && kalan < 0 ? renk.danger : hedefMi && kalan <= 0 ? renk.success : renk.textMuted }}>
                   {"  ·  "}
                   {hedefMi
                     ? kalan > 0
-                      ? `hedefe ${turkceTutar(kalan)} ₺ kaldı`
-                      : "hedefe ulaştın 🎉"
+                      ? _t("hedefe {0} kaldı", paraYaz(kalan))
+                      : _t("hedefe ulaştın 🎉")
                     : kalan >= 0
-                      ? `${turkceTutar(kalan)} ₺ kaldı`
-                      : `${turkceTutar(-kalan)} ₺ aşıldı`}
+                      ? _t("{0} kaldı", paraYaz(kalan))
+                      : _t("{0} aşıldı", paraYaz(-kalan))}
                 </Text>
               </Text>
             </>
           ) : (
             <Text style={{ color: renk.textFaint, fontSize: 12, marginTop: 2 }}>
-              Limit ya da hedef yok — dokunup ekle
+              {_t("Limit ya da hedef yok — dokunup ekle")}
             </Text>
           )}
         </View>
@@ -311,7 +312,7 @@ function KategoriKuralSatiri({ ad }: { ad: string }) {
       </Pressable>
       <TutarDialog
         acik={acik}
-        baslik={`${ad} — aylık ${tur === "hedef" ? "hedef" : "limit"}`}
+        baslik={tur === "hedef" ? _t("{0} — aylık hedef", ad) : _t("{0} — aylık limit", ad)}
         baslangic={m?.tutar}
         tur={tur}
         onTur={setTur}

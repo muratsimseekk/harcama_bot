@@ -10,19 +10,20 @@ import { type Aralik, kisaTarih, TarihAraligi, varsayilanAralik } from "@/compon
 import { LimitHedefKarti } from "@/components/LimitHedefKarti";
 import { YuklemeHalkasi } from "@/components/YuklemeHalkasi";
 import { useDisaAktar } from "@/lib/disaAktar";
-import { tarihEtiket, tutarKisa } from "@/lib/format";
-import { islemTutari, paraMetni, usePara } from "@/lib/paraBirimi";
+import { ayKisa, tarihEtiket, tutarKisa, yuzde } from "@/lib/format";
+import { kategoriAdi } from "@/lib/kategoriAdi";
+import { islemTutari, paraMetni, usePara, anaPara } from "@/lib/paraBirimi";
 import { useIslemSil } from "@/lib/islemSil";
 import { useKategoriKiyas, useKategoriTrend, useSummary, useTransactions } from "@/lib/queries";
 import { R, SP, T, useRenkler } from "@/lib/theme";
 import { MASKE, useGizli } from "@/lib/tutarGizle";
 import type { Granularity, Islem, Yon } from "@/lib/types";
+import { _t, _tn } from "@/lib/dil";
 
 type Sekme = Granularity | "ozel";
 const SEKMELER: Sekme[] = ["week", "month", "year", "ozel"];
-const ETIKET: Record<Sekme, string> = { week: "Haftalık", month: "Aylık", year: "Yıllık", ozel: "Özel" };
+const ETIKET = (): Record<Sekme, string> => ({ week: _t("Haftalık"), month: _t("Aylık"), year: _t("Yıllık"), ozel: _t("Özel") });
 const SAYFA = 50; // işlem listesi parça büyüklüğü
-const AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 
 /**
  * Bir kategorinin (ya da katlanmış "Diğer"in) seçilen dönemdeki kayıtları + önceki döneme
@@ -83,10 +84,10 @@ export default function KategoriDetay() {
   }, [kiyas.data, kategoriler, yon]);
 
   // Kıyas gelmeden: listedeki kayıtlardan (döviz modunda çevrilemeyen varsa TL)
-  const dovizli = para !== "TRY" && kayitlar.every((x) => x.cevrilmis != null);
+  const dovizli = para !== anaPara() && kayitlar.every((x) => x.cevrilmis != null);
   const yedekToplam = kayitlar.reduce((t, x) => t + (dovizli ? islemTutari(x, para).deger : x.tutar), 0);
   const toplam = kiyasOzet?.tutar ?? yedekToplam;
-  const toplamPara = kiyasOzet ? para : dovizli ? para : "TRY";
+  const toplamPara = kiyasOzet ? para : dovizli ? para : anaPara();
 
   const [gosterilen, setGosterilen] = useState(SAYFA);
   useEffect(() => setGosterilen(SAYFA), [bas, bit]);
@@ -112,7 +113,7 @@ export default function KategoriDetay() {
   // Limit/hedef önerisi: içinde bulunulan ay hariç son 3 tam ayın ortalaması (TL'de — limitler TL)
   const tamAylar = aylar.slice(-4, -1);
   const ortalama3 =
-    para === "TRY" && tamAylar.length ? tamAylar.reduce((t, a) => t + a.tutar, 0) / tamAylar.length : 0;
+    para === anaPara() && tamAylar.length ? tamAylar.reduce((t, a) => t + a.tutar, 0) / tamAylar.length : 0;
   const vurgu = yon === "gelir" ? renk.success : renk.aksan;
 
   return (
@@ -128,7 +129,7 @@ export default function KategoriDetay() {
       }
     >
       <Stack.Screen options={{ title: String(p.ad) }} />
-      <Sekmeli secenekler={SEKMELER} etiket={(x) => ETIKET[x]} secili={sekme} onSec={setSekme} kucuk />
+      <Sekmeli secenekler={SEKMELER} etiket={(x) => ETIKET()[x]} secili={sekme} onSec={setSekme} kucuk />
 
       {ozel && (
         <Kart>
@@ -142,16 +143,16 @@ export default function KategoriDetay() {
         )}
         <Text style={[s.etiket, { color: renk.textMuted }]}>
           {bas && bit ? `${kisaTarih(bas)} – ${kisaTarih(bit)}` : "…"} ·{" "}
-          {yon === "gelir" ? "toplam gelir" : "toplam harcama"}
+          {yon === "gelir" ? _t("toplam gelir") : _t("toplam harcama")}
         </Text>
         <Text style={[s.toplam, { color: yon === "gelir" ? renk.success : renk.text }]}>
           {paraMetni(toplam, toplamPara)}
         </Text>
-        <Text style={[s.adet, { color: renk.textFaint }]}>{kiyasOzet?.adet ?? kayitlar.length} kayıt</Text>
+        <Text style={[s.adet, { color: renk.textFaint }]}>{_tn(kiyasOzet?.adet ?? kayitlar.length, "{0} kayıt")}</Text>
         {kiyasOzet && (
           <View style={[s.kiyas, { borderTopColor: renk.hairline }]}>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: renk.textMuted, fontSize: 12.5, fontWeight: "600" }}>Önceki dönem</Text>
+              <Text style={{ color: renk.textMuted, fontSize: 12.5, fontWeight: "600" }}>{_t("Önceki dönem")}</Text>
               <Text style={{ color: renk.textFaint, fontSize: 12 }}>
                 {kisaTarih(kiyasOzet.obas)} – {kisaTarih(kiyasOzet.obit)}
               </Text>
@@ -166,10 +167,10 @@ export default function KategoriDetay() {
 
       {/* Yalnız bu kategorinin, seçili aralıktaki dökümü (Haftalık/Aylık/Yıllık/Özel) */}
       <DisaAktarButonu
-        yazi={`${String(p.ad)} dökümünü indir`}
+        yazi={_t("{0} dökümünü indir", kategoriAdi(String(p.ad)))}
         aralik={bas && bit ? `${kisaTarih(bas)} – ${kisaTarih(bit)}` : ""}
         aktariliyor={aktariliyor}
-        onPress={() => disaAktarSor(bas, bit, { filtre: { kategoriler, yon }, baslik: String(p.ad) })}
+        onPress={() => disaAktarSor(bas, bit, { filtre: { kategoriler, yon }, baslik: kategoriAdi(String(p.ad)) })}
       />
 
       {tekKategori && (
@@ -177,9 +178,9 @@ export default function KategoriDetay() {
       )}
 
       <Kart>
-        <Text style={[T.heading, { color: renk.text }]}>Son 6 ay</Text>
+        <Text style={[T.heading, { color: renk.text }]}>{_t("Son 6 ay")}</Text>
         <Text style={{ color: renk.textFaint, fontSize: 12, marginTop: 2, marginBottom: SP.md }}>
-          Her ay bir önceki aya göre değişim
+          {_t("Her ay bir önceki aya göre değişim")}
         </Text>
         {!trend.data ? (
           <YuklemeHalkasi boyut={40} yukseklik={150} />
@@ -207,7 +208,7 @@ export default function KategoriDetay() {
                     />
                   </View>
                   <Text style={{ color: son ? renk.text : renk.textMuted, fontSize: 12, fontWeight: "700" }}>
-                    {AYLAR[ay]}
+                    {ayKisa(ay)}
                   </Text>
                   <Text
                     style={{
@@ -221,7 +222,7 @@ export default function KategoriDetay() {
                             : renk.danger,
                     }}
                   >
-                    {a.degisim == null ? "·" : `${a.degisim > 0 ? "↑" : a.degisim < 0 ? "↓" : ""}%${Math.round(Math.abs(a.degisim))}`}
+                    {a.degisim == null ? "·" : `${a.degisim > 0 ? "↑" : a.degisim < 0 ? "↓" : ""}${yuzde(Math.abs(a.degisim))}`}
                   </Text>
                 </View>
               );
@@ -231,7 +232,7 @@ export default function KategoriDetay() {
       </Kart>
 
       {yukleniyor ? (
-        <YuklemeHalkasi boyut={64} yukseklik={190} yazi="Kayıtlar yükleniyor" />
+        <YuklemeHalkasi boyut={64} yukseklik={190} yazi={_t("Kayıtlar yükleniyor")} />
       ) : (
         <View>
           {bolumler.map(([tarih, gunluk]) => (
@@ -253,13 +254,13 @@ export default function KategoriDetay() {
               style={[s.dahaFazla, { borderColor: renk.border, backgroundColor: renk.card }]}
             >
               <Text style={{ color: renk.text, fontWeight: "700" }}>
-                Daha fazla göster ({tumIslemler.length - gosterilen} kayıt daha)
+                {_tn(tumIslemler.length - gosterilen, "Daha fazla göster ({0} kayıt daha)")}
               </Text>
             </Pressable>
           )}
           {bolumler.length === 0 && (
             <Text style={[T.body, { color: renk.textFaint, textAlign: "center", paddingVertical: SP.xl }]}>
-              Bu dönemde kayıt yok.
+              {_t("Bu dönemde kayıt yok.")}
             </Text>
           )}
         </View>

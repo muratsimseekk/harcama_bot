@@ -17,6 +17,7 @@ import {
 import { FONT, R, SP, T, useRenkler } from "@/lib/theme";
 import { KATEGORI_TIP_ETIKET, type Kategori, type KategoriTip } from "@/lib/types";
 import { hataMesaji } from "@/lib/hata";
+import { _t } from "@/lib/dil";
 
 const TIPLER: KategoriTip[] = ["kisisel", "isletme", "yatirim", "gelir"];
 
@@ -43,7 +44,7 @@ export default function KategoriYonet() {
           setAd("");
           setKelimeler("");
         },
-        onError: (e) => uyari("Eklenemedi", hataMesaji(e)),
+        onError: (e) => uyari(_t("Eklenemedi"), hataMesaji(e)),
       },
     );
   }
@@ -55,27 +56,27 @@ export default function KategoriYonet() {
       <View style={[s.form, { backgroundColor: renk.aksanSoft }]}>
         <TextInput
           style={[s.input, { color: renk.text, backgroundColor: renk.bg }]}
-          placeholder="Yeni kategori adı"
+          placeholder={_t("Yeni kategori adı")}
           placeholderTextColor={renk.textFaint}
           value={ad}
           onChangeText={setAd}
         />
-        <Sekmeli secenekler={TIPLER} etiket={(t) => KATEGORI_TIP_ETIKET[t]} secili={tip} onSec={setTip} kucuk />
+        <Sekmeli secenekler={TIPLER} etiket={(t) => KATEGORI_TIP_ETIKET()[t]} secili={tip} onSec={setTip} kucuk />
         <TextInput
           style={[s.input, { color: renk.text, backgroundColor: renk.bg }]}
-          placeholder="anahtar kelimeler (virgülle): elektrik, su, aidat"
+          placeholder={_t("anahtar kelimeler (virgülle): elektrik, su, aidat")}
           placeholderTextColor={renk.textFaint}
           value={kelimeler}
           onChangeText={setKelimeler}
         />
-        <Buton yazi="Ekle" onPress={ekle} yukleniyor={olustur.isPending} />
+        <Buton yazi={_t("Ekle")} onPress={ekle} yukleniyor={olustur.isPending} />
       </View>
 
       {TIPLER.map((t) => {
         const grup = grupla(t);
         return (
           <View key={t} style={{ gap: SP.sm }}>
-            <Text style={[T.overline, { color: renk.textFaint, marginTop: SP.sm }]}>{KATEGORI_TIP_ETIKET[t]}</Text>
+            <Text style={[T.overline, { color: renk.textFaint, marginTop: SP.sm }]}>{KATEGORI_TIP_ETIKET()[t]}</Text>
             {grup.length > 0 ? (
               grup.map((k) => <Satir key={k.id} kat={k} />)
             ) : (
@@ -90,7 +91,7 @@ export default function KategoriYonet() {
                   <Ionicons name="add-circle-outline" size={17} color={renk.aksan} />
                 )}
                 <Text style={{ color: renk.aksan, fontSize: 13.5, fontWeight: "700" }}>
-                  {KATEGORI_TIP_ETIKET[t]} kategorilerini ekle
+                  {_t("{0} kategorilerini ekle", KATEGORI_TIP_ETIKET()[t])}
                 </Text>
               </Pressable>
             )}
@@ -151,9 +152,9 @@ function Satir({ kat }: { kat: Kategori }) {
         </Pressable>
         <Pressable
           onPress={() =>
-            uyari("Sil", `"${kat.name}" silinsin mi? (kayıtlar etkilenmez)`, [
-              { yazi: "Vazgeç", stil: "vazgec" },
-              { yazi: "Sil", stil: "tehlike", onPress: () => sil.mutate(kat.id) },
+            uyari(_t("Sil"), _t("\"{0}\" silinsin mi? (kayıtlar etkilenmez)", kat.name), [
+              { yazi: _t("Vazgeç"), stil: "vazgec" },
+              { yazi: _t("Sil"), stil: "tehlike", onPress: () => sil.mutate(kat.id) },
             ])
           }
           disabled={sil.isPending}
@@ -173,7 +174,7 @@ function Satir({ kat }: { kat: Kategori }) {
           value={kelime}
           onChangeText={setKelime}
           autoFocus
-          placeholder="anahtar kelimeler, virgülle"
+          placeholder={_t("anahtar kelimeler, virgülle")}
           placeholderTextColor={renk.textFaint}
           onBlur={() => {
             patch.mutate({ id: kat.id, body: { keywords: kelimeAyir(kelime) } });
@@ -183,7 +184,7 @@ function Satir({ kat }: { kat: Kategori }) {
       ) : (
         <Pressable onPress={() => setKelimeDuzenle(true)} hitSlop={6} style={{ marginLeft: 40 }}>
           <Text style={{ color: renk.textFaint, fontSize: 12 }}>
-            {kelimeler.length ? kelimeler.join(", ") : "+ anahtar kelime ekle"}
+            {kelimeler.length ? kelimeler.join(", ") : _t("+ anahtar kelime ekle")}
           </Text>
         </Pressable>
       )}

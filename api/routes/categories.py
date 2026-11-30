@@ -14,6 +14,7 @@ from api.schemas import (
     KategoriOlusturIstek,
 )
 from core import repo
+from core.dil import t
 from core.summary import ALT_HEDEF_ON
 
 logger = logging.getLogger(__name__)
@@ -53,7 +54,7 @@ async def olustur(user_id: CurrentUser, istek: KategoriOlusturIstek) -> Kategori
         )
     except Exception as e:
         raise HTTPException(
-            status.HTTP_409_CONFLICT, "Bu bölümde bu isimde bir kategori zaten var"
+            status.HTTP_409_CONFLICT, t("Bu bölümde bu isimde bir kategori zaten var")
         ) from e
     return KategoriModel.from_cat(cat)
 
@@ -61,7 +62,7 @@ async def olustur(user_id: CurrentUser, istek: KategoriOlusturIstek) -> Kategori
 async def _sahiplik(cat_id: str, user_id: str):
     cat = await repo.category_get(cat_id)
     if not cat or cat.user_id != user_id:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kategori bulunamadı")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, t("Kategori bulunamadı"))
     return cat
 
 
@@ -72,10 +73,10 @@ async def guncelle(
     eski = await _sahiplik(cat_id, user_id)
     kolonlar = istek.kolonlar()
     if not kolonlar:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Değişecek alan yok")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, t("Değişecek alan yok"))
     guncel = await repo.category_update(cat_id, kolonlar)
     if not guncel:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kategori bulunamadı")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, t("Kategori bulunamadı"))
     # Yatırım alt hedefi kategori adına bağlı: ad değişince hedef taşınsın, kategori
     # başka bölüme geçince hedef silinsin (genel hedef de senkronlanır).
     try:

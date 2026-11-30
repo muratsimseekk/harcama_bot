@@ -7,14 +7,27 @@ from __future__ import annotations
 
 import calendar
 from datetime import date, datetime, timedelta
+from contextvars import ContextVar
 from typing import Literal
 from zoneinfo import ZoneInfo
 
 from core.config import settings
+from core.dil import aktif_dil
 
 Donem = Literal["week", "month", "year"]
 
 TZ = ZoneInfo(settings.TIMEZONE)
+# İsteği yapan cihazın saat dilimi (mobil `X-Saat-Dilimi` gönderir; bkz api.main). "Bugün" ve
+# "dün" kullanıcının yerel gününe göre hesaplanır. Başlık yoksa İstanbul.
+_tz: ContextVar[ZoneInfo] = ContextVar("saat_dilimi", default=TZ)
+
+
+def saat_dilimi_ayarla(ad: str | None) -> None:
+    """Geçerli bir IANA adı ('America/New_York') verilirse isteğin saat dilimi olur."""
+    try:
+        _tz.set(ZoneInfo(ad) if ad else TZ)
+    except Exception:
+        _tz.set(TZ)
 
 AYLAR_TR = {
     1: "Ocak", 2: "Şubat", 3: "Mart", 4: "Nisan",
@@ -22,21 +35,28 @@ AYLAR_TR = {
     9: "Eylül", 10: "Ekim", 11: "Kasım", 12: "Aralık",
 }
 AYLAR_TR_TERS = {ad.lower(): no for no, ad in AYLAR_TR.items()}
+AYLAR_EN = {
+    1: "January", 2: "February", 3: "March", 4: "April", 5: "May", 6: "June",
+    7: "July", 8: "August", 9: "September", 10: "October", 11: "November", 12: "December",
+}
 
 GUNLER_TR = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 
 
 def now() -> datetime:
-    """Şu anki İstanbul zamanı (tz-aware)."""
-    return datetime.now(TZ)
+    """Kullanıcının saat dilimindeki şu an (tz-aware; varsayılan İstanbul)."""
+    return datetime.now(_tz.get())
 
 
 def today() -> date:
     return now().date()
 
 
-def gun_adi(d: date) -> str:
-    return GUNLER_TR[d.weekday()]
+GUNLER_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def gun_adi(d: date, dil: str = "tr") -> str:
+    return (GUNLER_EN if dil == "en" else GUNLER_TR)[d.weekday()]
 
 
 def sayfa_adi(d: date) -> str:
@@ -78,6 +98,27 @@ def ay_coz(ay_str: str, bugun: date | None = None) -> tuple[int, int]:
         if ad in s:
             return no, yil
     return bugun.month, bugun.year
+
+
+_YUZDE_BIRLER = {1: "i", 2: "si", 3: "ü", 4: "ü", 5: "i", 6: "sı", 7: "si", 8: "i", 9: "u"}
+_YUZDE_ONLAR = {1: "u", 2: "si", 3: "u", 4: "ı", 5: "si", 6: "ı", 7: "i", 8: "i", 9: "ı"}
+
+
+def yuzde(n: float) -> str:
+    """Yüzde + Türkçe iyelik eki, okunuşa göre: 96 → '%96'sı', 84 → '%84'ü', 100 → '%100'ü'."""
+    k = round(n)
+    m = abs(k)
+    if m == 0:
+        ek = "ı"
+    elif m % 10:
+        ek = _YUZDE_BIRLER[m % 10]
+    elif m % 100:
+        ek = _YUZDE_ONLAR[(m // 10) % 10]
+    elif m % 1000:
+        ek = "ü"  # yüz
+    else:
+        ek = "i"  # bin
+    return f"%{k}'{ek}"
 
 
 def turkce_tutar(x: float) -> str:
@@ -129,6 +170,8 @@ def son_aylar_araligi(aylar: int, ref: date) -> tuple[date, date]:
 
 
 def donem_etiket(period: Donem, ref: date) -> str:
+    if aktif_dil() == "en":
+        return _donem_etiket_en(period, ref)
     if period == "week":
         b, s = hafta_araligi(ref)
         if b.month == s.month:
@@ -137,3 +180,14 @@ def donem_etiket(period: Donem, ref: date) -> str:
     if period == "year":
         return str(ref.year)
     return f"{AYLAR_TR[ref.month]} {ref.year}"
+
+
+def _donem_etiket_en(period: Donem, ref: date) -> str:
+    if period == "week":
+        b, s = hafta_araligi(ref)
+        if b.month == s.month:
+            return f"{AYLAR_EN[b.month]} {b.day}–{s.day}, {b.year}"
+        return f"{AYLAR_EN[b.month]} {b.day} – {AYLAR_EN[s.month]} {s.day}"
+    if period == "year":
+        return str(ref.year)
+    return f"{AYLAR_EN[ref.month]} {ref.year}"

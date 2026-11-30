@@ -13,9 +13,12 @@ import { SP, useRenkler } from "@/lib/theme";
 import { DEV_NOAUTH } from "@/app/_layout";
 import { hataMesaji } from "@/lib/hata";
 import { DESTEK_EPOSTA } from "@/lib/yasal";
+import { _t, aktifDil } from "@/lib/dil";
+import { anaPara, paraAdi } from "@/lib/paraBirimi";
 
-const TEMA = { system: "Sistem", light: "Açık", dark: "Koyu" } as const;
-const BILDIRIM = { granted: "Açık", denied: "Kapalı", undetermined: "Kapalı", yok: "Desteklenmiyor" } as const;
+const TEMA = () => ({ system: _t("Sistem"), light: _t("Açık§tema"), dark: _t("Koyu") });
+const BILDIRIM = () => ({ granted: _t("Açık"), denied: _t("Kapalı"), undetermined: _t("Kapalı"), yok: _t("Desteklenmiyor") });
+const DIL_ADI = { tr: "Türkçe", en: "English" } as const;
 
 export default function Ayarlar() {
   const renk = useRenkler();
@@ -36,13 +39,13 @@ export default function Ayarlar() {
     if (bildirim === "yok") return;
     // Verilmiş ya da reddedilmiş izni yalnız sistem ayarları değiştirebilir
     uyari(
-      bildirim === "granted" ? "Bildirimler açık" : "Bildirimler kapalı",
+      bildirim === "granted" ? _t("Bildirimler açık") : _t("Bildirimler kapalı"),
       bildirim === "granted"
-        ? "Günlük özet, bütçe uyarıları ve hatırlatmalar geliyor. Kapatmak için telefon ayarlarına git."
-        : "Günlük özet ve bütçe uyarıları için telefon ayarlarından Paraİzi'ye bildirim izni ver.",
+        ? _t("Günlük özet, bütçe uyarıları ve hatırlatmalar geliyor. Kapatmak için telefon ayarlarına git.")
+        : _t("Günlük özet ve bütçe uyarıları için telefon ayarlarından Paraİzi'ye bildirim izni ver."),
       [
-        { yazi: "Vazgeç", stil: "vazgec" },
-        { yazi: "Ayarları Aç", onPress: () => Linking.openSettings() },
+        { yazi: _t("Vazgeç"), stil: "vazgec" },
+        { yazi: _t("Ayarları Aç"), onPress: () => Linking.openSettings() },
       ],
       { ikon: "notifications-outline" },
     );
@@ -50,14 +53,13 @@ export default function Ayarlar() {
 
   const analitikDokun = () =>
     uyari(
-      "Kullanım istatistikleri",
-      "Hangi ekranların kullanıldığını anonim sayılarla ölçüp uygulamayı geliştiriyoruz. Tutar, açıklama, " +
-        "kategori adı ya da e-posta gönderilmez; konum toplanmaz.",
+      _t("Kullanım istatistikleri"),
+      _t("Hangi ekranların kullanıldığını anonim sayılarla ölçüp uygulamayı geliştiriyoruz. Tutar, açıklama, kategori adı ya da e-posta gönderilmez; konum toplanmaz."),
       [
-        { yazi: "Vazgeç", stil: "vazgec" },
+        { yazi: _t("Vazgeç"), stil: "vazgec" },
         analitikAcik
-          ? { yazi: "Kapat", stil: "tehlike", onPress: () => void analitikTercih(false) }
-          : { yazi: "Aç", onPress: () => void analitikTercih(true) },
+          ? { yazi: _t("Kapat"), stil: "tehlike", onPress: () => void analitikTercih(false) }
+          : { yazi: _t("Aç"), onPress: () => void analitikTercih(true) },
       ],
       { ikon: "stats-chart-outline" },
     );
@@ -65,37 +67,37 @@ export default function Ayarlar() {
   async function hesabiSil() {
     try {
       await katman.calistir({
-        bekleyen: "Hesabın siliniyor",
-        basarili: "Hesabın silindi",
+        bekleyen: _t("Hesabın siliniyor"),
+        basarili: _t("Hesabın silindi"),
         is: () => api.hesapSil(),
         // Oturum kapanınca _layout otomatik giriş ekranına yönlendirir.
         sonra: () => void supabase.auth.signOut(),
       });
     } catch (e) {
-      uyari("Silinemedi", hataMesaji(e, undefined, { ekran: "hesap-sil" }));
+      uyari(_t("Silinemedi"), hataMesaji(e, undefined, { ekran: "hesap-sil" }));
     }
   }
 
   // Telefonda e-posta uygulaması yoksa openURL reddeder → adresi göster
   const destegeYaz = () =>
-    Linking.openURL(`mailto:${DESTEK_EPOSTA}?subject=${encodeURIComponent("Paraİzi destek")}`).catch(() =>
-      uyari("Bize yaz", `Soru, öneri ve sorunların için: ${DESTEK_EPOSTA}`),
+    Linking.openURL(`mailto:${DESTEK_EPOSTA}?subject=${encodeURIComponent(_t("Paraİzi destek"))}`).catch(() =>
+      uyari(_t("Bize yaz"), _t("Soru, öneri ve sorunların için: {0}", DESTEK_EPOSTA)),
     );
 
   const silOnayi = () =>
     uyari(
-      "Hesabı Sil",
-      "Tüm işlemlerin, kategorilerin, bütçelerin ve hesabın kalıcı olarak silinir. " +
-        "Bu işlem geri alınamaz.",
+      _t("Hesabı Sil"),
+      _t("Tüm işlemlerin, kategorilerin, bütçelerin ve hesabın kalıcı olarak silinir. ") +
+        _t("Bu işlem geri alınamaz."),
       [
-        { yazi: "Vazgeç", stil: "vazgec" },
+        { yazi: _t("Vazgeç"), stil: "vazgec" },
         {
-          yazi: "Hesabı Sil",
+          yazi: _t("Hesabı Sil"),
           stil: "tehlike",
           onPress: () =>
-            uyari("Emin misin?", "Son onay. Devam edilsin mi?", [
-              { yazi: "Vazgeç", stil: "vazgec" },
-              { yazi: "Evet, sil", stil: "tehlike", onPress: hesabiSil },
+            uyari(_t("Emin misin?"), _t("Son onay. Devam edilsin mi?"), [
+              { yazi: _t("Vazgeç"), stil: "vazgec" },
+              { yazi: _t("Evet, sil"), stil: "tehlike", onPress: hesabiSil },
             ]),
         },
       ],
@@ -104,75 +106,87 @@ export default function Ayarlar() {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView style={{ backgroundColor: renk.bg }} contentContainerStyle={s.icerik}>
-        <AyarGrup baslik="GENEL">
+        <AyarGrup baslik={_t("GENEL")}>
           <AyarSatir
             ikon="color-palette-outline"
-            baslik="Görünüm"
-            deger={TEMA[mod]}
+            baslik={_t("Görünüm")}
+            deger={TEMA()[mod]}
             onPress={() => router.navigate("/ayarlar/gorunum")}
           />
           <AyarSatir
+            ikon="language-outline"
+            baslik={_t("Dil (Language)")}
+            deger={DIL_ADI[aktifDil()]}
+            onPress={() => router.navigate("/ayarlar/dil")}
+          />
+          <AyarSatir
+            ikon="cash-outline"
+            baslik={_t("Para birimi")}
+            deger={paraAdi(anaPara())}
+            onPress={() => router.navigate("/ayarlar/para")}
+          />
+          <AyarSatir
             ikon="notifications-outline"
-            baslik="Bildirimler"
-            deger={bildirim ? BILDIRIM[bildirim] : ""}
+            baslik={_t("Bildirimler")}
+            deger={bildirim ? BILDIRIM()[bildirim] : ""}
             onPress={bildirim === "yok" ? undefined : bildirimDokun}
           />
           <AyarSatir
             ikon="sparkles-outline"
-            baslik="Uygulama Tanıtımı"
+            baslik={_t("Uygulama Tanıtımı")}
             son={!analitikVar()}
             onPress={() => router.navigate("/tanitim")}
           />
           {analitikVar() && (
             <AyarSatir
               ikon="stats-chart-outline"
-              baslik="Kullanım istatistikleri"
-              deger={analitikAcik ? "Açık" : "Kapalı"}
+              baslik={_t("Kullanım istatistikleri")}
+              deger={analitikAcik ? _t("Açık") : _t("Kapalı")}
               son
               onPress={analitikDokun}
             />
           )}
         </AyarGrup>
 
-        <AyarGrup baslik="DESTEK">
+        <AyarGrup baslik={_t("DESTEK")}>
           <AyarSatir
             ikon="mail-outline"
-            baslik="Bize Yaz"
+            baslik={_t("Bize Yaz")}
             deger={DESTEK_EPOSTA}
             son
             onPress={destegeYaz}
           />
         </AyarGrup>
 
-        <AyarGrup baslik="YASAL">
+        <AyarGrup baslik={_t("YASAL")}>
           <AyarSatir
             ikon="shield-checkmark-outline"
-            baslik="Gizlilik Politikası"
+            baslik={_t("Gizlilik Politikası")}
             onPress={() => router.navigate("/yasal?belge=gizlilik")}
           />
           <AyarSatir
             ikon="document-text-outline"
-            baslik="Kullanım Koşulları"
+            baslik={_t("Kullanım Koşulları")}
             son
             onPress={() => router.navigate("/yasal?belge=kosullar")}
           />
         </AyarGrup>
 
         {!DEV_NOAUTH && (
-          <AyarGrup baslik="HESAP">
+          <AyarGrup baslik={_t("HESAP")}>
             <AyarSatir
               ikon="key-outline"
-              baslik="Şifre Değiştir"
+              baslik={_t("Şifre Değiştir")}
               onPress={() => router.navigate("/ayarlar/guvenlik")}
             />
             <AyarSatir
               ikon="log-out-outline"
-              baslik="Çıkış Yap"
+              baslik={_t("Çıkış Yap")}
               onPress={() => supabase.auth.signOut()}
             />
             <AyarSatir
               ikon="trash-outline"
-              baslik="Hesabı Sil"
+              baslik={_t("Hesabı Sil")}
               tehlike
               son
               onPress={katman.durum ? undefined : silOnayi}

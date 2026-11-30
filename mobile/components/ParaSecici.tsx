@@ -3,9 +3,10 @@ import { useState } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { Metin as Text } from "@/components/Metin";
 import { tarihEtiket } from "@/lib/format";
-import { kurMetni, PARA_AD, PARALAR, paraSec, SEMBOL, usePara } from "@/lib/paraBirimi";
+import { kurCevirisiVar, paraAdi, PARALAR, paraSec, SEMBOL, usePara, paraMetni } from "@/lib/paraBirimi";
 import { useKur } from "@/lib/queries";
 import { R, SP, T, useRenkler } from "@/lib/theme";
+import { _t } from "@/lib/dil";
 
 /**
  * Başlıktaki ₺ / $ / € düğmesi. Basınca para birimi penceresi açılır; seçim tüm
@@ -16,6 +17,8 @@ export function ParaSecici() {
   const para = usePara();
   const kur = useKur();
   const [acik, setAcik] = useState(false);
+  // Kur çevirisi yalnız TL hesaplarda (kayıtlar TL, sunucu TCMB kuruyla çevirir)
+  if (!kurCevirisiVar()) return null;
 
   return (
     <>
@@ -23,7 +26,7 @@ export function ParaSecici() {
         onPress={() => setAcik(true)}
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel="Para birimini değiştir"
+        accessibilityLabel={_t("Para birimini değiştir")}
         style={[s.dugme, { backgroundColor: para === "TRY" ? renk.cardAlt : renk.aksan }]}
       >
         <Text style={[s.dugmeSembol, { color: para === "TRY" ? renk.text : renk.aksanUstu }]}>{SEMBOL[para]}</Text>
@@ -33,17 +36,15 @@ export function ParaSecici() {
       <Modal visible={acik} transparent animationType="fade" onRequestClose={() => setAcik(false)} statusBarTranslucent>
         <Pressable style={s.arka} onPress={() => setAcik(false)}>
           <Pressable style={[s.kart, { backgroundColor: renk.card }]} onPress={() => {}}>
-            <Text style={[T.heading, { color: renk.text }]}>Para birimi</Text>
+            <Text style={[T.heading, { color: renk.text }]}>{_t("Para birimi")}</Text>
             <Text style={{ color: renk.textMuted, fontSize: 13, lineHeight: 19 }}>
-              Kayıtların TL olarak saklanır. Dolar ya da euro seçince her kayıt{" "}
-              <Text style={{ color: renk.text, fontWeight: "700" }}>kendi gününün kuruyla</Text> çevrilir —
-              geçmiş harcamaların gerçek döviz karşılığını görürsün.
+              {_t("Kayıtların TL olarak saklanır. Dolar ya da euro seçince her kayıt kendi gününün kuruyla çevrilir — geçmiş harcamaların gerçek döviz karşılığını görürsün.")}
             </Text>
 
             <View style={{ gap: SP.sm, marginTop: SP.xs }}>
               {PARALAR.map((p) => {
                 const secili = p === para;
-                const deger = p === "TRY" ? null : kur.data?.[p];
+                const deger = p === "USD" || p === "EUR" ? kur.data?.[p] : null;
                 return (
                   <Pressable
                     key={p}
@@ -62,14 +63,14 @@ export function ParaSecici() {
                       </Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ color: renk.text, fontWeight: "700", fontSize: 15 }}>{PARA_AD[p]}</Text>
+                      <Text style={{ color: renk.text, fontWeight: "700", fontSize: 15 }}>{paraAdi(p)}</Text>
                       {deger ? (
                         <Text style={{ color: renk.textMuted, fontSize: 12.5, marginTop: 1 }} gizlenmez>
-                          1 {SEMBOL[p]} = {kurMetni(deger)} ₺
+                          1 {SEMBOL[p]} = {paraMetni(deger, "TRY")}
                         </Text>
                       ) : p !== "TRY" ? (
                         <Text style={{ color: renk.textFaint, fontSize: 12.5, marginTop: 1 }}>
-                          {kur.isLoading ? "Kur alınıyor…" : "Kur şu an alınamadı"}
+                          {kur.isLoading ? _t("Kur alınıyor…") : _t("Kur şu an alınamadı")}
                         </Text>
                       ) : null}
                     </View>
@@ -81,8 +82,8 @@ export function ParaSecici() {
 
             {kur.data?.tarih && (
               <Text style={{ color: renk.textFaint, fontSize: 11.5, textAlign: "center" }}>
-                Kaynak: TCMB döviz satış kuru · {tarihEtiket(kur.data.tarih)}
-                {kur.data.kaynak === "ecb" ? " (yedek: Avrupa Merkez Bankası)" : ""}
+                {_t("Kaynak: TCMB döviz satış kuru · {0}", tarihEtiket(kur.data.tarih))}
+                {kur.data.kaynak === "ecb" ? _t(" (yedek: Avrupa Merkez Bankası)") : ""}
               </Text>
             )}
           </Pressable>

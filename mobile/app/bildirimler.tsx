@@ -6,6 +6,7 @@ import { Metin as Text } from "@/components/Metin";
 import { YuklemeHalkasi } from "@/components/YuklemeHalkasi";
 import { useNotifications } from "@/lib/queries";
 import { R, SP, T, useRenkler } from "@/lib/theme";
+import { _t } from "@/lib/dil";
 
 const IKON: Record<string, keyof typeof Ionicons.glyphMap> = {
   alert: "alert-circle",
@@ -13,6 +14,8 @@ const IKON: Record<string, keyof typeof Ionicons.glyphMap> = {
   trophy: "trophy",
   target: "flag",
   cash: "cash",
+  pie: "pie-chart",
+  chart: "stats-chart",
 };
 
 export default function Bildirimler() {
@@ -26,11 +29,11 @@ export default function Bildirimler() {
   }, {});
 
   return (
-    <EkranBasligi baslik="Bildirimler" geri zil={false} onRefresh={() => q.refetch()}>
+    <EkranBasligi baslik={_t("Bildirimler")} geri zil={false} onRefresh={() => q.refetch()}>
       {q.isLoading ? (
-        <YuklemeHalkasi yazi="Bildirimler alınıyor" yukseklik={240} />
+        <YuklemeHalkasi yazi={_t("Bildirimler alınıyor")} yukseklik={240} />
       ) : list.length === 0 ? (
-        <BosDurum ikon="notifications-outline" yazi="Şimdilik bildirim yok" />
+        <BosDurum ikon="notifications-outline" yazi={_t("Şimdilik bildirim yok")} />
       ) : (
         Object.entries(gruplar).map(([grup, bs]) => (
           <View key={grup} style={{ gap: SP.md }}>

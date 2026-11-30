@@ -6,23 +6,25 @@ import { Cip } from "@/components/base";
 import { Buton } from "@/components/Buton";
 import { IslemSatiri } from "@/components/IslemSatiri";
 import { Metin as Text } from "@/components/Metin";
-import { islemTutari, paraMetni, usePara } from "@/lib/paraBirimi";
+import { islemTutari, paraMetni, usePara, anaPara } from "@/lib/paraBirimi";
 import { api } from "@/lib/api";
-import { tarihEtiket, turkceTutar } from "@/lib/format";
+import { tarihEtiket } from "@/lib/format";
 import { useCategories } from "@/lib/queries";
 import { FONT, R, SP, T, useRenkler } from "@/lib/theme";
 import type { Islem, KategoriTip, Yon } from "@/lib/types";
+import { _t, _tn, yerelKod } from "@/lib/dil";
+import { kategoriAdi } from "@/lib/kategoriAdi";
 
 // Kişisel önce: kategoriler API'den tür karışık geliyor (işletme kategorileri başa düşüyordu)
 const TIP_SIRA: Record<KategoriTip, number> = { kisisel: 0, isletme: 1, yatirim: 2, gelir: 3 };
 
 type Aralik = "hepsi" | "buAy" | "gecenAy" | "ozel";
-const ARALIK_ETIKET: Record<Aralik, string> = {
-  hepsi: "Tüm zamanlar",
-  buAy: "Bu ay",
-  gecenAy: "Geçen ay",
-  ozel: "Tarih seç",
-};
+const ARALIK_ETIKET = (): Record<Aralik, string> => ({
+  hepsi: _t("Tüm zamanlar"),
+  buAy: _t("Bu ay"),
+  gecenAy: _t("Geçen ay"),
+  ozel: _t("Tarih seç"),
+});
 
 function iso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -55,7 +57,7 @@ function TarihAlani({ etiket, deger, onChange }: { etiket: string; deger: string
           value={isoToDate(deger)}
           mode="date"
           display="compact"
-          locale="tr-TR"
+          locale={yerelKod()}
           maximumDate={new Date()}
           onChange={(_e, d) => d && onChange(iso(d))}
         />
@@ -100,7 +102,7 @@ export default function Ara() {
   const [sonuc, setSonuc] = useState<Islem[] | null>(null);
   const para = usePara();
   // Toplam yalnız tüm sonuçlar çevrilebildiyse dövizde gösterilir
-  const aramaPara = para !== "TRY" && (sonuc ?? []).every((t) => t.cevrilmis != null) ? para : "TRY";
+  const aramaPara = para !== anaPara() && (sonuc ?? []).every((t) => t.cevrilmis != null) ? para : anaPara();
   const [yukleniyor, setYukleniyor] = useState(false);
 
   async function ara() {
@@ -115,12 +117,15 @@ export default function Ara() {
         },
         para,
       );
-      const s = q.trim().toLocaleLowerCase("tr");
+      const s = q.trim().toLocaleLowerCase(yerelKod());
       setSonuc(
         hepsi.filter(
           (t) =>
             (!kat || t.kategori === kat) &&
-            (!s || t.aciklama.toLocaleLowerCase("tr").includes(s) || t.kategori.toLocaleLowerCase("tr").includes(s)),
+            (!s ||
+              t.aciklama.toLocaleLowerCase(yerelKod()).includes(s) ||
+              t.kategori.toLocaleLowerCase(yerelKod()).includes(s) ||
+              kategoriAdi(t.kategori).toLocaleLowerCase(yerelKod()).includes(s)),
         ),
       );
     } finally {
@@ -135,7 +140,7 @@ export default function Ara() {
           <Ionicons name="search" size={18} color={renk.textMuted} />
           <TextInput
             style={[s.aramaInput, { color: renk.text }]}
-            placeholder="Ara…"
+            placeholder={_t("Ara…")}
             placeholderTextColor={renk.textFaint}
             value={q}
             onChangeText={setQ}
@@ -145,15 +150,15 @@ export default function Ara() {
       </View>
 
       <ScrollView style={[s.mint, { backgroundColor: renk.bg }]} contentContainerStyle={s.icerik}>
-        <Text style={[T.label, { color: renk.text }]}>Kategori</Text>
+        <Text style={[T.label, { color: renk.text }]}>{_t("Kategori")}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          <Cip yazi="Hepsi" aktif={kat === null} onPress={() => setKat(null)} />
+          <Cip yazi={_t("Hepsi")} aktif={kat === null} onPress={() => setKat(null)} />
           {[...(kategoriler.data ?? [])].sort((a, b) => TIP_SIRA[a.tip] - TIP_SIRA[b.tip]).map((k) => (
             <Cip key={k.id} yazi={k.name} aktif={kat === k.name} onPress={() => setKat(k.name)} />
           ))}
         </ScrollView>
 
-        <Text style={[T.label, { color: renk.text, marginTop: SP.md }]}>Tür</Text>
+        <Text style={[T.label, { color: renk.text, marginTop: SP.md }]}>{_t("Tür")}</Text>
         <View style={{ flexDirection: "row", gap: SP.lg }}>
           {(["gelir", "gider"] as Yon[]).map((y) => (
             <Pressable key={y} onPress={() => setYon(yon === y ? null : y)} style={s.radio}>
@@ -162,34 +167,34 @@ export default function Ara() {
                 size={20}
                 color={renk.aksan}
               />
-              <Text style={{ color: renk.text, fontSize: 15 }}>{y === "gelir" ? "Gelir" : "Harcama"}</Text>
+              <Text style={{ color: renk.text, fontSize: 15 }}>{y === "gelir" ? _t("Gelir") : _t("Harcama")}</Text>
             </Pressable>
           ))}
         </View>
 
-        <Text style={[T.label, { color: renk.text, marginTop: SP.md }]}>Tarih</Text>
+        <Text style={[T.label, { color: renk.text, marginTop: SP.md }]}>{_t("Tarih")}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-          {(Object.keys(ARALIK_ETIKET) as Aralik[]).map((a) => (
-            <Cip key={a} yazi={ARALIK_ETIKET[a]} aktif={aralik === a} onPress={() => setAralik(a)} />
+          {(Object.keys(ARALIK_ETIKET()) as Aralik[]).map((a) => (
+            <Cip key={a} yazi={ARALIK_ETIKET()[a]} aktif={aralik === a} onPress={() => setAralik(a)} />
           ))}
         </ScrollView>
         {aralik === "ozel" && (
           <View style={s.tarihSatir}>
-            <TarihAlani etiket="Başlangıç" deger={bas} onChange={setBas} />
-            <TarihAlani etiket="Bitiş" deger={bit} onChange={setBit} />
+            <TarihAlani etiket={_t("Başlangıç§tarih")} deger={bas} onChange={setBas} />
+            <TarihAlani etiket={_t("Bitiş")} deger={bit} onChange={setBit} />
           </View>
         )}
 
-        <Buton yazi="Ara" onPress={ara} yukleniyor={yukleniyor} style={{ marginTop: SP.lg }} />
+        <Buton yazi={_t("Ara")} onPress={ara} yukleniyor={yukleniyor} style={{ marginTop: SP.lg }} />
 
         {sonuc && (
           <View style={{ marginTop: SP.lg }}>
             <Text style={[T.label, { color: renk.textMuted, marginBottom: SP.sm }]}>
-              {sonuc.length} sonuç
+              {_tn(sonuc.length, "{0} sonuç")}
               {sonuc.some((t) => t.direction === "gider") &&
-                ` · Harcama ${paraMetni(sonuc.filter((t) => t.direction === "gider").reduce((a, t) => a + islemTutari(t, aramaPara).deger, 0), aramaPara)}`}
+                _t(" · Harcama {0}", paraMetni(sonuc.filter((t) => t.direction === "gider").reduce((a, t) => a + islemTutari(t, aramaPara).deger, 0), aramaPara))}
               {sonuc.some((t) => t.direction === "gelir") &&
-                ` · Gelir ${paraMetni(sonuc.filter((t) => t.direction === "gelir").reduce((a, t) => a + islemTutari(t, aramaPara).deger, 0), aramaPara)}`}
+                _t(" · Gelir {0}", paraMetni(sonuc.filter((t) => t.direction === "gelir").reduce((a, t) => a + islemTutari(t, aramaPara).deger, 0), aramaPara))}
             </Text>
             {sonuc.map((t) => (
               <IslemSatiri key={t.id} islem={t} />

@@ -7,6 +7,7 @@ import { YuklemeHalkasi } from "@/components/YuklemeHalkasi";
 import { golge, R, SP, T, useRenkler } from "@/lib/theme";
 import { reklamOnYukle } from "@/lib/reklam";
 import type { Ben } from "@/lib/types";
+import { _t, _tn } from "@/lib/dil";
 
 /**
  * Ekle / Elle gir ekranlarının üstünde duran, günlük kayıt hakkını gösteren küçük
@@ -47,11 +48,11 @@ export function EnerjiRozeti({ ben, onPress }: { ben?: Ben; onPress: () => void 
       </View>
       <View style={s.metinSar}>
         <Text style={{ color: dolu ? renk.danger : renk.text, fontSize: 13, fontWeight: "700" }}>
-          {pro ? "Sınırsız kayıt hakkı" : hakMetni(ben)}
+          {pro ? _t("Sınırsız kayıt hakkı") : hakMetni(ben)}
         </Text>
         {dolu ? (
           <Text style={{ color: renk.textMuted, fontSize: 12, fontWeight: "600" }}>
-            Reklam izle, hak kazan
+            {_t("Reklam izle, hak kazan")}
           </Text>
         ) : (
           !pro && (
@@ -78,8 +79,8 @@ export function kalanHak(ben: Ben): number {
  */
 export function hakMetni(ben: Ben): string {
   const kalan = kalanHak(ben);
-  if (kalan === 0) return "Kayıt hakkın bitti";
-  return `Bugün ${Math.min(kalan, ben.gunluk_enerji)}/${ben.gunluk_enerji} kayıt hakkın kaldı`;
+  if (kalan === 0) return _t("Kayıt hakkın bitti");
+  return _t("Bugün {0}/{1} kayıt hakkın kaldı", Math.min(kalan, ben.gunluk_enerji), ben.gunluk_enerji);
 }
 
 /** `EnerjiSheet`'in reklam akışındaki geçici durumu — normal görünümün yerini alır. */
@@ -213,22 +214,22 @@ export function EnerjiSheet({
                 </View>
 
                 <Text style={[T.title, { color: renk.text, textAlign: "center" }]}>
-                  {pro ? "Pro üyesin 🎉" : dolu ? "Kayıt hakkın bitti" : "Kayıt Hakkın"}
+                  {pro ? _t("Pro üyesin 🎉") : dolu ? _t("Kayıt hakkın bitti") : _t("Kayıt Hakkın")}
                 </Text>
 
                 {!!ben && !pro && (
                   <Text style={[T.body, { color: renk.textMuted, textAlign: "center", lineHeight: 21 }]}>
                     {gerekenReklam > 1 && bekleyenKayit
-                      ? `${bekleyenKayit} kaydını eklemek için ${gerekenReklam} reklam izlemen gerekiyor. ` +
-                        `Reklamlar art arda oynatılır, bitince kayıtların otomatik kaydedilir. ` +
-                        `İstersen Pro'ya geçip sınırı tamamen kaldırabilirsin.`
-                      : `${dolu ? "Bugünkü kayıt hakkının hepsini kullandın." : `${hakMetni(ben)}.`} ` +
-                        `Reklam izleyerek hemen ek hak kazanabilir ya da Pro'ya geçip sınırı tamamen kaldırabilirsin.`}
+                      ? _tn(bekleyenKayit, "{0} kaydını eklemek için {1} reklam izlemen gerekiyor. ", gerekenReklam) +
+                        _t("Reklamlar art arda oynatılır, bitince kayıtların otomatik kaydedilir. ") +
+                        _t("İstersen Pro'ya geçip sınırı tamamen kaldırabilirsin.")
+                      : `${dolu ? _t("Bugünkü kayıt hakkının hepsini kullandın.") : `${hakMetni(ben)}.`} ` +
+                        _t("Reklam izleyerek hemen ek hak kazanabilir ya da Pro'ya geçip sınırı tamamen kaldırabilirsin.")}
                   </Text>
                 )}
                 {pro && (
                   <Text style={[T.body, { color: renk.textMuted, textAlign: "center" }]}>
-                    Günlük kayıt sınırın yok, istediğin kadar ekleyebilirsin.
+                    {_t("Günlük kayıt sınırın yok, istediğin kadar ekleyebilirsin.")}
                   </Text>
                 )}
 
@@ -246,8 +247,8 @@ export function EnerjiSheet({
                         <Ionicons name="play-circle" size={19} color={renk.aksanUstu} />
                         <Text style={{ color: renk.aksanUstu, fontSize: 15.5, fontWeight: "800" }}>
                           {gerekenReklam > 1
-                            ? `${gerekenReklam} Reklam İzle ve Kaydet`
-                            : `Reklam İzle (+${ben?.reklam_kredi_adet ?? 1} limit)`}
+                            ? _t("{0} Reklam İzle ve Kaydet", gerekenReklam)
+                            : _t("Reklam İzle (+{0} limit)", ben?.reklam_kredi_adet ?? 1)}
                         </Text>
                       </Pressable>
                     )}
@@ -262,14 +263,14 @@ export function EnerjiSheet({
                     >
                       <Ionicons name="star" size={19} color={renk.aksan} />
                       <Text style={{ color: renk.aksan, fontSize: 15.5, fontWeight: "800" }}>
-                        Pro'ya Geç — Sınırsız
+                        {_t("Pro'ya Geç — Sınırsız")}
                       </Text>
                     </Pressable>
                   </View>
                 )}
 
                 <Pressable onPress={onKapat} hitSlop={8} style={s.kapat}>
-                  <Text style={{ color: renk.textFaint, fontSize: 13.5, fontWeight: "700" }}>Kapat</Text>
+                  <Text style={{ color: renk.textFaint, fontSize: 13.5, fontWeight: "700" }}>{_t("Kapat§pencere")}</Text>
                 </Pressable>
               </>
             )}

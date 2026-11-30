@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from api import usage
 from api.deps import CurrentUser
+from core.dil import t
 from core import repo
 from core.dates import today
 from core.models import Candidate
@@ -87,7 +88,7 @@ async def _sinir_kontrol(user_id: str, aktif_ekleniyor: int = 1) -> None:
     if len(aktif) + aktif_ekleniyor > FREE_EN_COK:
         raise HTTPException(
             status.HTTP_402_PAYMENT_REQUIRED,
-            detail={"kod": "pro_gerekli", "mesaj": f"Free planda en çok {FREE_EN_COK} tekrarlayan kayıt olabilir."},
+            detail={"kod": "pro_gerekli", "mesaj": t("Free planda en çok {adet} tekrarlayan kayıt olabilir.", adet=FREE_EN_COK)},
         )
 
 
@@ -114,21 +115,21 @@ async def olustur(user_id: CurrentUser, istek: TekrarlayanIstek) -> TekrarlayanM
 async def guncelle(user_id: CurrentUser, kid: str, istek: TekrarlayanGuncelle) -> TekrarlayanModel:
     kolonlar = istek.kolonlar()
     if not kolonlar:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Değişecek alan yok")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, t("Değişecek alan yok"))
     if kolonlar.get("is_active") is True:
         mevcut = next((k for k in await repo.tekrar_listesi(user_id) if k["id"] == kid), None)
         if mevcut and not mevcut["aktif"]:
             await _sinir_kontrol(user_id)
     k = await repo.tekrar_guncelle(user_id, kid, kolonlar)
     if not k:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Bulunamadı")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, t("Bulunamadı"))
     return _model(k, today())
 
 
 @router.delete("/{kid}")
 async def sil(user_id: CurrentUser, kid: str) -> dict:
     if not await repo.tekrar_sil(user_id, kid):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Bulunamadı")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, t("Bulunamadı"))
     return {"silindi": True}
 
 

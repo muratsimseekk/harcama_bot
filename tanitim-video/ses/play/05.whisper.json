@@ -1,0 +1,35 @@
+{
+ "imza": "3309ca60a4ac40d8317eb0ed7c175e6bab05a10d",
+ "sonuc": {
+  "task": "transcribe",
+  "language": "Turkish",
+  "duration": 2.640562432,
+  "text": " Bütün tablon tek ekranda.",
+  "words": [
+   {
+    "word": "Bütün",
+    "start": 0.32,
+    "end": 0.62
+   },
+   {
+    "word": "tablon",
+    "start": 0.62,
+    "end": 1.18
+   },
+   {
+    "word": "tek",
+    "start": 1.18,
+    "end": 1.5
+   },
+   {
+    "word": "ekranda.",
+    "start": 1.5,
+    "end": 2.56
+   }
+  ],
+  "segments": null,
+  "x_groq": {
+   "id": "req_01m7t4hmjre0bs7c7pnde249q0"
+  }
+ }
+}

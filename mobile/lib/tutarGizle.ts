@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
+import { aktifDil } from "./dil";
 
 const ANAHTAR = "tutarlar_gizli";
 export const MASKE = "••••";
@@ -61,6 +62,15 @@ const ONDALIKLI = /\d{1,3}(?:\.\d{3})*,\d{1,2}(?!\d)/g;
 const BINLIK = /(^|[^\d.])(\d{1,3}(?:\.\d{3})+)(?![\d.])/g; // lookbehind yok: Hermes uyumu
 const SEMBOLLU = /\d+(?:\s?(?:B|Mn))?(?=\s?[₺$€])/g;
 
+// İngilizce yazım: "1,234.56", "12,500", "$450" / "$20K" (sembol sayının önünde). Yalnız İngilizcede
+// uygulanır; Türkçede "12.11" gibi tarihleri yanlışlıkla tutar sanmasın.
+const EN_ONDALIKLI = /\d{1,3}(?:,\d{3})*\.\d{1,2}(?!\d)/g;
+const EN_BINLIK = /(^|[^\d,])(\d{1,3}(?:,\d{3})+)(?![\d,])/g;
+const SEMBOL_ONDE = /([₺$€£])\s?\d[\d.,]*(?:\s?(?:K|M|B|Mn))?/g;
+
 export function tutarMaskele(s: string): string {
+  if (aktifDil() === "en") {
+    return s.replace(SEMBOL_ONDE, `$1${MASKE}`).replace(EN_ONDALIKLI, MASKE).replace(EN_BINLIK, `$1${MASKE}`);
+  }
   return s.replace(ONDALIKLI, MASKE).replace(BINLIK, `$1${MASKE}`).replace(SEMBOLLU, MASKE);
 }

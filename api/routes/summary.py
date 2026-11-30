@@ -19,6 +19,7 @@ from api.schemas import (
     Para,
     YatirimModel,
 )
+from core.dil import t
 from core import kur as kurlar
 from core import repo
 from core.dates import donem_araligi, donem_etiket, donem_kaydir, son_aylar_araligi, today
@@ -99,9 +100,9 @@ async def kategori_kiyas(
     Kıyas dönemi verilmezse otomatik (`onceki_aralik`); ana sayfa içgörüsü "bu ayın ilk N
     günü ↔ geçen ayın ilk N günü" kıyası için `obas`/`obit` gönderir."""
     if bit < bas:
-        raise HTTPException(422, "Bitiş tarihi başlangıçtan önce olamaz")
+        raise HTTPException(422, t("Bitiş tarihi başlangıçtan önce olamaz"))
     if (bit - bas).days + 1 > ARALIK_EN_COK_GUN:
-        raise HTTPException(422, "Tarih aralığı en çok 2 yıl olabilir")
+        raise HTTPException(422, t("Tarih aralığı en çok 2 yıl olabilir"))
     if obas is None or obit is None or obit < obas or (obit - obas).days + 1 > ARALIK_EN_COK_GUN:
         obas, obit = onceki_aralik(bas, bit)
     ids = await deps.kapsam(user_id)
