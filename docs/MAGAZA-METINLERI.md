@@ -305,12 +305,29 @@ Note: the server may take a few seconds to respond to the first request.
 ```
 
 ### Ülkeler (Play Console → Test and release → Production → Countries / regions → Add countries)
+Karar (2026-12-01): **anadili İngilizce olan ülkeler.** İlk yayın build 17 (versionCode 17) ile.
 **1. dalga — onay penceresi gerektirmeyenler:** United States, Canada, Australia, New Zealand,
-Singapore, India, Philippines, South Africa, Nigeria, Kenya, Malaysia, Pakistan, Ghana, Jamaica, Hong Kong.
-**2. dalga — UMP mesajı AdMob'da yayınlandıktan sonra:** United Kingdom, Ireland, Malta
-(+ istenirse diğer AB ülkeleri; arayüz İngilizce olur).
+Jamaica, Trinidad and Tobago, Bahamas, Barbados, Belize, Guyana, Antigua and Barbuda, Saint Lucia,
+Grenada, Saint Vincent and the Grenadines, Saint Kitts and Nevis, Dominica.
+**2. dalga — AdMob'da GDPR (UMP) mesajı yayınlandıktan sonra:** United Kingdom, Ireland.
+Uygulama UMP penceresini zaten gösteriyor (build 12+); eksik olan AdMob → Privacy & messaging →
+European regulations → mesajı oluştur → **Publish**. Yayınlanmadan bu iki ülkeye açılırsa reklam gelmez
+ve politika riski olur.
+(Sonra istenirse: Singapur, Hindistan, Filipinler, Güney Afrika vb. İngilizce kullanılan pazarlar.)
 
 ### Fiyat
-Play Console → Monetize → Products → Subscriptions → her plan → Base plan → **Prices**: yeni ülkeler
-"Add countries / regions" ile eklenmeli; Google TRY fiyatını yerel para birimine çevirir, ABD için
-elle yuvarla (ör. aylık $2.99, yıllık $19.99). RevenueCat'te değişiklik gerekmez.
+Play Console → Monetize with Play → Products → Subscriptions → `pro_aylik` / `pro_yillik` → base plan →
+**Edit prices** → ülkeleri ekle. Öneri (Türkiye ₺49,99 / ₺399,99 aynı kalır; RevenueCat'te değişiklik gerekmez):
+
+| Ülke | Aylık | Yıllık | Not |
+|---|---|---|---|
+| ABD | $2.99 | $19.99 | vergi ödeme sırasında eklenir |
+| Kanada | CA$3.99 | CA$27.99 | vergi ödeme sırasında eklenir |
+| Avustralya | A$4.49 | A$29.99 | GST dahil fiyat |
+| Yeni Zelanda | NZ$4.99 | NZ$32.99 | GST dahil fiyat |
+| Birleşik Krallık | £2.49 | £16.99 | KDV dahil fiyat (2. dalga) |
+| İrlanda | €2.99 | €19.99 | KDV dahil fiyat (2. dalga) |
+| Karayipler | Google'ın ABD fiyatından otomatik çevirisi | | elle ayar gerekmez |
+
+Yıllık ≈ 5,5 aylık fiyat (aylığa göre ~%44 indirim): uygulamadaki "ayda yalnız …" yazısı mağazanın
+yerel fiyatından hesaplanır. Vergiyi (US sales tax, UK/IE KDV, AU/NZ GST) Google tahsil edip öder.
