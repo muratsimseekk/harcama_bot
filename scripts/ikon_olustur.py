@@ -13,7 +13,7 @@ Motif, zemin renginden farkına göre ayıklanır, ortalanır ve düz zemine yen
   mobile/assets/splash-icon.png       1024  açılış ekranı motifi (şeffaf)
   mobile/assets/notification-icon.png  96   Android bildirim ikonu (beyaz, şeffaf)
   docs/magaza-gorselleri/icon-512.png        Play mağaza ikonu
-  docs/magaza-gorselleri/feature-graphic.png Play öne çıkan görsel 1024×500
+  docs/magaza-gorselleri/feature-graphic.png Play öne çıkan görsel 1024×500 (İngilizcesi en/ altında)
 Zemin rengi ekrana yazdırılır → app.json'daki backgroundColor'larla eşitle.
 """
 
@@ -86,7 +86,14 @@ def font(boyut: int, kalin: bool):
     return ImageFont.load_default()
 
 
-def ozellik_grafigi(motif: Image.Image, zemin) -> Image.Image:
+# Öne çıkan görselin alt satırları; mağaza dili → (satır 1, satır 2)
+OZELLIK_SATIRLARI = {
+    "tr": ("Söyle, yapay zeka kaydetsin.", "Sesli harcama takibi ve bütçe."),
+    "en": ("Say it, AI logs it.", "Voice expense tracker and budget."),
+}
+
+
+def ozellik_grafigi(motif: Image.Image, zemin, dil: str = "tr") -> Image.Image:
     w, h = 1024, 500
     g = Image.new("RGBA", (w, h), (*zemin, 255))
     m = yerlestir(motif, 360, 0.42)
@@ -98,8 +105,9 @@ def ozellik_grafigi(motif: Image.Image, zemin) -> Image.Image:
     baslik = ImageFont.truetype(str(nm / "newsreader/700Bold/Newsreader_700Bold.ttf"), 104)
     alt = ImageFont.truetype(str(nm / "inter/500Medium/Inter_500Medium.ttf"), 30)
     d.text((430, 130), "Paraİzi", font=baslik, fill=krem)
-    d.text((434, 285), "Söyle, yapay zeka kaydetsin.", font=alt, fill=krem)
-    d.text((434, 330), "Sesli harcama takibi ve bütçe.", font=alt, fill=krem)
+    s1, s2 = OZELLIK_SATIRLARI[dil]
+    d.text((434, 285), s1, font=alt, fill=krem)
+    d.text((434, 330), s2, font=alt, fill=krem)
     return g.convert("RGB")
 
 
@@ -110,7 +118,7 @@ def main():
     zemin = zemin_rengi(im)
     motif = motif_ayikla(im, zemin)
     ASSETS.mkdir(parents=True, exist_ok=True)
-    MAGAZA.mkdir(parents=True, exist_ok=True)
+    (MAGAZA / "en").mkdir(parents=True, exist_ok=True)
 
     ikon = yerlestir(motif, 1024, IKON_YARICAP, zemin).convert("RGB")
     ikon.save(ASSETS / "icon.png")
@@ -125,6 +133,7 @@ def main():
     beyaz.save(ASSETS / "notification-icon.png")
 
     ozellik_grafigi(motif, zemin).save(MAGAZA / "feature-graphic.png")
+    ozellik_grafigi(motif, zemin, "en").save(MAGAZA / "en" / "feature-graphic.png")
     print("zemin rengi: #%02X%02X%02X" % zemin)
 
 
