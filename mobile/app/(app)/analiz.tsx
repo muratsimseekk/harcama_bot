@@ -103,11 +103,7 @@ export default function Analiz() {
       }
       const etiketler = aylik
         ? kovalar.map((k) => ayKisa(Number(k.slice(5, 7)) - 1))
-        : kovalar.map((k, i) => {
-            const gun = Number(k.slice(8, 10));
-            if (kovalar.length <= 7) return gunAdi(k);
-            return i === 0 || gun === 1 || gun % 5 === 0 ? String(gun) : "";
-          });
+        : kisaEtiketler(kovalar);
       return { etiketler, gelir, gider };
     }
     if (!g) return { etiketler: [] as string[], gelir: [] as number[], gider: [] as number[] };
@@ -187,7 +183,7 @@ export default function Analiz() {
               <View style={[s.ggAyrac, { backgroundColor: renk.hairline }]} />
               <View>
                 <Text style={[s.ggEtiket, { color: renk.textMuted }]}>{_t("↘ Harcama")}</Text>
-                <Text style={[s.ggDeger, { color: renk.blue }]}>-{paraMetni(toplamGider, para)}</Text>
+                <Text style={[s.ggDeger, { color: renk.blue }]}>{toplamGider > 0 ? "-" : ""}{paraMetni(toplamGider, para)}</Text>
               </View>
             </View>
             {!ozel && genelHedef && <IlerlemeCubugu oran={genelHedef.oran} hedef={genelHedef.limit} />}
@@ -358,3 +354,27 @@ const s = StyleSheet.create({
   kiyasOzet: { flexDirection: "row", alignItems: "center", gap: SP.md, borderRadius: R.md, padding: SP.md },
   gunBaslik: { fontSize: 13, fontWeight: "700", marginTop: SP.lg, marginBottom: 2 },
 });
+
+/** Özel aralıkta gün etiketleri: 1 ve 5'in katları; ay başında ay adı. Birbirine 3 günden yakın
+ * etiketler üst üste biniyordu ("30 1") — ay başı kalır, öncekisi gizlenir. */
+function kisaEtiketler(kovalar: string[]): string[] {
+  if (kovalar.length <= 7) return kovalar.map(gunAdi);
+  const sonuc = kovalar.map((k, i) => {
+    const gun = Number(k.slice(8, 10));
+    if (i > 0 && gun === 1) return ayKisa(Number(k.slice(5, 7)) - 1);
+    return i === 0 || gun % 5 === 0 ? String(gun) : "";
+  });
+  let son = -10;
+  sonuc.forEach((e, i) => {
+    if (!e) return;
+    if (i - son < 3) {
+      if (Number(kovalar[i].slice(8, 10)) === 1) sonuc[son] = "";
+      else {
+        sonuc[i] = "";
+        return;
+      }
+    }
+    son = i;
+  });
+  return sonuc;
+}

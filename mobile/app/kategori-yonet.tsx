@@ -64,7 +64,7 @@ export default function KategoriYonet() {
         <Sekmeli secenekler={TIPLER} etiket={(t) => KATEGORI_TIP_ETIKET()[t]} secili={tip} onSec={setTip} kucuk />
         <TextInput
           style={[s.input, { color: renk.text, backgroundColor: renk.bg }]}
-          placeholder={_t("anahtar kelimeler (virgülle): elektrik, su, aidat")}
+          placeholder={_t("anahtar kelimeler: elektrik, su, aidat")}
           placeholderTextColor={renk.textFaint}
           value={kelimeler}
           onChangeText={setKelimeler}

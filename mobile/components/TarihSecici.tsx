@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { Metin as Text } from "@/components/Metin";
 import { R, SP, useRenkler } from "@/lib/theme";
-import { _t } from "@/lib/dil";
+import { _t, aktifDil } from "@/lib/dil";
 import { tarihKisa } from "@/lib/format";
 
 /** ISO "YYYY-MM-DD" ⇄ yerel Date */
@@ -51,7 +51,7 @@ export function TarihSecici({ deger, onChange }: { deger: string; onChange: (iso
         style={[s.cip, s.tarihCip, { borderColor: renk.border, backgroundColor: renk.card }]}
       >
         <Text style={{ color: renk.text, fontSize: 14, fontWeight: "600" }}>
-          {`${tarihKisa(secili.getMonth(), secili.getDate())} ${secili.getFullYear()}`}
+          {`${tarihKisa(secili.getMonth(), secili.getDate())}${aktifDil() === "en" ? "," : ""} ${secili.getFullYear()}`}
         </Text>
       </Pressable>
 

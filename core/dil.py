@@ -122,9 +122,9 @@ _EN: dict[str, str] = {
     ),
     "Yatırım hedefine ulaştın! 🎉": "You reached your investment goal! 🎉",
     "Bu ay {tutar} yatırdın.": "You've invested {tutar} this month.",
-    "Yatırım hedefin yaklaşıyor": "You're getting close to your investment goal",
+    "Yatırım hedefin yaklaşıyor": "Investment goal check-in",
     "Hedefe {kalan} kaldı, {gun} gün var. Şu ana kadar {birikmis}.": (
-        "{kalan} to go with {gun} days left. {birikmis} so far."
+        "{kalan} to go, {gun} days left this month. Saved so far: {birikmis}."
     ),
     "Yeni işlem kaydedildi": "New entry saved",
     # Planlı anlık bildirimler

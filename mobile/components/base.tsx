@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, useWindowDimensions, View, type ViewStyle } from "react-native";
 import { Metin as Text } from "@/components/Metin";
 import { golge, R, SP, T, useRenkler } from "@/lib/theme";
 
@@ -70,8 +71,17 @@ export function Sekmeli<T extends string>({
   kucuk?: boolean;
 }) {
   const renk = useRenkler();
+  const { width } = useWindowDimensions();
+  const [genislik, setGenislik] = useState(0);
+  // Uzun etiketler (ör. İngilizce "Investment") sığmazsa tüm sekmelerde aynı, biraz küçük yazı.
+  // adjustsFontSizeToFit Android'de yalnız o sekmeyi küçültüp aşağı kaydırıyordu.
+  const taban = kucuk ? 14 : 14.5;
+  const enUzun = Math.max(...secenekler.map((o) => etiket(o).length));
+  const n = secenekler.length;
+  const alan = ((genislik || width - 72) - 8 - 4 * (n - 1)) / n - 6;
+  const boyut = Math.max(11, Math.min(taban, alan / (enUzun * 0.6)));
   return (
-    <View style={[s.seg, { backgroundColor: renk.cardAlt }]}>
+    <View style={[s.seg, { backgroundColor: renk.cardAlt }]} onLayout={(e) => setGenislik(e.nativeEvent.layout.width)}>
       {secenekler.map((o) => {
         const aktif = o === secili;
         return (
@@ -81,10 +91,12 @@ export function Sekmeli<T extends string>({
             style={[s.segItem, kucuk && { paddingVertical: 7 }, aktif && [{ backgroundColor: renk.card }, golge(1)]]}
           >
             <Text
+              numberOfLines={1}
               style={{
+                textAlign: "center",
                 color: aktif ? renk.text : renk.textMuted,
                 fontWeight: aktif ? "700" : "600",
-                fontSize: kucuk ? 14 : 14.5,
+                fontSize: boyut,
               }}
             >
               {etiket(o)}
@@ -210,7 +222,7 @@ const s = StyleSheet.create({
   bosDaire: { width: 60, height: 60, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   iskeletCizgi: { height: 14, borderRadius: 7 },
   seg: { flexDirection: "row", borderRadius: R.pill, padding: 4, gap: 4 },
-  segItem: { flex: 1, paddingVertical: 9, borderRadius: R.pill, alignItems: "center" },
+  segItem: { flex: 1, paddingVertical: 9, borderRadius: R.pill, alignItems: "center", justifyContent: "center" },
   cip: { borderWidth: 1, borderRadius: R.pill, paddingHorizontal: 13, paddingVertical: 7 },
   grupKart: { borderRadius: R.md, overflow: "hidden" },
   ayarSatir: { flexDirection: "row", alignItems: "center", gap: SP.md, paddingHorizontal: SP.lg, paddingVertical: 12 },

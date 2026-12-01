@@ -18,13 +18,17 @@ import { useIslemSil } from "@/lib/islemSil";
 import { useTutarGizle } from "@/lib/tutarGizle";
 import { paraMetni, SEMBOL, usePara, anaPara } from "@/lib/paraBirimi";
 import type { Granularity, Yon } from "@/lib/types";
-import { _t } from "@/lib/dil";
+import { _t, aktifDil } from "@/lib/dil";
 
 const GRAN: Granularity[] = ["week", "month", "year"];
 const ETIKET = (): Record<Granularity, string> => ({ week: _t("Haftalık"), month: _t("Aylık"), year: _t("Yıllık") });
 const MEVCUT_DONEMLER = ["1", "3", "6", "12"] as const;
 type MevcutDonem = (typeof MEVCUT_DONEMLER)[number];
-const MEVCUT_ETIKET = (): Record<MevcutDonem, string> => ({ "1": _t("Bu ay"), "3": _t("Son 3 ay"), "6": _t("Son 6 ay"), "12": _t("Son 1 yıl") });
+// İngilizcede "Last 3 months" gibi uzun etiketler dar sekmeye sığmıyordu; aralık zaten alt başlıkta yazıyor.
+const MEVCUT_ETIKET = (): Record<MevcutDonem, string> =>
+  aktifDil() === "en"
+    ? { "1": "This month", "3": "3 months", "6": "6 months", "12": "1 year" }
+    : { "1": _t("Bu ay"), "3": _t("Son 3 ay"), "6": _t("Son 6 ay"), "12": _t("Son 1 yıl") };
 
 /** "2026-09-01".."2026-11-30" → "Eylül – Kasım 2026"; yıl değişiyorsa ikisi de yazılır. */
 function aralikEtiket(bas: string, bit: string): string {

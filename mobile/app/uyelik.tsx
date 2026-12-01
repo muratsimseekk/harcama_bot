@@ -81,6 +81,30 @@ function nedenBaslik(
   }
 }
 
+/** "₺1.299,99" → 1299.99, "$19.99" → 19.99. Çözülemezse null. */
+function fiyatSayi(fiyat: string | undefined): number | null {
+  const m = fiyat?.match(/\d[\d.,]*/);
+  if (!m) return null;
+  let sayi = m[0];
+  const son = Math.max(sayi.lastIndexOf(","), sayi.lastIndexOf("."));
+  if (son >= 0 && sayi.length - son - 1 <= 2) {
+    sayi = sayi.slice(0, son).replace(/[.,]/g, "") + "." + sayi.slice(son + 1);
+  } else {
+    sayi = sayi.replace(/[.,]/g, "");
+  }
+  const n = Number(sayi);
+  return n > 0 ? n : null;
+}
+
+/** Yıllık planın aylığa göre indirimi (%), mağazanın yerel fiyatlarından — ülkeden ülkeye değişir. */
+export function yillikIndirim(aylik: string | undefined, yillik: string | undefined): number | null {
+  const a = fiyatSayi(aylik);
+  const y = fiyatSayi(yillik);
+  if (!a || !y) return null;
+  const o = Math.round((1 - y / (a * 12)) * 100);
+  return o > 0 && o < 90 ? o : null;
+}
+
 /** "₺399,99" → "₺33,33" (yıllık fiyatın aylık karşılığı). Biçim çözülemezse null. */
 export function aylikKarsilik(fiyat: string): string | null {
   const m = fiyat.match(/\d[\d.,]*/);
@@ -119,6 +143,7 @@ export default function Uyelik() {
 
   const [period, setPeriod] = useState<Period>("yillik");
   const [paket, setPaket] = useState<Paket | null>(null);
+  const [indirim, setIndirim] = useState<number | null>(null);
   const [yukleniyor, setYukleniyor] = useState(satinalmaAktif());
   const [islemde, setIslemde] = useState<string | null>(null);
   const [reklamIslemde, setReklamIslemde] = useState(false);
@@ -133,7 +158,13 @@ export default function Uyelik() {
   useEffect(() => {
     if (!satinalmaAktif()) return;
     teklifler()
-      .then((liste) => setPaket(liste.find((p) => p.period === period) ?? null))
+      .then((liste) => {
+        setPaket(liste.find((p) => p.period === period) ?? null);
+        const ay = liste.find((p) => p.period === "aylik")?.fiyat;
+        const yil = liste.find((p) => p.period === "yillik")?.fiyat;
+        const o = yillikIndirim(ay, yil);
+        if (o) setIndirim(o);
+      })
       .finally(() => setYukleniyor(false));
   }, [period]);
 
@@ -262,7 +293,7 @@ export default function Uyelik() {
         <>
           <Sekmeli
             secenekler={["aylik", "yillik"] as const}
-            etiket={(x) => (x === "aylik" ? _t("Aylık") : _t("Yıllık · %33 indirim"))}
+            etiket={(x) => (x === "aylik" ? _t("Aylık") : _t("Yıllık · %{0} indirim", indirim ?? yillikIndirim(STATIK_FIYAT.pro_aylik, STATIK_FIYAT.pro_yillik) ?? 33))}
             secili={period}
             onSec={setPeriod}
           />
