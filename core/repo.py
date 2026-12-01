@@ -680,6 +680,38 @@ async def profil_dil_yaz(user_id: str, dil: str, para: str | None = None, saat_d
     return await _call(_run)
 
 
+async def hesap_parasi(user_id: str) -> str | None:
+    """Hesabın para birimi: profilde kayıtlıysa o; değilse kullanıcının son kaydının parası
+    (İngilizce sürümden önceki kullanıcıların hepsi TL); hiç kaydı yoksa ya da okunamazsa None.
+
+    Uygulama cihazın diline göre tahmin ettiği paranın yerine bunu koyar: telefonu İngilizce olan
+    bir TL kullanıcısı güncellemeden sonra kayıtlarını "$" ile görmesin.
+    """
+    def _run() -> str | None:
+        db = _db()
+        try:
+            r = db.table("profiles").select("para_birimi").eq("id", user_id).limit(1).execute().data
+            if r and r[0].get("para_birimi"):
+                return r[0]["para_birimi"]
+        except Exception as e:  # kolon yoksa (scripts/schema_dil.sql) kayıtlara bak
+            logger.warning("hesap parası profilden okunamadı: %s", e)
+        try:
+            r = (
+                db.table("transactions").select("currency").eq("user_id", user_id)
+                .order("created_at", desc=True).limit(1).execute().data
+            )
+        except Exception as e:
+            logger.warning("hesap parası kayıtlardan okunamadı: %s", e)
+            return None
+        return (r[0].get("currency") or "TRY") if r else None
+
+    try:  # /v1/me bunun yüzünden asla düşmesin
+        return await _call(_run)
+    except Exception as e:
+        logger.warning("hesap parası alınamadı: %s", e)
+        return None
+
+
 async def profil_dilleri(user_ids: list[str]) -> dict[str, dict]:
     """{kullanıcı: {"dil", "para"}}. Kolon yoksa boş döner; bildirimler Türkçe ve TL gider."""
     def _run() -> dict[str, dict]:

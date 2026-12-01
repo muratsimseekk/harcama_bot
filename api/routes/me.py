@@ -17,15 +17,16 @@ router = APIRouter(prefix="/v1", tags=["me"])
 
 @router.get("/me", response_model=BenModel)
 async def me(user_id: CurrentUser) -> BenModel:
-    # Beş sorgu da birbirinden bağımsız — sıralı beklemek ~1,5 sn ediyordu.
+    # Altı sorgu da birbirinden bağımsız — sıralı beklemek ~1,5 sn ediyordu.
     # profil_garanti upsert'i plan_durum'dan önce bitmeli, o yüzden o ayrı.
     await usage.profil_garanti(user_id)
-    durum, gun_kayit, toplam, uyelik, gun_reklam = await asyncio.gather(
+    durum, gun_kayit, toplam, uyelik, gun_reklam, para = await asyncio.gather(
         usage.plan_durum(user_id),
         usage.gun_kayit_sayisi(user_id),
         usage.toplam_kayit(user_id),
         deps.hane_uyeligi(user_id),
         usage.gun_ad_kredisi(user_id),
+        repo.hesap_parasi(user_id),
     )
     return BenModel(
         plan=durum.etkin,
@@ -38,6 +39,7 @@ async def me(user_id: CurrentUser) -> BenModel:
         reklam_kredi_adet=settings.AD_KREDI_ADET,
         toplam_kayit=toplam,
         hane_rol=uyelik.rol if uyelik else None,
+        para_birimi=para,
     )
 
 

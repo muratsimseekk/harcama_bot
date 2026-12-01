@@ -139,6 +139,7 @@ class BenModel(BaseModel):
     limit: int                      # geriye dönük alias (= gunluk_limit)
     toplam_kayit: int = 0
     hane_rol: str | None = None     # hanedeyse rolü, değilse null
+    para_birimi: str | None = None  # hesabın parası (profil ya da kayıtlar); yeni hesapta null
 
 
 # --------------------------------------------------------------------------- #

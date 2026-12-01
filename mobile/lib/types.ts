@@ -87,6 +87,7 @@ export interface Ben {
   limit: number; // = gunluk_limit (geriye dönük)
   toplam_kayit: number;
   hane_rol?: HaneRol | null;
+  para_birimi?: string | null; // hesabın parası (profil ya da kayıtlar); yeni hesapta null
 }
 
 /** 402 (günlük kayıt hakkı bitti) yanıt gövdesi — api/routes/transactions.py::olustur() */

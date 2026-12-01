@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 
 from api import usage
 from api.deps import CurrentUser
-from core.dil import t
+from core.dil import para_ayarla, t
 from core import repo
 from core.dates import today
 from core.models import Candidate
@@ -139,6 +139,12 @@ async def isle(user_id: CurrentUser) -> IsleYanit:
     bugun = today()
     eklenen = 0
     aciklamalar: list[str] = []
+    # Kayıtlar hesabın parasıyla eklensin, cihazın gönderdiği X-Para ile değil: uygulama açılışta bu
+    # isteği hesap parasını sunucudan öğrenmeden atabilir (telefonu İngilizce olan TL kullanıcısında
+    # tahmin USD olur ve kira "$" ile yazılırdı).
+    para = await repo.hesap_parasi(user_id)
+    if para:
+        para_ayarla(para)
     try:
         kurallar = await repo.tekrar_listesi(user_id, yalniz_aktif=True)
     except Exception:

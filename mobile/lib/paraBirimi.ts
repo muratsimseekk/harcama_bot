@@ -69,8 +69,8 @@ export async function anaParaSec(p: Para): Promise<void> {
 }
 
 /** Sunucudaki hesap tercihiyle eşitler (başka cihazda seçilmiş olabilir). */
-export function anaParaEsitle(p: string | null | undefined): void {
-  if (gecerli(p) && p !== ana) void anaParaSec(p);
+export async function anaParaEsitle(p: string | null | undefined): Promise<void> {
+  if (gecerli(p) && p !== ana) await anaParaSec(p);
 }
 
 export function paraSec(p: Para) {

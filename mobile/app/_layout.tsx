@@ -36,7 +36,7 @@ import { koduOturumaCevir, supabase } from "@/lib/supabase";
 import { TemaProvider, useEtkinSema } from "@/lib/tema";
 import { useRenkler } from "@/lib/theme";
 import { _t, aktifDil, dilDinle, dilYukle } from "@/lib/dil";
-import { paraYukle, useAnaPara } from "@/lib/paraBirimi";
+import { anaParaEsitle, paraYukle, useAnaPara } from "@/lib/paraBirimi";
 import { reklamOnayiTopla } from "@/lib/reklam";
 
 const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
@@ -174,10 +174,28 @@ function Kapi() {
       .catch(() => {});
   }, [session?.user?.id, yukleniyor]);
 
-  // Dil, para birimi ve saat dilimi bildirimlere de yansısın (kolon yoksa sunucu sessizce geçer).
+  // Hesap değişince (çıkış / başka hesapla giriş) önceki kişinin verisi ekranda kalmasın.
+  const oncekiKullanici = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (yukleniyor) return;
+    const uid = session?.user?.id;
+    if (oncekiKullanici.current !== undefined && oncekiKullanici.current !== uid) queryClient.clear();
+    oncekiKullanici.current = uid;
+  }, [session?.user?.id, yukleniyor]);
+
+  // Önce hesabın parasını sunucudan al (cihaz dili tahmini yanlış olabilir: telefonu İngilizce olan
+  // TL kullanıcısı "$" görmesin), sonra dil/para/saat dilimini profile yaz (bildirimler bunlarla gider;
+  // kolon yoksa sunucu sessizce geçer).
   useEffect(() => {
     if (!DEV_NOAUTH && !session) return;
-    api.dilKaydet().catch(() => {});
+    (async () => {
+      try {
+        await anaParaEsitle((await api.me()).para_birimi);
+      } catch {
+        /* sunucuya ulaşılamazsa cihazdaki para kalır */
+      }
+      api.dilKaydet().catch(() => {});
+    })();
   }, [session?.user?.id]);
 
   // RevenueCat'i kullanıcı kimliğiyle başlat (dev build'de aktif, Expo Go'da no-op).

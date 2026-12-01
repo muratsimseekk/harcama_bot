@@ -100,6 +100,33 @@ def test_isle_ekler_ve_kilit_kaybedilirse_eklemez(client, monkeypatch):
     assert talepler[0] == ("k1", date(2026, 9, 5), date(2026, 11, 5))
 
 
+def test_isle_hesap_parasiyla_ekler(client, monkeypatch):
+    """Cihaz X-Para: USD gönderse de TL hesabın tekrarlayan kaydı TL yazılır."""
+    eklenen = []
+
+    async def liste(uid, yalniz_aktif=False):
+        return [_kural()]
+
+    async def talep(kid, eski, yeni):
+        return True
+
+    async def add_many(adaylar, uid):
+        eklenen.extend(adaylar)
+        return []
+
+    async def para(uid):
+        return "TRY"
+
+    monkeypatch.setattr(rota_tek, "today", lambda: date(2026, 11, 12))
+    monkeypatch.setattr(rota_tek.repo, "tekrar_listesi", liste)
+    monkeypatch.setattr(rota_tek.repo, "tekrar_talep", talep)
+    monkeypatch.setattr(rota_tek.repo, "add_many", add_many)
+    monkeypatch.setattr(rota_tek.repo, "hesap_parasi", para)
+    r = client.post("/v1/tekrarlayan/isle", headers={"X-Para": "USD"})
+    assert r.status_code == 200, r.text
+    assert eklenen and all(a.para_birimi == "TRY" for a in eklenen)
+
+
 def test_isle_ekleme_duserse_talep_geri_alinir(client, monkeypatch):
     talepler = []
 

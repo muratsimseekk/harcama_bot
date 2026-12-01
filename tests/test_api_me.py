@@ -37,6 +37,19 @@ def test_me_plan_alanlari(client, monkeypatch):
     assert j["gunluk_enerji"] == usage.settings.GUNLUK_ENERJI
 
 
+def test_me_hesap_parasi(client, monkeypatch):
+    """Hesabın parası /me ile döner; okunamazsa null (uygulama cihazdaki paraya kalır)."""
+    async def para(uid):
+        return "TRY"
+    monkeypatch.setattr(rota.repo, "hesap_parasi", para)
+    assert client.get("/v1/me").json()["para_birimi"] == "TRY"
+
+    async def bozuk(uid):
+        return None
+    monkeypatch.setattr(rota.repo, "hesap_parasi", bozuk)
+    assert client.get("/v1/me").json()["para_birimi"] is None
+
+
 def test_hesap_sil(client, monkeypatch):
     cagrildi = {}
 

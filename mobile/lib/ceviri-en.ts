@@ -10,7 +10,7 @@ export const CEVIRI_EN: Record<string, string> = {
   " (yedek: Avrupa Merkez Bankası)": " (fallback: European Central Bank)",
   " / ay": " / month",
   " / yıl": " / year",
-  " ve ": " and",
+  " ve ": " and ",
   " · Gelir {0}": " · Income {0}",
   " · Harcama {0}": " · Spent {0}",
   " · kalan {0}": " · {0} left",
