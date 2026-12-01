@@ -45,7 +45,7 @@ export function DegisimRozeti({
   if (yuz === 0) {
     return (
       <View style={[s.rozet, { backgroundColor: renk.blueSoft }]}>
-        <Text style={{ color: renk.textMuted, fontSize: boyut, fontWeight: "700" }}>= %0</Text>
+        <Text style={{ color: renk.textMuted, fontSize: boyut, fontWeight: "700" }}>= {yuzde(0)}</Text>
       </View>
     );
   }
@@ -55,7 +55,7 @@ export function DegisimRozeti({
   return (
     <View style={[s.rozet, { backgroundColor: iyi ? renk.successSoft : renk.dangerSoft }]}>
       <Ionicons name={artis ? "arrow-up" : "arrow-down"} size={boyut} color={r} />
-      <Text style={{ color: r, fontSize: boyut, fontWeight: "800" }}>%{yuz}</Text>
+      <Text style={{ color: r, fontSize: boyut, fontWeight: "800" }}>{yuzde(yuz)}</Text>
     </View>
   );
 }

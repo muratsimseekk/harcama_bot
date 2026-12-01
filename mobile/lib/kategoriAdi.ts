@@ -41,6 +41,11 @@ const CIFTLER: [string, string][] = [
 const TR_EN = new Map(CIFTLER);
 const EN_TR = new Map(CIFTLER.map(([tr, en]) => [en, tr]));
 
+/** Varsayılan bir kategorinin İngilizce adıysa Türkçe karşılığı (simge eşlemesi Türkçe adlarla çalışır). */
+export function turkceKategoriAdi(ad: string): string {
+  return EN_TR.get(ad) ?? ad;
+}
+
 export function kategoriAdi(ad: string): string {
   return (aktifDil() === "en" ? TR_EN.get(ad) : EN_TR.get(ad)) ?? ad;
 }

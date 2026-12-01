@@ -1,4 +1,5 @@
 import type { Ionicons } from "@expo/vector-icons";
+import { turkceKategoriAdi } from "./kategoriAdi";
 
 type Ikon = keyof typeof Ionicons.glyphMap;
 
@@ -88,7 +89,40 @@ const HARITA: [RegExp, Ikon][] = [
   [/satış|fatura kes/i, "card"],
 ];
 
+// İngilizce hesapta kullanıcının kendi açtığı kategoriler (varsayılanlar Türkçe karşılığıyla eşlenir).
+const HARITA_EN: [RegExp, Ikon][] = [
+  [/salary|paycheck|wage/i, "wallet"],
+  [/rent|housing|mortgage|home/i, "home"],
+  [/electric|utilit|power|bill/i, "flash"],
+  [/water|gas bill/i, "water"],
+  [/internet|phone|mobile|cell/i, "wifi"],
+  [/subscription|netflix|spotify|hulu|disney|prime/i, "repeat"],
+  [/grocer|supermarket|food shop/i, "cart"],
+  [/coffee|cafe|café/i, "cafe"],
+  [/restaurant|dining|takeout|delivery|lunch|dinner/i, "restaurant"],
+  [/fuel|gas station|gasoline|petrol/i, "car-sport"],
+  [/flight|airline/i, "airplane"],
+  [/bus|subway|train|transit|commute|transport/i, "bus"],
+  [/taxi|uber|lyft|parking|car\b/i, "car"],
+  [/pharmac|medic|doctor|health|dental/i, "medical"],
+  [/gym|fitness|sport/i, "barbell"],
+  [/cloth|apparel|shoe/i, "shirt"],
+  [/movie|cinema|entertain|stream/i, "film"],
+  [/game/i, "game-controller"],
+  [/book/i, "book"],
+  [/travel|hotel|vacation/i, "bed"],
+  [/pet\b|dog|cat\b|vet\b/i, "paw"],
+  [/school|tuition|course|education/i, "school"],
+  [/kid|child|baby/i, "happy"],
+  [/gift/i, "gift"],
+  [/donat|charity/i, "heart"],
+  [/tax|accounting/i, "calculator"],
+  [/saving|invest/i, "trending-up"],
+];
+
 export function kategoriIkon(ad: string): Ikon {
-  for (const [re, ikon] of HARITA) if (re.test(ad)) return ikon;
+  const tr = turkceKategoriAdi(ad);
+  for (const [re, ikon] of HARITA) if (re.test(tr)) return ikon;
+  for (const [re, ikon] of HARITA_EN) if (re.test(ad)) return ikon;
   return "pricetag";
 }

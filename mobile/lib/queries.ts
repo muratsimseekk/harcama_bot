@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type IslemFiltre } from "./api";
-import { type Para, usePara } from "./paraBirimi";
+import { aktifDil } from "./dil";
+import { type Para, useAnaPara, usePara } from "./paraBirimi";
 import type { Aday, Granularity, HaneRol, Kapsam, Kategori, KategoriTip, LimitTur } from "./types";
 
 export function useTransactions(filtre: IslemFiltre = { limit: 20 }, secenek?: { enabled?: boolean }) {
@@ -117,7 +118,10 @@ export function useBudgets() {
 }
 
 export function useNotifications() {
-  return useQuery({ queryKey: ["notifications"], queryFn: () => api.notifications() });
+  // Metinleri sunucu hesap parası ve dille yazar: anahtarda olsun ki eşitlemeden önce yanlış
+  // parayla gelen yanıt (ör. ilk açılışta cihaz tahmini) ekranda kalmasın.
+  const ana = useAnaPara();
+  return useQuery({ queryKey: ["notifications", ana, aktifDil()], queryFn: () => api.notifications() });
 }
 
 export function useSetBudget() {

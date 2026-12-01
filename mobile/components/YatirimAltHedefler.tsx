@@ -11,6 +11,7 @@ import type { YatirimIlerleme } from "@/lib/types";
 import { paraYaz } from "@/lib/paraBirimi";
 import { _t } from "@/lib/dil";
 import { kategoriAdi } from "@/lib/kategoriAdi";
+import { yuzde } from "@/lib/format";
 
 type Props = {
   yatirim: YatirimIlerleme | null | undefined;
@@ -96,7 +97,7 @@ export function YatirimAltHedefler({ yatirim, tutarSor, bekle, onHata }: Props) 
                     <Text style={{ color: renk.text, fontWeight: "600", fontSize: 14.5 }}>{k.name}</Text>
                     {h && (
                       <Text style={{ color: tamam ? renk.aksan : renk.textMuted, fontSize: 13, fontWeight: "800" }}>
-                        {tamam ? "✓ " : ""}%{Math.round(oran)}
+                        {tamam ? "✓ " : ""}{yuzde(oran)}
                       </Text>
                     )}
                   </View>

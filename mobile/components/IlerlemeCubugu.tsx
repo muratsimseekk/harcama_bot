@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 import { Metin as Text } from "@/components/Metin";
 import { R, SP, useRenkler } from "@/lib/theme";
 import { paraYaz } from "@/lib/paraBirimi";
+import { yuzde } from "@/lib/format";
 
 /** FinWise ilerleme çubuğu: solda koyu hap (%), beyaz ray, sağda hedef tutar */
 export function IlerlemeCubugu({
@@ -26,7 +27,7 @@ export function IlerlemeCubugu({
           },
         ]}
       >
-        <Text style={[s.yuzde, { color: renk.card }]}>%{Math.round(p)}</Text>
+        <Text style={[s.yuzde, { color: renk.card }]}>{yuzde(p)}</Text>
       </View>
       {hedef != null && (
         <Text style={[s.hedef, { color: renk.text }]} numberOfLines={1}>

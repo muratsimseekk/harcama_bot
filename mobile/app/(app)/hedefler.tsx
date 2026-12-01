@@ -25,6 +25,7 @@ import { type LimitTur, TIP_ETIKET, type Tip } from "@/lib/types";
 import { hataMesaji } from "@/lib/hata";
 import { _t } from "@/lib/dil";
 import { anaPara, paraYaz, SEMBOL } from "@/lib/paraBirimi";
+import { yuzde } from "@/lib/format";
 
 // Yatırım kategorileri üst sınır (limit) değil hedef alır → "Yatırım hedeflerin" kartında.
 const TIPLER: Tip[] = ["kisisel", "isletme"];
@@ -127,7 +128,7 @@ export default function Hedefler() {
               />
             </View>
             <Text style={{ color: renk.textMuted, fontSize: 12.5, marginTop: 6 }}>
-              {paraYaz(genelH.harcanan)} / {paraYaz(genelH.limit)} · %{Math.round(genelH.oran)}
+              {paraYaz(genelH.harcanan)} / {paraYaz(genelH.limit)} · {yuzde(genelH.oran)}
             </Text>
           </>
         ) : (
@@ -253,7 +254,7 @@ function KategoriKuralSatiri({ ad }: { ad: string }) {
                 </View>
               )}
             </View>
-            {m && <Text style={{ color: barRenk, fontSize: 13, fontWeight: "800" }}>%{Math.round(oran)}</Text>}
+            {m && <Text style={{ color: barRenk, fontSize: 13, fontWeight: "800" }}>{yuzde(oran)}</Text>}
           </View>
           {m ? (
             <>
