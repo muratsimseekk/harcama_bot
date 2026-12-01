@@ -83,7 +83,13 @@ function baglamBasliklari(): Record<string, string> {
 async function authHeader(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
-  return { ...baglamBasliklari(), ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+  // no-cache: Android'in HTTP önbelleği yanıtı yalnız URL'ye göre saklıyor; başka hesapla girilince
+  // önceki kişinin yanıtı dönmesin (sunucu da no-store gönderir, bkz api/main.py).
+  return {
+    ...baglamBasliklari(),
+    "Cache-Control": "no-cache",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
 }
 
 /** fetch'i sarar: ağ hatası (sunucuya hiç ulaşılamadı) → Türkçe ApiError(0). */

@@ -174,15 +174,6 @@ function Kapi() {
       .catch(() => {});
   }, [session?.user?.id, yukleniyor]);
 
-  // Hesap değişince (çıkış / başka hesapla giriş) önceki kişinin verisi ekranda kalmasın.
-  const oncekiKullanici = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    if (yukleniyor) return;
-    const uid = session?.user?.id;
-    if (oncekiKullanici.current !== undefined && oncekiKullanici.current !== uid) queryClient.clear();
-    oncekiKullanici.current = uid;
-  }, [session?.user?.id, yukleniyor]);
-
   // Önce hesabın parasını sunucudan al (cihaz dili tahmini yanlış olabilir: telefonu İngilizce olan
   // TL kullanıcısı "$" görmesin), sonra dil/para/saat dilimini profile yaz (bildirimler bunlarla gider;
   // kolon yoksa sunucu sessizce geçer).
@@ -280,8 +271,21 @@ function DilKabi({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (hazir) queryClient.invalidateQueries();
   }, [ana]);
+  // Başka bir hesapla girilince önbellek boşaltılır ve ağaç baştan kurulur: yalnız önbelleği silmek
+  // (clear/reset) yetmiyor, çıkışta arkada bağlı kalan ekranlar önceki kişinin verisini gösteriyordu.
+  const uid = useAuth().session?.user?.id;
+  const sonHesap = useRef<string | undefined>(undefined);
+  const [nesil, setNesil] = useState(0);
+  useEffect(() => {
+    if (!uid) return;
+    if (sonHesap.current && sonHesap.current !== uid) {
+      queryClient.clear();
+      setNesil((n) => n + 1);
+    }
+    sonHesap.current = uid;
+  }, [uid]);
   if (!hazir) return null;
-  return <Fragment key={`${dil}-${ana}`}>{children}</Fragment>;
+  return <Fragment key={`${dil}-${ana}-${nesil}`}>{children}</Fragment>;
 }
 
 function TemaliDurumCubugu() {

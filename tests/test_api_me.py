@@ -61,3 +61,11 @@ def test_hesap_sil(client, monkeypatch):
     assert r.status_code == 200
     assert r.json() == {"silindi": True}
     assert cagrildi["uid"] == "u1"
+
+
+def test_api_yanitlari_onbelleklenmez(client, monkeypatch):
+    """Telefonun HTTP önbelleği başka hesabın yanıtını döndürmesin: /v1 yanıtları no-store."""
+    async def para(uid):
+        return None
+    monkeypatch.setattr(rota.repo, "hesap_parasi", para)
+    assert client.get("/v1/me").headers["cache-control"] == "no-store"

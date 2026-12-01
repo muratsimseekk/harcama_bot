@@ -55,7 +55,26 @@ class DilAraKatmani:
             dil_ayarla(basliklar.get(b"x-dil", b"").decode("latin-1"))
             para_ayarla(basliklar.get(b"x-para", b"").decode("latin-1"))
             saat_dilimi_ayarla(basliklar.get(b"x-saat-dilimi", b"").decode("latin-1"))
+            if kapsam.get("path", "").startswith("/v1/"):
+                gonder = _onbelleksiz(gonder)
         await self.uygulama(kapsam, al, gonder)
+
+
+def _onbelleksiz(gonder):
+    """API yanıtlarına `Cache-Control: no-store` ekler (yanıt kendi başlığını koymadıysa).
+
+    Android'in HTTP önbelleği yanıtı yalnız URL'ye göre saklıyordu: aynı telefonda başka hesapla
+    girilince `/v1/hane`, `/v1/summary` gibi uçlar önceki kişinin verisini döndürüyordu."""
+
+    async def sar(mesaj) -> None:
+        if mesaj["type"] == "http.response.start":
+            basliklar = list(mesaj.get("headers", []))
+            if not any(k.lower() == b"cache-control" for k, _ in basliklar):
+                basliklar.append((b"cache-control", b"no-store"))
+                mesaj = {**mesaj, "headers": basliklar}
+        await gonder(mesaj)
+
+    return sar
 
 
 
