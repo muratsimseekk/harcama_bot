@@ -73,15 +73,39 @@ def _c() -> Groq:
     return _client
 
 
+def _mesgul_bildir(e: Exception) -> None:
+    """Groq meşgul olayını Sentry'ye uyarı olarak düşür: kullanıcı yalnız "servis yoğun" görüyor,
+    biz görmüyorduk. Ücretsiz planın sınırı (dakikada ~3 kayıt) dolmaya başlayınca bu uyarılar
+    çoğalır → ücretli plana geçme zamanı. Hata metni (kuruluş kimliği içerebilir) gönderilmez."""
+    tur = {
+        RateLimitError: "rate_limit",
+        APITimeoutError: "timeout",
+        APIConnectionError: "baglanti",
+    }.get(type(e), "sunucu")
+    logger.warning("Groq meşgul (%s): %s", tur, type(e).__name__)
+    try:
+        import sentry_sdk
+
+        with sentry_sdk.new_scope() as kapsam:
+            kapsam.set_level("warning")
+            kapsam.set_tag("groq_hata", tur)
+            kapsam.fingerprint = ["groq-mesgul", tur]
+            sentry_sdk.capture_message(f"Groq meşgul: {tur}")
+    except Exception:  # izleme asla isteği bozmasın
+        pass
+
+
 async def _isle(fn, *args, **kwargs):
     """Groq çağrısını semaphore altında thread'de çalıştırır; geçici hataları GroqBusy'e çevirir."""
     async with _semaphore():
         try:
             return await asyncio.to_thread(fn, *args, **kwargs)
         except _GECICI as e:
+            _mesgul_bildir(e)
             raise GroqBusy(str(e)) from e
         except APIStatusError as e:
             if e.status_code and e.status_code >= 500:
+                _mesgul_bildir(e)
                 raise GroqBusy(str(e)) from e
             raise
 

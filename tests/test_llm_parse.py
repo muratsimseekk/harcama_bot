@@ -184,3 +184,21 @@ async def test_parse_ratelimit_groqbusy(monkeypatch):
     monkeypatch.setattr(llm, "_chat_json", _429)
     with pytest.raises(llm.GroqBusy):
         await llm.parse_transactions("kahve 90")
+
+
+async def test_groq_mesgul_sentryye_uyari(monkeypatch):
+    """Groq sınırı dolunca kullanıcı 'yoğun' görür; biz de Sentry'de uyarı görürüz (hata metni gitmez)."""
+    import httpx
+    import sentry_sdk
+    from groq import RateLimitError
+
+    giden = []
+    monkeypatch.setattr(sentry_sdk, "capture_message", lambda m, *a, **k: giden.append(m))
+
+    def _dolu(*a, **k):
+        yanit = httpx.Response(429, request=httpx.Request("POST", "https://api.groq.com"))
+        raise RateLimitError("Rate limit reached in organization org_gizli", response=yanit, body=None)
+
+    with pytest.raises(llm.GroqBusy):
+        await llm._isle(_dolu)
+    assert giden == ["Groq meşgul: rate_limit"]
